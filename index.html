@@ -12,10 +12,11 @@
 body{
  margin:0;
  min-height:100vh;
- font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#60339b,#100923 75%);
  color:white;
+ font-family:Arial,sans-serif;
  text-align:center;
- background:radial-gradient(circle at top,#6335a0,#100923 75%);
+ user-select:none;
 }
 
 header{padding:22px 10px}
@@ -33,7 +34,7 @@ h1{
  display:flex;
  justify-content:center;
  gap:10px;
- margin:15px auto;
+ margin:18px auto;
  flex-wrap:wrap;
 }
 
@@ -63,56 +64,65 @@ h1{
  background:#1b1031;
  border:2px solid #c18aff;
  border-radius:17px;
- box-shadow:0 0 25px #803cff, inset 0 0 15px #6e38aa;
+ box-shadow:0 0 25px #803cff;
+ touch-action:none;
 }
 
 .gem{
  aspect-ratio:1;
  border-radius:11px;
  border:2px solid #ffffff55;
- font-size:clamp(20px,7vw,34px);
  display:flex;
- justify-content:center;
  align-items:center;
- cursor:pointer;
+ justify-content:center;
+ font-size:clamp(20px,7vw,34px);
  background:linear-gradient(145deg,#563779,#24133d);
  box-shadow:inset 0 2px 5px #ffffff30,0 3px 5px #0008;
- user-select:none;
+ cursor:grab;
+ touch-action:none;
  transition:transform .18s,filter .18s,opacity .18s;
 }
 
-.gem.selected{
- outline:3px solid white;
- transform:scale(.82);
- filter:brightness(1.5);
- box-shadow:0 0 18px white;
- z-index:2;
-}
-
 .gem.moving{
- animation:move .25s ease;
+ animation:move .22s ease;
 }
 
 .gem.exploding{
  animation:explode .3s ease forwards;
 }
 
+.gem.falling{
+ animation:fall .3s ease;
+}
+
 @keyframes move{
- 0%{transform:scale(.8)}
- 50%{transform:scale(1.18);filter:brightness(1.8)}
+ 0%{transform:scale(.75)}
+ 50%{transform:scale(1.2);filter:brightness(2)}
  100%{transform:scale(1)}
 }
 
 @keyframes explode{
  0%{transform:scale(1);opacity:1;filter:brightness(2)}
- 50%{transform:scale(1.35);opacity:.8}
- 100%{transform:scale(.1);opacity:0}
+ 50%{transform:scale(1.4);opacity:.8}
+ 100%{transform:scale(.05);opacity:0}
+}
+
+@keyframes fall{
+ 0%{transform:translateY(-35px);opacity:.2}
+ 100%{transform:translateY(0);opacity:1}
+}
+
+#message{
+ min-height:35px;
+ color:#ffe477;
+ font-weight:bold;
+ padding:8px;
 }
 
 button{
  background:linear-gradient(135deg,#ffdf69,#ff9e26);
  color:#301344;
- border:none;
+ border:0;
  padding:14px 28px;
  font-size:17px;
  font-weight:bold;
@@ -122,11 +132,10 @@ button{
  box-shadow:0 0 15px #ffbb38;
 }
 
-#message{
- min-height:35px;
- color:#ffe477;
- font-weight:bold;
- padding:5px;
+.instructions{
+ color:#d7c7ff;
+ font-size:13px;
+ padding:10px;
 }
 
 </style>
@@ -147,48 +156,57 @@ button{
 
 <div id="board"></div>
 
-<div id="message">¡Seleccioná una gema y después otra de al lado!</div>
+<div id="message">¡Deslizá una gema hacia otra!</div>
+
+<div class="instructions">
+👆 Mantené pulsada una gema y deslizá hacia otra.
+</div>
 
 <button onclick="restart()">NUEVA PARTIDA</button>
 
 <script>
-const size=8;
-const gems=["🔴","🔵","🟢","🟡","🟣","🟠"];
+const SIZE=8;
+const GEMS=["🔴","🔵","🟢","🟡","🟣","🟠"];
 
 let board=[];
-let selected=null;
 let score=0;
 let level=1;
 let moves=20;
 let busy=false;
+let pointer=null;
+let generation=0;
+
+const boardElement=document.getElementById("board");
 
 function randomGem(){
- return Math.floor(Math.random()*gems.length);
+ return Math.floor(Math.random()*GEMS.length);
 }
 
 function createBoard(){
  board=[];
- for(let i=0;i<size*size;i++) board.push(randomGem());
+ for(let i=0;i<SIZE*SIZE;i++){
+  board.push(randomGem());
+ }
 
  while(findMatches().length){
   findMatches().forEach(i=>board[i]=randomGem());
  }
+
  render();
 }
 
 function render(){
- const container=document.getElementById("board");
- container.innerHTML="";
+ boardElement.innerHTML="";
 
  board.forEach((gem,index)=>{
   const cell=document.createElement("div");
   cell.className="gem";
-  cell.textContent=gems[gem];
+  cell.dataset.index=index;
+  cell.textContent=GEMS[gem];
 
-  if(selected===index) cell.classList.add("selected");
+  cell.addEventListener("pointerdown",e=>startSwipe(e,index));
 
-  cell.onclick=()=>selectGem(index);
-  container.appendChild(cell);
+  boardElement.appendChild(cell);
  });
 
  document.getElementById("score").textContent=score;
@@ -196,90 +214,128 @@ function render(){
  document.getElementById("moves").textContent=moves;
 }
 
-function findMatches(){
- let matches=new Set();
-
- for(let r=0;r<size;r++){
-  for(let c=0;c<size-2;c++){
-   let i=r*size+c;
-   if(board[i]!==null&&board[i]===board[i+1]&&board[i]===board[i+2]){
-    matches.add(i);matches.add(i+1);matches.add(i+2);
-   }
-  }
- }
-
- for(let c=0;c<size;c++){
-  for(let r=0;r<size-2;r++){
-   let i=r*size+c;
-   if(board[i]!==null&&board[i]===board[i+size]&&board[i]===board[i+size*2]){
-    matches.add(i);matches.add(i+size);matches.add(i+size*2);
-   }
-  }
- }
-
- return [...matches];
-}
-
-function selectGem(index){
+function startSwipe(e,index){
  if(busy||moves<=0)return;
 
- if(selected===null){
-  selected=index;
-  render();
-  return;
+ e.preventDefault();
+
+ pointer={
+  index:index,
+  x:e.clientX,
+  y:e.clientY,
+  id:e.pointerId
+ };
+
+ try{
+  e.currentTarget.setPointerCapture(e.pointerId);
+ }catch(error){}
+}
+
+boardElement.addEventListener("pointerup",e=>{
+ if(!pointer)return;
+
+ const p=pointer;
+ pointer=null;
+
+ if(busy||moves<=0)return;
+
+ const dx=e.clientX-p.x;
+ const dy=e.clientY-p.y;
+
+ if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+
+ let target;
+
+ if(Math.abs(dx)>Math.abs(dy)){
+  target=p.index+(dx>0?1:-1);
+  if(dx>0&&p.index%SIZE===SIZE-1)return;
+  if(dx<0&&p.index%SIZE===0)return;
+ }else{
+  target=p.index+(dy>0?SIZE:-SIZE);
  }
 
- if(selected===index){
-  selected=null;
-  render();
-  return;
+ if(target<0||target>=SIZE*SIZE)return;
+
+ swap(p.index,target);
+});
+
+boardElement.addEventListener("pointercancel",()=>{
+ pointer=null;
+});
+
+function findMatches(){
+ const found=new Set();
+
+ for(let r=0;r<SIZE;r++){
+  for(let c=0;c<SIZE-2;c++){
+   const i=r*SIZE+c;
+   if(board[i]!==null&&board[i]===board[i+1]&&board[i]===board[i+2]){
+    found.add(i);
+    found.add(i+1);
+    found.add(i+2);
+   }
+  }
  }
 
- const a=selected;
- const row1=Math.floor(a/size);
- const col1=a%size;
- const row2=Math.floor(index/size);
- const col2=index%size;
-
- if(Math.abs(row1-row2)+Math.abs(col1-col2)!==1){
-  selected=index;
-  render();
-  return;
+ for(let c=0;c<SIZE;c++){
+  for(let r=0;r<SIZE-2;r++){
+   const i=r*SIZE+c;
+   if(board[i]!==null&&board[i]===board[i+SIZE]&&board[i]===board[i+SIZE*2]){
+    found.add(i);
+    found.add(i+SIZE);
+    found.add(i+SIZE*2);
+   }
+  }
  }
 
- selected=null;
- swap(a,index);
+ return [...found];
 }
 
 function swap(a,b){
  busy=true;
+ const token=++generation;
+
  [board[a],board[b]]=[board[b],board[a]];
  render();
 
- const cells=document.querySelectorAll(".gem");
- cells[a].classList.add("moving");
- cells[b].classList.add("moving");
+ document.querySelectorAll(".gem").forEach(cell=>{
+  cell.classList.add("moving");
+ });
 
  setTimeout(()=>{
-  if(findMatches().length===0){
+  if(token!==generation)return;
+
+  const matches=findMatches();
+
+  if(matches.length===0){
    [board[a],board[b]]=[board[b],board[a]];
    render();
-   const restored=document.querySelectorAll(".gem");
-   restored[a].classList.add("moving");
-   restored[b].classList.add("moving");
-   document.getElementById("message").textContent="¡Ese movimiento no forma tres iguales!";
-   setTimeout(()=>{busy=false;},250);
-  }else{
-   moves--;
-   document.getElementById("message").textContent="✨ ¡BUENA COMBINACIÓN!";
-   render();
-   clearMatches();
+
+   document.querySelectorAll(".gem").forEach(cell=>{
+    cell.classList.add("moving");
+   });
+
+   document.getElementById("message").textContent=
+    "¡Probá otro movimiento!";
+
+   setTimeout(()=>{
+    if(token===generation)busy=false;
+   },250);
+
+   return;
   }
- },220);
+
+  moves--;
+  document.getElementById("message").textContent="💥 ¡COMBINACIÓN!";
+  resolveMatches(token);
+
+ },230);
 }
 
-function clearMatches(){
- let matches=findMatches();
+function resolveMatches(token){
+ if(token!==generation)return;
+
+ const matches=findMatches();
 
  if(matches.length===0){
   busy=false;
@@ -290,57 +346,74 @@ function clearMatches(){
  score+=matches.length*10;
 
  const cells=document.querySelectorAll(".gem");
- matches.forEach(i=>cells[i].classList.add("exploding"));
+
+ matches.forEach(i=>{
+  if(cells[i])cells[i].classList.add("exploding");
+ });
 
  setTimeout(()=>{
+  if(token!==generation)return;
+
   matches.forEach(i=>board[i]=null);
 
-  for(let c=0;c<size;c++){
-   let remaining=[];
+  for(let c=0;c<SIZE;c++){
+   const remaining=[];
 
-   for(let r=size-1;r>=0;r--){
-    const value=board[r*size+c];
+   for(let r=SIZE-1;r>=0;r--){
+    const value=board[r*SIZE+c];
     if(value!==null)remaining.push(value);
    }
 
-   for(let r=size-1;r>=0;r--){
-    board[r*size+c]=remaining[size-1-r]??randomGem();
+   for(let r=SIZE-1;r>=0;r--){
+    board[r*SIZE+c]=
+     remaining[SIZE-1-r]??randomGem();
    }
-  }
-
-  if(score>=level*500){
-   level++;
-   document.getElementById("message").textContent="🎉 ¡NIVEL "+level+" DESBLOQUEADO!";
   }
 
   render();
 
+  document.querySelectorAll(".gem").forEach(cell=>{
+   cell.classList.add("falling");
+  });
+
+  if(score>=level*500){
+   level++;
+   document.getElementById("message").textContent=
+    "🎉 ¡NIVEL "+level+" DESBLOQUEADO!";
+  }
+
   setTimeout(()=>{
+   if(token!==generation)return;
+
    if(findMatches().length>0){
-    clearMatches();
+    resolveMatches(token);
    }else{
     busy=false;
     checkGame();
    }
-  },300);
+  },320);
 
  },300);
 }
 
 function checkGame(){
- if(moves===0){
+ if(moves<=0){
   document.getElementById("message").textContent=
-  "🏆 ¡PARTIDA TERMINADA! Puntuación: "+score;
+   "🏆 ¡PARTIDA TERMINADA! Puntos: "+score;
  }
 }
 
 function restart(){
+ generation++;
  score=0;
  level=1;
  moves=20;
- selected=null;
  busy=false;
- document.getElementById("message").textContent="¡Nueva partida! 💎";
+ pointer=null;
+
+ document.getElementById("message").textContent=
+  "¡Nueva partida! 💎";
+
  createBoard();
 }
 
