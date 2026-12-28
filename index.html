@@ -13,12 +13,12 @@ h1{color:#ffd700;text-shadow:2px 2px #7a4d00,0 0 18px #ff0;margin:6px}
 background:linear-gradient(145deg,#fff3a6,#c99612,#fff3a6,#8a6108);
 box-shadow:0 12px 35px #000a}
 #board{display:grid;grid-template-columns:repeat(8,52px);gap:2px;
-background:#2d1160;padding:6px;border-radius:10px;position:relative;touch-action:none}
+background:#2d1160;padding:6px;border-radius:10px;position:relative;touch-action:none;overflow:hidden}
 .cell{width:52px;height:52px;cursor:grab;position:relative;z-index:1;user-select:none;
 background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
-transition:transform .38s cubic-bezier(.34,1.4,.64,1),opacity .45s ease,filter .45s ease}
+transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell:active{cursor:grabbing}
-.cell.boom{transform:scale(1.7) rotate(25deg);opacity:0;filter:brightness(3);z-index:5}
+.cell.boom{transform:scale(1.55) rotate(20deg);opacity:0;filter:brightness(3);z-index:5}
 .cell.nope{animation:nope .68s ease;z-index:5}
 @keyframes nope{
 0%{transform:translate(0,0)}
@@ -97,7 +97,7 @@ B.children[p].classList.add('nope')});
 await wait(690);busy=false;draw();return}
 B.children[a].style.transform=`translate(${dx}px,${dy}px)`;
 B.children[i].style.transform=`translate(${-dx}px,${-dy}px)`;
-await wait(400);
+await wait(430);
 [board[a],board[i]]=[board[i],board[a]];
 moves--;draw();await resolve();busy=false;
 if(moves<=0)document.getElementById('msg').textContent='🏆 Fin del nivel. Puntuación: '+score.toLocaleString('es')}
@@ -110,17 +110,28 @@ s.className='spark';
 s.style.setProperty('--x',(Math.random()*90-45)+'px');
 s.style.setProperty('--y',(Math.random()*90-45)+'px');
 d.appendChild(s)}});
-await wait(560);
-m.forEach(i=>board[i]=-1);
-for(let c=0;c<N;c++){let col=[];
-for(let r=N-1;r>=0;r--)if(board[r*N+c]>=0)col.push(board[r*N+c]);
-while(col.length<N)col.push(rnd());
-for(let r=N-1;r>=0;r--)board[r*N+c]=col[N-1-r]}
+await wait(520);
+let fall={};
+for(let c=0;c<N;c++){
+let surv=[];
+for(let r=N-1;r>=0;r--){let i=r*N+c;
+if(!m.has(i))surv.push({g:board[i],from:r})}
+let news=N-surv.length;
+for(let r=N-1;r>=0;r--){
+let i=r*N+c;
+if(r>=news){let s=surv[N-1-r];board[i]=s.g;
+if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}
+else{board[i]=rnd();fall[i]={d:news-r,nuevo:true}}}}
 draw();
-[...B.children].forEach(d=>{d.style.transform='translateY(-28px)';d.style.opacity='0'});
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-[...B.children].forEach(d=>{d.style.transform='';d.style.opacity='1'})}));
-await wait(500);m=matches()}}
+Object.entries(fall).forEach(([i,f])=>{
+let d=B.children[i];
+d.style.transition='none';
+d.style.transform=`translateY(${-f.d*STEP}px)`;
+if(f.nuevo)d.style.opacity='0'});
+void B.offsetHeight;
+Object.keys(fall).forEach(i=>{
+let d=B.children[i];d.style.transition='';d.style.transform='';d.style.opacity='1'});
+await wait(460);m=matches()}}
 init();
 </script>
 </body>
