@@ -8,13 +8,15 @@
 *{box-sizing:border-box}
 body{font-family:Georgia,serif;text-align:center;margin:0;padding:12px;color:#fff;
 background:radial-gradient(circle at 50% 25%,#8e44ec,#2a0a5e 72%);min-height:100vh;
-display:flex;flex-direction:column;align-items:center}
+display:flex;flex-direction:column;align-items:center;transition:background .3s}
+body.flashbg{background:radial-gradient(circle at 50% 35%,#d8a7ff,#5b21b6 75%)}
 h1{color:#ffd700;text-shadow:2px 2px #7a4d00,0 0 18px #ff0;margin:6px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
 #goal{font-size:18px;color:#ffe27a;margin:4px}
-#frame{padding:9px;border-radius:16px;margin:0 auto;
+#frame{padding:9px;border-radius:16px;margin:0 auto;position:relative;
 background:linear-gradient(145deg,#fff3a6,#c99612,#fff3a6,#8a6108);
-box-shadow:0 12px 35px #000a}
+box-shadow:0 12px 35px #000a;transition:box-shadow .25s}
+#frame.glow{box-shadow:0 0 55px 18px #ffd700,0 0 110px 40px #ff4dff}
 #board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
 width:min(92vw,430px);background:#2d1160;padding:6px;border-radius:10px;
 position:relative;touch-action:none;overflow:hidden}
@@ -22,7 +24,8 @@ position:relative;touch-action:none;overflow:hidden}
 background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell:active{cursor:grabbing}
-.cell.boom{transform:scale(1.55) rotate(20deg);opacity:0;filter:brightness(3);z-index:5}
+.cell.boom{transform:scale(1.8) rotate(25deg);opacity:0;
+filter:brightness(4) drop-shadow(0 0 18px #fff);z-index:5}
 .cell.nope{animation:nope .68s ease;z-index:5}
 @keyframes nope{
 0%{transform:translate(0,0)}
@@ -31,10 +34,22 @@ transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter
 76%{transform:translate(calc(var(--sx)*.08),calc(var(--sy)*.08))}
 90%{transform:translate(calc(var(--sx)*-.03),calc(var(--sy)*-.03))}
 100%{transform:translate(0,0)}}
-.spark{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;
-background:#ffe27a;box-shadow:0 0 10px #ffd700;pointer-events:none;z-index:6;
-animation:fly .55s ease-out forwards}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;
+pointer-events:none;z-index:6;animation:fly .65s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}}
+.ray{position:absolute;left:50%;top:50%;width:70px;height:5px;border-radius:3px;
+background:linear-gradient(90deg,#fff,transparent);pointer-events:none;z-index:6;
+transform-origin:0 50%;animation:ray .5s ease-out forwards}
+@keyframes ray{from{opacity:1}to{opacity:0;transform:rotate(var(--a)) scaleX(1.8)}}
+.poptext{position:absolute;left:50%;top:42%;z-index:20;pointer-events:none;
+transform:translate(-50%,-50%);font-size:44px;font-weight:bold;color:#ffd700;
+text-shadow:3px 3px #7a4d00,0 0 25px #ff0,0 0 50px #ff4dff;white-space:nowrap;
+animation:poptext 1s ease forwards}
+@keyframes poptext{
+0%{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}
+35%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}
+60%{transform:translate(-50%,-50%) scale(1)}
+100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
 #hud{display:flex;gap:8px;justify-content:center;margin:14px auto;width:min(92vw,430px)}
 .box{flex:1;background:linear-gradient(#5b21b6,#2a0a5e);border:2px solid #d4af37;
 border-radius:12px;padding:7px 4px;font-size:14px}
@@ -55,28 +70,25 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
 <script>
-const N=8;
+const N=8,COLORS=['#ffd700','#ff4dff','#4dd2ff','#7dff4d','#ff7043','#fff'];
 const LEVELS=[null,
 {tipos:4,mov:10,meta:1000},
 {tipos:5,mov:12,meta:1800},
 {tipos:6,mov:15,meta:2800}];
-let board,score,moves,busy,drag=null,level=1,cfg,audio=null;
-const B=document.getElementById('board');
+let board,score,moves,busy,drag=null,level=1,cfg;
+const B=document.getElementById('board'),F=document.getElementById('frame');
 const step=()=>B.children[0].offsetWidth+2;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
-function tone(freq,dur=.18,delay=0){
-try{
-audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
-o.type='sine';o.frequency.setValueAtTime(freq,t);
-o.frequency.exponentialRampToValueAtTime(freq*1.6,t+dur);
-g.gain.setValueAtTime(.22,t);
-g.gain.exponentialRampToValueAtTime(.001,t+dur);
-o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur)}catch(e){}}
-const pop=c=>tone(520+c*140,.22);
-const winSound=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.13));
+function luces(combo){
+F.classList.add('glow');document.body.classList.add('flashbg');
+setTimeout(()=>{F.classList.remove('glow');
+document.body.classList.remove('flashbg')},280);
+if(combo>=2){
+let t=document.createElement('div');t.className='poptext';
+t.textContent=combo===2?'💥 ¡Combo x2!':combo===3?'🔥 ¡Combo x3!':'🌟 ¡Increíble!';
+B.appendChild(t);setTimeout(()=>t.remove(),1000)}}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:2800+(level-3)*800};
 do{board=Array.from({length:64},rnd)}while(matches().size);
@@ -88,8 +100,7 @@ function draw(){B.innerHTML='';
 board.forEach((g,i)=>{let d=document.createElement('div');
 d.className='cell';
 d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
-d.onpointerdown=e=>{if(audio&&audio.state==='suspended')audio.resume();
-if(!busy&&moves>0)drag={i,x:e.clientX,y:e.clientY}};
+d.onpointerdown=e=>{if(!busy&&moves>0)drag={i,x:e.clientX,y:e.clientY}};
 B.appendChild(d)});
 document.getElementById('level').textContent=level;
 document.getElementById('score').textContent=score.toLocaleString('es');
@@ -114,7 +125,7 @@ let dx=(i%N-a%N)*step(),dy=(Math.floor(i/N)-Math.floor(a/N))*step();
 [board[a],board[i]]=[board[i],board[a]];
 let ok=matches().size>0;
 [board[a],board[i]]=[board[i],board[a]];
-if(!ok){buzz([35,50,35]);tone(180,.15);
+if(!ok){buzz([35,50,35]);
 [[a,dx,dy],[i,-dx,-dy]].forEach(([p,x,y])=>{
 B.children[p].style.setProperty('--sx',x+'px');
 B.children[p].style.setProperty('--sy',y+'px');
@@ -126,22 +137,29 @@ await wait(430);
 [board[a],board[i]]=[board[i],board[a]];
 moves--;draw();await resolve();
 if(score>=cfg.meta){
-document.getElementById('msg').textContent='🎉 ¡Nivel '+level+' superado!';
-buzz([80,60,80,60,180]);winSound();
-await wait(1400);level++;init();return}
+let t=document.createElement('div');t.className='poptext';
+t.textContent='🎉 ¡Nivel superado!';B.appendChild(t);
+buzz([80,60,80,60,180]);luces(3);
+await wait(1500);level++;init();return}
 busy=false;
 if(moves<=0)document.getElementById('msg').textContent='😢 No llegaste a la meta. Tocá Empezar de nuevo'}
 async function resolve(){let m=matches(),combo=1;
 while(m.size){
-score+=m.size*50*combo;pop(combo);buzz(45+combo*25);combo++;draw();
-if(combo>2)document.getElementById('msg').textContent='💥 ¡Combo x'+(combo-1)+'!';
+score+=m.size*50*combo;luces(combo);buzz(45+combo*25);combo++;draw();
 m.forEach(i=>{let d=B.children[i];d.classList.add('boom');
-for(let k=0;k<8;k++){let s=document.createElement('span');
+for(let k=0;k<12;k++){let s=document.createElement('span');
 s.className='spark';
-s.style.setProperty('--x',(Math.random()*90-45)+'px');
-s.style.setProperty('--y',(Math.random()*90-45)+'px');
-d.appendChild(s)}});
-await wait(520);
+let col=COLORS[Math.floor(Math.random()*COLORS.length)];
+s.style.background=col;s.style.boxShadow='0 0 12px '+col;
+s.style.setProperty('--x',(Math.random()*130-65)+'px');
+s.style.setProperty('--y',(Math.random()*130-65)+'px');
+d.appendChild(s)}
+for(let k=0;k<4;k++){let r=document.createElement('span');
+r.className='ray';
+r.style.setProperty('--a',(k*90+Math.random()*40)+'deg');
+r.style.transform='rotate(var(--a))';
+d.appendChild(r)}});
+await wait(560);
 let fall={};
 for(let c=0;c<N;c++){
 let surv=[];
