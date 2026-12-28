@@ -6,49 +6,57 @@
 <title>Crystal Match</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Georgia,serif;text-align:center;margin:0;padding:16px;color:#fff;background:radial-gradient(circle at 50% 30%,#7b2ff7,#2a0a5e 70%)}
-h1{color:#ffd700;text-shadow:2px 2px #7a4d00;margin:8px}
-#frame{display:inline-block;padding:10px;border-radius:18px;background:linear-gradient(145deg,#ffe27a,#b8860b,#ffe27a);box-shadow:0 10px 30px #0008}
-#board{display:grid;grid-template-columns:repeat(7,52px);gap:5px;background:#3b1470;padding:8px;border-radius:12px}
-.cell{width:52px;height:52px;font-size:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffffff55,#00000033);box-shadow:inset 0 2px 5px #fff8,inset 0 -4px 6px #0006}
-.cell.sel{outline:3px solid #fff;transform:scale(1.08)}
-.azul{background:radial-gradient(circle at 35% 30%,#b3e5fc,#0277bd)}
-.rojo{background:radial-gradient(circle at 35% 30%,#ffcdd2,#c62828)}
-.verde{background:radial-gradient(circle at 35% 30%,#c8e6c9,#2e7d32)}
-.violeta{background:radial-gradient(circle at 35% 30%,#e1bee7,#6a1b9a)}
-.oro{background:radial-gradient(circle at 35% 30%,#fff9c4,#f9a825)}
-.rosa{background:radial-gradient(circle at 35% 30%,#f8bbd0,#ad1457)}
-#hud{display:flex;gap:10px;justify-content:center;margin:16px;flex-wrap:wrap}
-.box{background:#2a0a5ecc;border:2px solid #ffd700;border-radius:12px;padding:8px 18px;min-width:110px}
-.box b{display:block;color:#ffd700;font-size:22px}
-button{background:linear-gradient(#ffe27a,#f9a825);border:0;border-radius:12px;padding:12px 24px;font-size:17px;font-weight:bold;cursor:pointer}
-@media(max-width:480px){#board{grid-template-columns:repeat(7,44px)}.cell{width:44px;height:44px;font-size:28px}}
+body{font-family:Georgia,serif;text-align:center;margin:0;padding:14px;color:#fff;
+background:radial-gradient(circle at 50% 25%,#8e44ec,#2a0a5e 72%);min-height:100vh}
+h1{color:#ffd700;text-shadow:2px 2px #7a4d00,0 0 18px #ff0;margin:6px}
+#frame{display:inline-block;padding:9px;border-radius:16px;
+background:linear-gradient(145deg,#fff3a6,#c99612,#fff3a6,#8a6108);
+box-shadow:0 12px 35px #000a}
+#board{display:grid;grid-template-columns:repeat(5,76px);gap:3px;
+background:#2d1160;padding:5px;border-radius:10px}
+.cell{width:76px;height:76px;border-radius:8px;cursor:pointer;
+background-image:url('9eb3aa66-ee6f-49c1-99b6-1102d5762a2e.jpg');
+background-size:626% 1391%;background-repeat:no-repeat;
+box-shadow:inset 0 0 0 1px #ffd70066}
+.cell.sel{outline:4px solid #fff;transform:scale(1.05)}
+#hud{display:flex;gap:8px;justify-content:center;margin:14px auto;max-width:430px}
+.box{flex:1;background:linear-gradient(#5b21b6,#2a0a5e);border:2px solid #d4af37;
+border-radius:12px;padding:7px 4px;font-size:14px}
+.box b{display:block;color:#ffd700;font-size:21px}
+button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #8a6108;
+border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+@media(max-width:460px){#board{grid-template-columns:repeat(5,64px)}.cell{width:64px;height:64px}}
 </style>
 </head>
 <body>
-<h1>💎 Crystal Match 👑</h1>
-<p>Juntá 3.000 puntos antes de quedarte sin movimientos</p>
+<h1>✨ Crystal Match ✨</h1>
 <div id="frame"><div id="board"></div></div>
 <div id="hud">
-<div class="box">Nivel<b>1</b></div>
-<div class="box">Movimientos<b id="moves">20</b></div>
-<div class="box">Puntuación<b id="score">0</b></div>
+<div class="box">⭐ Nivel<b>12</b></div>
+<div class="box">👣 Movimientos<b id="moves">18</b></div>
+<div class="box">🏆 Puntuación<b id="score">12.850</b></div>
 </div>
-<p id="msg"></p>
+<p id="msg">Tocá una pieza y después una de al lado</p>
 <button onclick="init()">↻ Jugar de nuevo</button>
 <script>
-const N=7;
-const gems=[
-{e:'💎',c:'azul'},{e:'❤️',c:'rojo'},{e:'👑',c:'oro'},
-{e:'🟢',c:'verde'},{e:'💜',c:'violeta'},{e:'🪙',c:'rosa'}
-];
-let board=[],score=0,moves=20,sel=null,busy=false;
+const F='9eb3aa66-ee6f-49c1-99b6-1102d5762a2e.jpg';
+// posicion de cada pieza dentro de tu foto [x,y]
+const P=[[72,512],[187,512],[302,512],[417,512],[532,512],
+[72,627],[187,627],[302,627],[417,627],[532,627],
+[302,742],[72,857],[302,857],[417,972],[532,972]];
+const N=5;
+let board,score,moves,sel,busy;
 const B=document.getElementById('board');
-const rnd=()=>Math.floor(Math.random()*gems.length);
-function init(){score=0;moves=20;sel=null;busy=false;document.getElementById('msg').textContent='';
-do{board=Array.from({length:N*N},rnd)}while(matches().size);draw()}
-function draw(){B.innerHTML='';board.forEach((g,i)=>{let d=document.createElement('div');
-d.className='cell '+gems[g].c+(sel===i?' sel':'');d.textContent=gems[g].e;
+const rnd=()=>Math.floor(Math.random()*10);
+function init(){
+board=[0,1,2,3,4, 5,6,7,8,9, 3,6,10,2,4, 11,7,12,8,9, 0,2,6,13,14];
+score=12850;moves=18;sel=null;busy=false;
+document.getElementById('msg').textContent='Tocá una pieza y después una de al lado';
+draw()}
+function draw(){B.innerHTML='';
+board.forEach((g,i)=>{let d=document.createElement('div');
+d.className='cell'+(sel===i?' sel':'');
+d.style.backgroundPosition=(P[g][0]/605*100)+'% '+(P[g][1]/1485*100)+'%';
 d.onclick=()=>tap(i);B.appendChild(d)});
 document.getElementById('score').textContent=score.toLocaleString('es');
 document.getElementById('moves').textContent=moves}
@@ -65,18 +73,17 @@ let adj=(Math.abs(a-i)===1&&Math.floor(a/N)===Math.floor(i/N))||Math.abs(a-i)===
 if(!adj){sel=i;draw();return}
 [board[a],board[i]]=[board[i],board[a]];
 if(!matches().size){[board[a],board[i]]=[board[i],board[a]];draw();return}
-moves--;busy=true;draw();setTimeout(resolve,250)}
+moves--;busy=true;draw();setTimeout(resolve,280)}
 function resolve(){let m=matches();
-if(!m.size){busy=false;draw();fin();return}
+if(!m.size){busy=false;draw();
+if(moves<=0)document.getElementById('msg').textContent='🏆 Fin del nivel. Puntuación: '+score.toLocaleString('es');
+return}
 score+=m.size*50;m.forEach(i=>board[i]=-1);
 for(let c=0;c<N;c++){let col=[];
 for(let r=N-1;r>=0;r--)if(board[r*N+c]>=0)col.push(board[r*N+c]);
 while(col.length<N)col.push(rnd());
 for(let r=N-1;r>=0;r--)board[r*N+c]=col[N-1-r]}
-draw();setTimeout(resolve,300)}
-function fin(){let t=document.getElementById('msg');
-if(score>=3000)t.textContent='🏆 ¡GANASTE EL NIVEL, MAESTRO!';
-else if(moves<=0)t.textContent='😢 Sin movimientos. Tocá Jugar de nuevo.'}
+draw();setTimeout(resolve,320)}
 init();
 </script>
 </body>
