@@ -6,7 +6,7 @@
 <title>Crystal Match</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Georgia,serif;text-align:center;margin:0;padding:10px;color:#14507e;
+body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#14507e;
 min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
 background:
 radial-gradient(circle 90px at 12% 18%,#ffffff99 98%,transparent),
@@ -23,22 +23,23 @@ animation:flota 6s ease-in-out infinite alternate}
 @keyframes flota{from{transform:translateY(0) rotate(-6deg)}
 to{transform:translateY(-22px) rotate(8deg)}}
 h1,#goal,#frame,#hud,#msg,button{position:relative;z-index:1}
-h1{color:#ffffff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;margin:6px 0;
+h1{color:#ffffff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;margin:4px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
-#goal{font-size:18px;color:#ffffff;font-weight:bold;margin:4px;
+#goal{font-size:18px;color:#ffffff;font-weight:bold;margin:2px;
 text-shadow:1px 1px #0b6fa4}
 #frame{padding:20px;margin:0 auto;background:transparent;
 filter:drop-shadow(0 12px 16px #0b6fa455);transition:filter .25s}
 #frame.glow{filter:drop-shadow(0 0 26px #ffd700) drop-shadow(0 0 55px #ff9df5)}
-#wrap{position:relative;width:min(90vw,450px)}
+#wrap{position:relative;width:min(92vw,540px)}
 #back{position:absolute;inset:0;display:grid;z-index:0}
 .bk{aspect-ratio:1}
-.bk.on{margin:-14px;background:#8ec9ff;border-radius:20px}
+.bk.on{margin:-16px;background:#8ec9ff;border-radius:24px}
 #board{display:grid;gap:0;width:100%;background:transparent;padding:0;
 position:relative;z-index:1;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
-mix-blend-mode:screen;
 background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
+-webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 66%,transparent 79%);
+mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 66%,transparent 79%);
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell:active{cursor:grabbing}
@@ -68,7 +69,7 @@ animation:poptext 1s ease forwards}
 35%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}
 60%{transform:translate(-50%,-50%) scale(1)}
 100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
-#hud{display:flex;gap:8px;justify-content:center;margin:14px auto;width:min(94vw,450px)}
+#hud{display:flex;gap:8px;justify-content:center;margin:12px auto;width:min(94vw,540px)}
 .box{flex:1;background:linear-gradient(#ffffff,#dff4ff);border:2px solid #f2c94c;
 border-radius:12px;padding:7px 4px;font-size:14px;color:#14507e;
 box-shadow:0 4px 12px #0b6fa433}
