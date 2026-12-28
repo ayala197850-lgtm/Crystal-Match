@@ -31,9 +31,9 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 <h1>✨ Crystal Match ✨</h1>
 <div id="frame"><div id="board"></div></div>
 <div id="hud">
-<div class="box">⭐ Nivel<b>12</b></div>
-<div class="box">👣 Movimientos<b id="moves">18</b></div>
-<div class="box">🏆 Puntuación<b id="score">12.850</b></div>
+<div class="box">⭐ Nivel<b id="level">1</b></div>
+<div class="box">👣 Movimientos<b id="moves">20</b></div>
+<div class="box">🏆 Puntuación<b id="score">0</b></div>
 </div>
 <p id="msg">Tocá una pieza y después una de al lado</p>
 <button onclick="init()">↻ Jugar de nuevo</button>
@@ -44,7 +44,7 @@ const B=document.getElementById('board');
 const rnd=()=>Math.floor(Math.random()*6);
 function init(){
 do{board=Array.from({length:64},rnd)}while(matches().size);
-score=12850;moves=18;sel=null;busy=false;
+score=0;moves=20;sel=null;busy=false;
 document.getElementById('msg').textContent='Tocá una pieza y después una de al lado';
 draw()}
 function draw(){B.innerHTML='';
