@@ -35,6 +35,7 @@ animation:fly .55s ease-out forwards}
 .box{flex:1;background:linear-gradient(#5b21b6,#2a0a5e);border:2px solid #d4af37;
 border-radius:12px;padding:7px 4px;font-size:14px}
 .box b{display:block;color:#ffd700;font-size:21px}
+#goal{font-size:18px;color:#ffe27a;margin:4px}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #8a6108;
 border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer}
 @media(max-width:460px){#board{grid-template-columns:repeat(8,42px)}.cell{width:42px;height:42px}}
@@ -42,23 +43,30 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 </head>
 <body>
 <h1>✨ Crystal Match ✨</h1>
+<p id="goal"></p>
 <div id="frame"><div id="board"></div></div>
 <div id="hud">
-<div class="box">⭐ Nivel<b>1</b></div>
-<div class="box">👣 Movimientos<b id="moves">20</b></div>
+<div class="box">⭐ Nivel<b id="level">1</b></div>
+<div class="box">👣 Movimientos<b id="moves">10</b></div>
 <div class="box">🏆 Puntuación<b id="score">0</b></div>
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
-<button onclick="init()">↻ Jugar de nuevo</button>
+<button onclick="level=1;init()">↻ Empezar de nuevo</button>
 <script>
 const N=8,STEP=54;
-let board,score,moves,busy,drag=null;
+const LEVELS=[null,
+{tipos:4,mov:10,meta:1000},
+{tipos:5,mov:12,meta:1800},
+{tipos:6,mov:15,meta:2800}];
+let board,score,moves,busy,drag=null,level=1,cfg;
 const B=document.getElementById('board');
-const rnd=()=>Math.floor(Math.random()*6);
+const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function init(){
+cfg=LEVELS[level]||{tipos:6,mov:20,meta:2800+(level-3)*800};
 do{board=Array.from({length:64},rnd)}while(matches().size);
-score=0;moves=20;busy=false;drag=null;
+score=0;moves=cfg.mov;busy=false;drag=null;
+document.getElementById('goal').textContent='🎯 Meta: '+cfg.meta.toLocaleString('es')+' puntos';
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
 draw()}
 function draw(){B.innerHTML='';
@@ -67,6 +75,7 @@ d.className='cell';
 d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
 d.onpointerdown=e=>{if(!busy&&moves>0)drag={i,x:e.clientX,y:e.clientY}};
 B.appendChild(d)});
+document.getElementById('level').textContent=level;
 document.getElementById('score').textContent=score.toLocaleString('es');
 document.getElementById('moves').textContent=moves}
 window.onpointermove=e=>{
@@ -99,11 +108,16 @@ B.children[a].style.transform=`translate(${dx}px,${dy}px)`;
 B.children[i].style.transform=`translate(${-dx}px,${-dy}px)`;
 await wait(430);
 [board[a],board[i]]=[board[i],board[a]];
-moves--;draw();await resolve();busy=false;
-if(moves<=0)document.getElementById('msg').textContent='🏆 Fin del nivel. Puntuación: '+score.toLocaleString('es')}
-async function resolve(){let m=matches();
+moves--;draw();await resolve();
+if(score>=cfg.meta){
+document.getElementById('msg').textContent='🎉 ¡Nivel '+level+' superado!';
+await wait(1400);level++;init();return}
+busy=false;
+if(moves<=0)document.getElementById('msg').textContent='😢 No llegaste a la meta. Tocá Empezar de nuevo'}
+async function resolve(){let m=matches(),combo=1;
 while(m.size){
-score+=m.size*50;draw();
+score+=m.size*50*combo;combo++;draw();
+if(combo>2)document.getElementById('msg').textContent='💥 ¡Combo x'+(combo-1)+'!';
 m.forEach(i=>{let d=B.children[i];d.classList.add('boom');
 for(let k=0;k<8;k++){let s=document.createElement('span');
 s.className='spark';
