@@ -16,7 +16,7 @@ box-shadow:0 12px 35px #000a}
 background:#2d1160;padding:6px;border-radius:10px}
 .cell{width:52px;height:52px;cursor:pointer;
 background-image:url('file.jpg');
-background-size:500% 300%;background-repeat:no-repeat}
+background-size:300% 200%;background-repeat:no-repeat}
 .cell.sel{outline:3px solid #fff;border-radius:50%;transform:scale(1.08)}
 #hud{display:flex;gap:8px;justify-content:center;margin:14px auto;max-width:430px}
 .box{flex:1;background:linear-gradient(#5b21b6,#2a0a5e);border:2px solid #d4af37;
@@ -41,7 +41,7 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 const N=8;
 let board,score,moves,sel,busy;
 const B=document.getElementById('board');
-const rnd=()=>Math.floor(Math.random()*10);
+const rnd=()=>Math.floor(Math.random()*6);
 function init(){
 do{board=Array.from({length:64},rnd)}while(matches().size);
 score=12850;moves=18;sel=null;busy=false;
@@ -50,7 +50,7 @@ draw()}
 function draw(){B.innerHTML='';
 board.forEach((g,i)=>{let d=document.createElement('div');
 d.className='cell'+(sel===i?' sel':'');
-d.style.backgroundPosition=((g%5)/4*100)+'% '+(Math.floor(g/5)/2*100)+'%';
+d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
 d.onclick=()=>tap(i);B.appendChild(d)});
 document.getElementById('score').textContent=score.toLocaleString('es');
 document.getElementById('moves').textContent=moves}
