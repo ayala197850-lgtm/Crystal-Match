@@ -16,9 +16,17 @@ box-shadow:0 12px 35px #000a}
 background:#2d1160;padding:6px;border-radius:10px;position:relative;touch-action:none}
 .cell{width:52px;height:52px;cursor:grab;position:relative;z-index:1;user-select:none;
 background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
-transition:transform .45s ease,opacity .45s ease,filter .45s ease}
+transition:transform .38s cubic-bezier(.34,1.4,.64,1),opacity .45s ease,filter .45s ease}
 .cell:active{cursor:grabbing}
 .cell.boom{transform:scale(1.7) rotate(25deg);opacity:0;filter:brightness(3);z-index:5}
+.cell.nope{animation:nope .55s ease}
+@keyframes nope{
+0%{transform:translate(0,0)}
+20%{transform:translate(calc(var(--sx)*.22),calc(var(--sy)*.22))}
+40%{transform:translate(calc(var(--sx)*-.14),calc(var(--sy)*-.14))}
+60%{transform:translate(calc(var(--sx)*.08),calc(var(--sy)*.08))}
+80%{transform:translate(calc(var(--sx)*-.04),calc(var(--sy)*-.04))}
+100%{transform:translate(0,0)}}
 .spark{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;
 background:#ffe27a;box-shadow:0 0 10px #ffd700;pointer-events:none;z-index:6;
 animation:fly .55s ease-out forwards}
@@ -80,13 +88,17 @@ async function swap(a,i){busy=true;
 let dx=(i%N-a%N)*STEP,dy=(Math.floor(i/N)-Math.floor(a/N))*STEP;
 B.children[a].style.transform=`translate(${dx}px,${dy}px)`;
 B.children[i].style.transform=`translate(${-dx}px,${-dy}px)`;
-await wait(470);
+await wait(400);
 [board[a],board[i]]=[board[i],board[a]];draw();
 if(!matches().size){
 B.children[a].style.transform=`translate(${dx}px,${dy}px)`;
 B.children[i].style.transform=`translate(${-dx}px,${-dy}px)`;
-await wait(470);[board[a],board[i]]=[board[i],board[a]];
-busy=false;draw();return}
+await wait(400);[board[a],board[i]]=[board[i],board[a]];draw();
+[[a,dx,dy],[i,-dx,-dy]].forEach(([p,x,y])=>{
+B.children[p].style.setProperty('--sx',x+'px');
+B.children[p].style.setProperty('--sy',y+'px');
+B.children[p].classList.add('nope')});
+await wait(570);busy=false;draw();return}
 moves--;draw();await resolve();busy=false;
 if(moves<=0)document.getElementById('msg').textContent='🏆 Fin del nivel. Puntuación: '+score.toLocaleString('es')}
 async function resolve(){let m=matches();
