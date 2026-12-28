@@ -12,7 +12,7 @@
 body{
  margin:0;
  min-height:100vh;
- background:radial-gradient(circle at top,#60339b,#100923 75%);
+ background:radial-gradient(circle at top,#573080,#100923 75%);
  color:white;
  font-family:Arial,sans-serif;
  text-align:center;
@@ -28,7 +28,7 @@ h1{
  text-shadow:0 0 15px #ffb700,0 0 30px #ff8c00;
 }
 
-.subtitle{color:#d7c7ff;margin-top:8px}
+.subtitle{color:#e0ceff;margin-top:8px}
 
 .stats{
  display:flex;
@@ -61,27 +61,52 @@ h1{
  width:min(94vw,430px);
  margin:20px auto;
  padding:9px;
- background:#1b1031;
+ background:#160c2a;
  border:2px solid #c18aff;
  border-radius:17px;
- box-shadow:0 0 25px #803cff;
+ box-shadow:0 0 30px #803cff;
  touch-action:none;
 }
 
 .gem{
  aspect-ratio:1;
- border-radius:11px;
+ border-radius:12px;
  border:2px solid #ffffff55;
  display:flex;
  align-items:center;
  justify-content:center;
- font-size:clamp(20px,7vw,34px);
- background:linear-gradient(145deg,#563779,#24133d);
- box-shadow:inset 0 2px 5px #ffffff30,0 3px 5px #0008;
+ font-size:clamp(23px,7vw,36px);
  cursor:grab;
+ position:relative;
+ overflow:hidden;
+ box-shadow:inset 0 3px 7px #ffffff55,
+            inset 0 -5px 8px #0007,
+            0 3px 6px #0009;
+ transition:transform .18s,filter .18s;
  touch-action:none;
- transition:transform .18s,filter .18s,opacity .18s;
 }
+
+.gem::after{
+ content:"";
+ position:absolute;
+ top:5px;
+ left:8px;
+ width:35%;
+ height:18%;
+ background:#ffffff75;
+ border-radius:50%;
+ filter:blur(4px);
+ pointer-events:none;
+}
+
+.gem:active{cursor:grabbing}
+
+.gem-0{background:linear-gradient(145deg,#65eaff,#0752c5)}
+.gem-1{background:linear-gradient(145deg,#fff1a0,#b47713)}
+.gem-2{background:linear-gradient(145deg,#fff08b,#a66a08)}
+.gem-3{background:linear-gradient(145deg,#d9a1ff,#6522a9)}
+.gem-4{background:linear-gradient(145deg,#fff0a0,#b88616)}
+.gem-5{background:linear-gradient(145deg,#ff8585,#a50035)}
 
 .gem.moving{
  animation:move .22s ease;
@@ -103,12 +128,12 @@ h1{
 
 @keyframes explode{
  0%{transform:scale(1);opacity:1;filter:brightness(2)}
- 50%{transform:scale(1.4);opacity:.8}
+ 50%{transform:scale(1.5);opacity:.8}
  100%{transform:scale(.05);opacity:0}
 }
 
 @keyframes fall{
- 0%{transform:translateY(-35px);opacity:.2}
+ 0%{transform:translateY(-40px);opacity:.2}
  100%{transform:translateY(0);opacity:1}
 }
 
@@ -137,7 +162,6 @@ button{
  font-size:13px;
  padding:10px;
 }
-
 </style>
 </head>
 
@@ -145,7 +169,7 @@ button{
 
 <header>
 <h1>💎 CRYSTAL MATCH 💎</h1>
-<div class="subtitle">¡Combina las gemas y consigue la victoria!</div>
+<div class="subtitle">¡El tesoro está en tus manos!</div>
 </header>
 
 <div class="stats">
@@ -156,17 +180,19 @@ button{
 
 <div id="board"></div>
 
-<div id="message">¡Deslizá una gema hacia otra!</div>
+<div id="message">¡Deslizá las joyas para combinarlas!</div>
 
 <div class="instructions">
-👆 Mantené pulsada una gema y deslizá hacia otra.
+👆 Mantené pulsada una joya y deslizá hacia otra.
 </div>
 
 <button onclick="restart()">NUEVA PARTIDA</button>
 
 <script>
 const SIZE=8;
-const GEMS=["🔴","🔵","🟢","🟡","🟣","🟠"];
+
+// Las seis joyas de Crystal Match
+const GEMS=["💎","💍","👑","🔮","🪙","❤️"];
 
 let board=[];
 let score=0;
@@ -200,12 +226,9 @@ function render(){
 
  board.forEach((gem,index)=>{
   const cell=document.createElement("div");
-  cell.className="gem";
+  cell.className="gem gem-"+gem;
   cell.dataset.index=index;
   cell.textContent=GEMS[gem];
-
-  cell.addEventListener("pointerdown",e=>startSwipe(e,index));
-
   boardElement.appendChild(cell);
  });
 
@@ -214,22 +237,24 @@ function render(){
  document.getElementById("moves").textContent=moves;
 }
 
-function startSwipe(e,index){
+// Movimiento con dedo o ratón
+boardElement.addEventListener("pointerdown",e=>{
  if(busy||moves<=0)return;
+
+ const cell=e.target.closest(".gem");
+ if(!cell)return;
 
  e.preventDefault();
 
  pointer={
-  index:index,
+  index:Number(cell.dataset.index),
   x:e.clientX,
   y:e.clientY,
   id:e.pointerId
  };
 
- try{
-  e.currentTarget.setPointerCapture(e.pointerId);
- }catch(error){}
-}
+ boardElement.setPointerCapture(e.pointerId);
+});
 
 boardElement.addEventListener("pointerup",e=>{
  if(!pointer)return;
@@ -247,9 +272,9 @@ boardElement.addEventListener("pointerup",e=>{
  let target;
 
  if(Math.abs(dx)>Math.abs(dy)){
-  target=p.index+(dx>0?1:-1);
   if(dx>0&&p.index%SIZE===SIZE-1)return;
   if(dx<0&&p.index%SIZE===0)return;
+  target=p.index+(dx>0?1:-1);
  }else{
   target=p.index+(dy>0?SIZE:-SIZE);
  }
@@ -269,7 +294,10 @@ function findMatches(){
  for(let r=0;r<SIZE;r++){
   for(let c=0;c<SIZE-2;c++){
    const i=r*SIZE+c;
-   if(board[i]!==null&&board[i]===board[i+1]&&board[i]===board[i+2]){
+
+   if(board[i]!==null&&
+      board[i]===board[i+1]&&
+      board[i]===board[i+2]){
     found.add(i);
     found.add(i+1);
     found.add(i+2);
@@ -280,7 +308,10 @@ function findMatches(){
  for(let c=0;c<SIZE;c++){
   for(let r=0;r<SIZE-2;r++){
    const i=r*SIZE+c;
-   if(board[i]!==null&&board[i]===board[i+SIZE]&&board[i]===board[i+SIZE*2]){
+
+   if(board[i]!==null&&
+      board[i]===board[i+SIZE]&&
+      board[i]===board[i+SIZE*2]){
     found.add(i);
     found.add(i+SIZE);
     found.add(i+SIZE*2);
@@ -298,16 +329,14 @@ function swap(a,b){
  [board[a],board[b]]=[board[b],board[a]];
  render();
 
- document.querySelectorAll(".gem").forEach(cell=>{
-  cell.classList.add("moving");
- });
+ const cells=document.querySelectorAll(".gem");
+ cells[a].classList.add("moving");
+ cells[b].classList.add("moving");
 
  setTimeout(()=>{
   if(token!==generation)return;
 
-  const matches=findMatches();
-
-  if(matches.length===0){
+  if(findMatches().length===0){
    [board[a],board[b]]=[board[b],board[a]];
    render();
 
@@ -316,7 +345,7 @@ function swap(a,b){
    });
 
    document.getElementById("message").textContent=
-    "¡Probá otro movimiento!";
+    "¡Buscá otra combinación!";
 
    setTimeout(()=>{
     if(token===generation)busy=false;
@@ -326,7 +355,8 @@ function swap(a,b){
   }
 
   moves--;
-  document.getElementById("message").textContent="💥 ¡COMBINACIÓN!";
+  document.getElementById("message").textContent=
+   "💥 ¡COMBINACIÓN!";
   resolveMatches(token);
 
  },230);
