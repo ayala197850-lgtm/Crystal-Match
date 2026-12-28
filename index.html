@@ -27,14 +27,19 @@ h1{color:#ffffff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;margin:6px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
 #goal{font-size:18px;color:#ffffff;font-weight:bold;margin:4px;
 text-shadow:1px 1px #0b6fa4}
-#frame{padding:22px;border-radius:34px;margin:0 auto;background:#16264d;
-box-shadow:0 14px 30px #0b6fa455,inset 0 0 0 3px #ffffff22;
-transition:box-shadow .25s}
-#frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
+#frame{padding:24px;margin:0 auto;background:transparent;
+filter:drop-shadow(0 12px 16px #0b6fa455);transition:filter .25s}
+#frame.glow{filter:drop-shadow(0 0 26px #ffd700) drop-shadow(0 0 55px #ff9df5)}
+#wrap{position:relative;width:min(84vw,400px)}
+#back{position:absolute;inset:0;display:grid;
+grid-template-columns:repeat(8,1fr);z-index:0}
+.bk{aspect-ratio:1}
+.bk.on{margin:-12px;background:#9be7fa;border-radius:18px}
 #board{display:grid;grid-template-columns:repeat(8,1fr);gap:0;
-width:min(84vw,400px);background:transparent;padding:0;
-position:relative;touch-action:none;overflow:visible}
+width:100%;background:transparent;padding:0;
+position:relative;z-index:1;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
+mix-blend-mode:screen;
 background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell.off{visibility:hidden;pointer-events:none}
@@ -85,7 +90,7 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 <span class="deco" style="left:44%;top:3%;font-size:34px;animation-delay:3s">✨</span>
 <h1>✨ Crystal Match ✨</h1>
 <p id="goal"></p>
-<div id="frame"><div id="board"></div></div>
+<div id="frame"><div id="wrap"><div id="back"></div><div id="board"></div></div></div>
 <div id="hud">
 <div class="box">⭐ Nivel<b id="level">1</b></div>
 <div class="box">👣 Movimientos<b id="moves">10</b></div>
@@ -107,7 +112,8 @@ const LEVELS=[null,
 {tipos:5,mov:12,meta:1800},
 {tipos:6,mov:15,meta:2800}];
 let board,score,moves,busy,drag=null,level=1,cfg,shape;
-const B=document.getElementById('board'),F=document.getElementById('frame');
+const B=document.getElementById('board'),F=document.getElementById('frame'),
+BK=document.getElementById('back');
 const step=()=>B.children[0].offsetWidth;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -128,6 +134,9 @@ do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
 document.getElementById('goal').textContent='🎯 Meta: '+cfg.meta.toLocaleString('es')+' puntos';
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
+BK.innerHTML='';
+for(let i=0;i<64;i++){let d=document.createElement('div');
+d.className='bk'+(on(i)?' on':'');BK.appendChild(d)}
 draw()}
 function draw(){B.innerHTML='';
 board.forEach((g,i)=>{let d=document.createElement('div');
@@ -195,11 +204,11 @@ d.appendChild(r)}});
 await wait(560);
 let fall={};
 for(let c=0;c<N;c++){
-let surv=[];
-for(let r=N-1;r>=0;r--){let i=r*N+c;
-if(on(i)&&!m.has(i))surv.push({g:board[i],from:r})}
 let rows=[];
 for(let r=0;r<N;r++)if(shape[r][c]==='#')rows.push(r);
+let surv=[];
+for(let k=rows.length-1;k>=0;k--){let i=rows[k]*N+c;
+if(!m.has(i))surv.push({g:board[i],from:rows[k]})}
 let news=rows.length-surv.length;
 for(let k=rows.length-1;k>=0;k--){
 let r=rows[k],i=r*N+c;
