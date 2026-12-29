@@ -6,7 +6,7 @@
 <title>Crystal Match</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Georgia,serif;text-align:center;margin:0;padding:12px;color:#14507e;
+body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#14507e;
 min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
 background:
 radial-gradient(circle 90px at 12% 18%,#ffffff99 98%,transparent),
@@ -26,11 +26,11 @@ h1,#goal,#frame,#hud,#msg,button{position:relative;z-index:1}
 h1{color:#fff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;margin:6px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
 #goal{font-size:18px;color:#fff;font-weight:bold;margin:4px;text-shadow:1px 1px #0b6fa4}
-#frame{padding:22px;border-radius:34px;margin:0 auto;background:#16264d;
+#frame{padding:10px;border-radius:28px;margin:0 auto;background:#16264d;
 box-shadow:0 14px 30px #0b6fa455,inset 0 0 0 3px #ffffff22;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:0;
-width:min(84vw,400px);background:transparent;padding:0;
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
+width:min(92vw,430px);background:transparent;padding:0;
 position:relative;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
 background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;
@@ -64,7 +64,7 @@ animation:poptext 1s ease forwards}
 35%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}
 60%{transform:translate(-50%,-50%) scale(1)}
 100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
-#hud{display:flex;gap:8px;justify-content:center;margin:14px auto;width:min(92vw,430px)}
+#hud{display:flex;gap:8px;justify-content:center;margin:14px auto;width:min(94vw,450px)}
 .box{flex:1;background:linear-gradient(#fff,#dff4ff);border:2px solid #f2c94c;
 border-radius:12px;padding:7px 4px;font-size:14px;color:#14507e;box-shadow:0 4px 12px #0b6fa433}
 .box b{display:block;color:#0b6fa4;font-size:21px}
@@ -107,7 +107,7 @@ const LEVELS=[null,
 {tipos:6,mov:15,meta:2800}];
 let board,score,moves,busy,drag=null,level=1,cfg,shape;
 const B=document.getElementById('board'),F=document.getElementById('frame');
-const step=()=>B.children[0].offsetWidth;
+const step=()=>B.children[1].offsetLeft-B.children[0].offsetLeft;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
