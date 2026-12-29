@@ -216,6 +216,7 @@ animation:huella 2.4s ease forwards}
 <div id="confetti"></div>
 <div id="black"></div>
 <script>
+const PRUEBA=true;
 const N=8;
 const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
 const SHAPES=[
@@ -431,12 +432,14 @@ function empezarDeNuevo(){
 document.getElementById('lose').style.display='none';level=1;init()}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
+if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
 shape=SHAPES[(level-1)%SHAPES.length];
 do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
 let ciudad=CIUDADES[level]?CIUDADES[level].nombre:'el mundo';
 document.getElementById('goal').textContent=
-'🗺️ Nivel '+level+' · '+ciudad+' — 🎯 Meta: '+cfg.meta.toLocaleString('es');
+'🗺️ Nivel '+level+' · '+ciudad+' — 🎯 Meta: '+cfg.meta.toLocaleString('es')+
+(PRUEBA?' 🧪':'');
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
 draw()}
 function draw(){B.innerHTML='';
