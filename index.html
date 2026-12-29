@@ -123,7 +123,7 @@ to{transform:translateY(-7px) rotate(5deg)}}
 <div id="frame"><div id="board"></div></div>
 <div id="hud">
 <div class="box">⭐ Nivel<b id="level">1</b></div>
-<div class="box">👣 Movimientos<b id="moves">10</b></div>
+<div class="box">👣 Movimientos<b id="moves">12</b></div>
 <div class="box">🏆 Puntuación<b id="score">0</b></div>
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
@@ -154,9 +154,9 @@ const SHAPES=[
 [".##..##.","########","########","########",".######.",".######.","..####..","...##..."],
 ["########","########","###..###","###..###","###..###","###..###","########","########"]];
 const LEVELS=[null,
-{tipos:4,mov:10,meta:1800},
-{tipos:5,mov:12,meta:2600},
-{tipos:6,mov:15,meta:3800}];
+{tipos:4,mov:12,meta:4200},
+{tipos:5,mov:14,meta:5200},
+{tipos:6,mov:16,meta:6500}];
 const CIUDADES=[null,
 {nombre:'Madrid',x:43,y:76},
 {nombre:'Lisboa',x:14,y:84},
@@ -237,7 +237,7 @@ level++;init();
 await wait(350);
 K.style.opacity='0'}
 function init(){
-cfg=LEVELS[level]||{tipos:6,mov:20,meta:3800+(level-3)*1000};
+cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 shape=SHAPES[(level-1)%SHAPES.length];
 do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
