@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crystal Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#14507e;
@@ -71,36 +72,50 @@ border-radius:12px;padding:7px 4px;font-size:14px;color:#14507e;box-shadow:0 4px
 #msg{color:#fff;font-weight:bold;text-shadow:1px 1px #0b6fa4}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
 border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer;color:#6b4a00}
-/* CARTEL NIVEL SUPERADO */
-#win{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;
-background:linear-gradient(180deg,#29b6f6 0%,#81d4fa 55%,#e1f5fe 100%);
+/* CARTEL GANAR: FOTO PLANTILLA + NUMERO */
+#win{position:fixed;inset:0;z-index:50;display:none;background:#7fd4f7;
 align-items:center;justify-content:center}
-#winInner{position:relative;text-align:center;padding:20px;
+#winInner{position:relative;height:100dvh;width:min(100vw,56.25dvh);
 animation:cartelEntra .6s cubic-bezier(.2,1.4,.4,1)}
-@keyframes cartelEntra{from{transform:scale(.5) rotate(-5deg);opacity:0}
-to{transform:scale(1) rotate(-2deg);opacity:1}}
-#sol{position:absolute;top:-90px;right:-40px;font-size:110px;
-filter:drop-shadow(0 0 25px #ffeb3b);animation:giraSol 14s linear infinite}
-@keyframes giraSol{to{transform:rotate(360deg)}}
+@keyframes cartelEntra{from{transform:scale(.6) rotate(-4deg);opacity:0}
+to{transform:scale(1) rotate(0deg);opacity:1}}
+#winInner img{width:100%;height:100%;object-fit:cover;display:block}
+#winNum{position:absolute;left:73%;top:26.5%;
+transform:translate(-50%,-50%) rotate(4deg);
+font-family:'Fredoka',sans-serif;font-weight:700;
+font-size:19vmin;line-height:1;color:#ffc107;
+-webkit-text-stroke:3px #fff;
+text-shadow:0 6px 0 #00000022,0 0 22px #ffffff88}
+#winNum.dos{font-size:15vmin}
+#winNum.tres{font-size:11vmin}
+/* CARTEL PERDER */
+#lose{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;
+background:linear-gradient(180deg,#455a7a 0%,#78909c 55%,#cfd8dc 100%);
+align-items:center;justify-content:center}
+.cartelInner{position:relative;text-align:center;padding:20px;
+animation:cartelEntra .6s cubic-bezier(.2,1.4,.4,1)}
+#luna{position:absolute;top:-80px;right:-30px;font-size:95px;
+filter:drop-shadow(0 0 18px #fff9c4)}
 .nube{position:absolute;font-size:70px;opacity:.95;pointer-events:none}
-#winTitulo{font-family:'Comic Sans MS','Chalkboard SE',cursive;
-font-size:clamp(52px,14vw,96px);font-weight:bold;line-height:1.05;margin:0}
-#winTitulo .palabra{color:#1e88e5;
-text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,
-0 6px 0 #00000022}
-#winNum{color:#ffc107;display:inline-block;transform:rotate(4deg) scale(1.15);
-text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,
-0 6px 0 #00000022}
-#winSuperado{font-family:'Comic Sans MS','Chalkboard SE',cursive;
-font-size:clamp(48px,13vw,88px);font-weight:bold;font-style:italic;
-color:#7e57c2;margin:0;line-height:1.1;
-text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,
-0 6px 0 #00000022}
-#winFelicitaciones{display:inline-block;margin-top:22px;background:#fff;
+.tituloCartel{font-family:'Fredoka',sans-serif;
+font-size:clamp(46px,12vw,84px);font-weight:700;line-height:1.05;margin:0}
+#loseTitulo{color:#eceff1;
+text-shadow:3px 3px 0 #37474f,-3px 3px 0 #37474f,3px -3px 0 #37474f,
+-3px -3px 0 #37474f,0 6px 0 #00000033}
+#loseSub{font-family:'Fredoka',sans-serif;
+font-size:clamp(34px,9vw,58px);font-weight:600;font-style:italic;
+color:#ffcc80;margin:6px 0 0;line-height:1.1;
+text-shadow:3px 3px 0 #37474f,-3px 3px 0 #37474f,3px -3px 0 #37474f,
+-3px -3px 0 #37474f}
+.pildora{display:inline-block;margin-top:22px;background:#fff;
 border-radius:999px;padding:10px 34px;
-font-family:'Comic Sans MS','Chalkboard SE',cursive;
-font-size:clamp(24px,6vw,38px);font-weight:bold;color:#00838f;
+font-family:'Fredoka',sans-serif;
+font-size:clamp(24px,6vw,38px);font-weight:600;color:#455a64;
 box-shadow:0 6px 16px #0003;transform:rotate(-1deg)}
+#loseBotones{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#loseBotones button{font-size:19px;padding:14px 26px;border-radius:999px}
+#btnReintentar{background:linear-gradient(#a5d6a7,#43a047);border-color:#2e7d32;color:#fff;
+box-shadow:0 6px 16px #0004}
 #confetti{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
 @keyframes cae{
@@ -108,26 +123,36 @@ box-shadow:0 6px 16px #0003;transform:rotate(-1deg)}
 100%{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 #black{position:fixed;inset:0;z-index:80;background:#000;opacity:0;
 pointer-events:none;transition:opacity .6s ease}
-#mapa{position:fixed;inset:0;z-index:55;display:none;background:#1a6fb5;
-align-items:center;justify-content:center}
-#mapaInner{position:relative;height:100dvh;width:min(100vw,56.25dvh);
-background:url('mapa.webp') center/cover no-repeat;overflow:hidden}
+/* MAPA DEL MUNDO CON CAMARA */
+#mapa{position:fixed;inset:0;z-index:55;display:none;background:#1a6fb5;overflow:hidden}
+#mundoInner{position:absolute;left:0;top:0;
+background:url('mundo.webp') center/cover no-repeat}
 #sendero{position:absolute;inset:0;width:100%;height:100%}
 .nodo{position:absolute;transform:translate(-50%,-50%);z-index:3;text-align:center}
-.nodo .bola{width:52px;height:52px;margin:0 auto;border-radius:50%;
+.nodo .bola{width:46px;height:46px;margin:0 auto;border-radius:50%;
 display:flex;align-items:center;justify-content:center;
-font-size:24px;font-weight:bold;color:#fff;
+font-size:21px;font-weight:bold;color:#fff;
 background:radial-gradient(circle at 35% 30%,#ffd9ec,#ff4d9d 70%);
 border:3px solid #fff;box-shadow:0 4px 10px #0008}
 .nodo.lock .bola{background:radial-gradient(circle at 35% 30%,#cfd8dc,#78909c 70%);
-font-size:20px}
+font-size:17px}
 .nodo.done .bola{background:radial-gradient(circle at 35% 30%,#fff3b0,#f9a825 70%)}
 .nodo.actual .bola{animation:late 1s ease-in-out infinite alternate;
 box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 @keyframes late{from{transform:scale(1)}to{transform:scale(1.15)}}
 .nodo .ciudad{margin-top:2px;font-size:15px;font-weight:bold;color:#fff;
-text-shadow:1px 1px 3px #000,0 0 8px #0009}
-.nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
+text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
+.nodo .estrellas{font-size:13px;text-shadow:1px 1px 2px #000}
+.bandera{position:absolute;z-index:2;transform:translate(-50%,-100%);
+text-align:center;pointer-events:none}
+.bandera .trapo{font-size:36px;line-height:1;display:inline-block;
+transform-origin:0 50%;animation:flamea 1.1s ease-in-out infinite alternate;
+filter:drop-shadow(0 2px 2px #0006)}
+@keyframes flamea{from{transform:rotate(-4deg) skewY(-3deg)}
+to{transform:rotate(4deg) skewY(3deg)}}
+.bandera .mastil{width:4px;height:52px;margin:-4px auto 0;
+background:linear-gradient(90deg,#8d6e63,#5d4037);border-radius:2px}
+.bandera.superada{filter:grayscale(1);opacity:.55}
 #viajero{position:absolute;z-index:4;width:44px;height:84px;
 visibility:hidden;
 transform:translate(-50%,-92%);
@@ -162,27 +187,29 @@ animation:huella 2.4s ease forwards}
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
-<div id="win">
-<span class="nube" style="left:2%;top:6%">☁️</span>
-<span class="nube" style="right:14%;top:20%;font-size:48px">☁️</span>
+<div id="win"><div id="winInner">
+<img src="plantilla.webp" alt="Nivel superado">
+<div id="winNum">1</div>
+</div></div>
+<div id="lose">
+<span class="nube" style="left:2%;top:6%">🌧️</span>
+<span class="nube" style="right:16%;top:22%;font-size:48px">☁️</span>
 <span class="nube" style="left:-2%;bottom:-3%;font-size:130px">☁️</span>
 <span class="nube" style="right:-2%;bottom:-4%;font-size:150px">☁️</span>
-<div id="winInner">
-<div id="sol">☀️</div>
-<p id="winTitulo"><span class="palabra">¡Nivel</span> <span id="winNum">1</span></p>
-<p id="winSuperado">¡Superado!</p>
-<div id="winFelicitaciones">¡Felicitaciones!</div>
+<div class="cartelInner" id="loseInner">
+<div id="luna">🌙</div>
+<p class="tituloCartel" id="loseTitulo">¡Sin<br>movimientos!</p>
+<p id="loseSub">Nivel 2 no superado</p>
+<div class="pildora" id="losePuntos">Hiciste 0 de 0</div>
+<div id="loseBotones">
+<button id="btnReintentar" onclick="reintentar()">↻ Reintentar nivel</button>
+<button onclick="empezarDeNuevo()">Empezar de nuevo</button>
 </div>
 </div>
-<div id="mapa"><div id="mapaInner">
-<svg id="sendero" viewBox="0 0 100 178" preserveAspectRatio="none">
-<polyline points="43,135 30,143 14,150 24,120 38,98 47,85 36,58 28,39 52,42 72,50 76,82 80,112"
-fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"
-stroke-dasharray="0.1 4.5"/>
-<polyline points="43,135 30,143 14,150 24,120 38,98 47,85 36,58 28,39 52,42 72,50 76,82 80,112"
-fill="none" stroke="#ffb300" stroke-width="1.5" stroke-linecap="round"
-stroke-dasharray="0.1 4.5"/>
-</svg>
+</div>
+<div id="mapa"><div id="mundoInner">
+<svg id="sendero" viewBox="0 0 100 47.6" preserveAspectRatio="none"></svg>
+<div id="banderas"></div>
 <div id="nodos"></div>
 <div id="huellas"></div>
 <div id="viajero"></div>
@@ -204,27 +231,25 @@ const LEVELS=[null,
 {tipos:5,mov:14,meta:5200},
 {tipos:6,mov:16,meta:6500}];
 const CIUDADES=[null,
-{nombre:'Madrid',x:43,y:76},
-{nombre:'Lisboa',x:14,y:84},
-{nombre:'París',x:47,y:48},
-{nombre:'Londres',x:28,y:22},
-{nombre:'Berlín',x:72,y:28},
-{nombre:'Roma',x:80,y:63}];
-const PALETAS=[
-{nivel:'#1e88e5',superado:'#7e57c2',num:'#ffc107',felic:'#00838f'},
-{nivel:'#e91e63',superado:'#fb8c00',num:'#00bcd4',felic:'#6a1b9a'},
-{nivel:'#43a047',superado:'#1e88e5',num:'#ff5722',felic:'#ad1457'},
-{nivel:'#fb8c00',superado:'#00897b',num:'#7e57c2',felic:'#1565c0'},
-{nivel:'#8e24aa',superado:'#e91e63',num:'#7cb342',felic:'#ef6c00'},
-{nivel:'#00acc1',superado:'#f4511e',num:'#5e35b1',felic:'#2e7d32'}];
-let mapaURL='mapa.webp';
-const mapaListo=new Promise(res=>{
+{nombre:'Madrid',pais:'España',bandera:'🇪🇸',x:43.8,y:32.5},
+{nombre:'Lisboa',pais:'Portugal',bandera:'🇵🇹',x:42.2,y:33.8},
+{nombre:'París',pais:'Francia',bandera:'🇫🇷',x:45.3,y:26.5},
+{nombre:'Londres',pais:'Reino Unido',bandera:'🇬🇧',x:44.2,y:21.5},
+{nombre:'Berlín',pais:'Alemania',bandera:'🇩🇪',x:48.2,y:23.5},
+{nombre:'Roma',pais:'Italia',bandera:'🇮🇹',x:47.8,y:30.8},
+{nombre:'Atenas',pais:'Grecia',bandera:'🇬🇷',x:50.6,y:34.5},
+{nombre:'Ankara',pais:'Turquía',bandera:'🇹🇷',x:52.8,y:33},
+{nombre:'El Cairo',pais:'Egipto',bandera:'🇪🇬',x:51.8,y:41.5},
+{nombre:'Moscú',pais:'Rusia',bandera:'🇷🇺',x:54.5,y:18.5}];
+const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
+let mundoURL='mundo.webp';
+const mundoListo=new Promise(res=>{
 let intentos=0;
 const probar=()=>{
 let im=new Image();
-im.onload=()=>{mapaURL=im.src;res()};
+im.onload=()=>{mundoURL=im.src;res()};
 im.onerror=()=>{intentos++;setTimeout(probar,800)};
-im.src=intentos?'mapa.webp?r='+Date.now():'mapa.webp'};
+im.src=intentos?'mundo.webp?r='+Date.now():'mundo.webp'};
 probar()});
 let board,score,moves,busy,drag=null,level=1,cfg,shape;
 const B=document.getElementById('board'),F=document.getElementById('frame');
@@ -256,10 +281,37 @@ p.style.animationDuration=(2+Math.random()*0.6)+'s';
 p.style.animationDelay=(Math.random()*1.5)+'s';
 C.appendChild(p)}
 setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
+function tamanoMundo(){
+const inner=document.getElementById('mundoInner');
+const h=window.innerHeight*3.1;
+inner.style.height=h+'px';
+inner.style.width=(h*2.1)+'px';
+return{w:h*2.1,h:h}}
+function camara(x,y){
+const inner=document.getElementById('mundoInner');
+const t=tamanoMundo();
+let tx=window.innerWidth/2-x/100*t.w;
+let ty=window.innerHeight/2-y/100*t.h;
+tx=Math.min(0,Math.max(window.innerWidth-t.w,tx));
+ty=Math.min(0,Math.max(window.innerHeight-t.h,ty));
+inner.style.transform='translate('+tx+'px,'+ty+'px)'}
 function dibujarMapa(desde,hasta){
 const cont=document.getElementById('nodos');cont.innerHTML='';
+const band=document.getElementById('banderas');band.innerHTML='';
+const pts=CIUDADES.filter(Boolean)
+.map(c=>c.x+','+(c.y*0.476)).join(' ');
+document.getElementById('sendero').innerHTML=
+'<polyline points="'+pts+'" fill="none" stroke="#fff" stroke-width="0.55" '+
+'stroke-linecap="round" stroke-dasharray="0.01 1.1"/>'+
+'<polyline points="'+pts+'" fill="none" stroke="#ffb300" stroke-width="0.32" '+
+'stroke-linecap="round" stroke-dasharray="0.01 1.1"/>';
 CIUDADES.forEach((c,i)=>{
 if(!c)return;
+let b=document.createElement('div');
+b.className='bandera'+(i<desde?' superada':'');
+b.style.left=(c.x+0.9)+'%';b.style.top=(c.y-0.4)+'%';
+b.innerHTML='<span class="trapo">'+c.bandera+'</span><div class="mastil"></div>';
+band.appendChild(b);
 let d=document.createElement('div');
 d.className='nodo'+(i<desde?' done':i===hasta?' actual':i>hasta?' lock':' done');
 d.style.left=c.x+'%';d.style.top=c.y+'%';
@@ -272,10 +324,10 @@ return new Promise(res=>{
 const V=document.getElementById('viajero'),
 H=document.getElementById('huellas');
 const dx=b.x-a.x,dy=b.y-a.y;
-const ctrl={x:(a.x+b.x)/2+dy*0.18,y:(a.y+b.y)/2-dx*0.18};
+const ctrl={x:(a.x+b.x)/2+dy*0.25,y:(a.y+b.y)/2-dx*0.25};
 V.style.transform='translate(-50%,-92%)'+(b.x>a.x?' scaleX(-1)':'');
 V.classList.add('caminando');
-const dur=4200;let t0=null,ultimaHuella=0,lado=1;
+const dur=4500;let t0=null,ultimaHuella=0,lado=1;
 function frame(t){
 if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
@@ -283,11 +335,13 @@ let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 let x=(1-e)*(1-e)*a.x+2*(1-e)*e*ctrl.x+e*e*b.x;
 let y=(1-e)*(1-e)*a.y+2*(1-e)*e*ctrl.y+e*e*b.y;
 V.style.left=x+'%';V.style.top=y+'%';
+camara(x,y);
 if(t-ultimaHuella>300&&p<1){
 ultimaHuella=t;lado=-lado;
 let h=document.createElement('div');h.className='huella';
 h.textContent='👣';
-h.style.left=(x+lado*1.2)+'%';h.style.top=(y+0.6)+'%';
+h.style.left=x+'%';h.style.top=y+'%';
+h.style.marginLeft=(lado*8)+'px';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);
 else{V.classList.remove('caminando');res()}}
@@ -295,12 +349,10 @@ requestAnimationFrame(frame)})}
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=document.getElementById('mapa'),V=document.getElementById('viajero');
-const pal=PALETAS[(level-1)%PALETAS.length];
-document.querySelector('#winTitulo .palabra').style.color=pal.nivel;
-document.getElementById('winNum').textContent=level;
-document.getElementById('winNum').style.color=pal.num;
-document.getElementById('winSuperado').style.color=pal.superado;
-document.getElementById('winFelicitaciones').style.color=pal.felic;
+const num=document.getElementById('winNum');
+num.textContent=level;
+num.style.color=COLORES_NUM[(level-1)%COLORES_NUM.length];
+num.className=level>=100?'tres':level>=10?'dos':'';
 const inner=document.getElementById('winInner');
 inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
 W.style.display='flex';
@@ -318,18 +370,19 @@ document.getElementById('huellas').innerHTML='';
 V.style.visibility='hidden';
 V.style.transform='translate(-50%,-92%)';
 V.style.left=CIUDADES[level].x+'%';V.style.top=CIUDADES[level].y+'%';
-await mapaListo;
-document.getElementById('mapaInner').style.backgroundImage=
-'url('+mapaURL+')';
-M.style.display='flex';
+await mundoListo;
+document.getElementById('mundoInner').style.backgroundImage=
+'url('+mundoURL+')';
+camara(CIUDADES[level].x,CIUDADES[level].y);
+M.style.display='block';
 await wait(200);
 K.style.opacity='0';
 await wait(700);
 V.style.visibility='visible';
-await wait(800);
+await wait(900);
 await caminar(CIUDADES[level],CIUDADES[level+1]);
 buzz([80,60,180]);
-await wait(900);
+await wait(1000);
 K.style.opacity='1';
 await wait(700);
 M.style.display='none';
@@ -337,12 +390,25 @@ V.style.visibility='hidden'}
 level++;init();
 await wait(350);
 K.style.opacity='0'}
+function cartelPerdiste(){
+document.getElementById('loseSub').textContent=
+'Nivel '+level+' no superado';
+document.getElementById('losePuntos').textContent=
+'Hiciste '+score.toLocaleString('es')+' de '+cfg.meta.toLocaleString('es');
+const inner=document.getElementById('loseInner');
+inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
+document.getElementById('lose').style.display='flex';
+buzz([120,80,120,80,250])}
+function reintentar(){
+document.getElementById('lose').style.display='none';init()}
+function empezarDeNuevo(){
+document.getElementById('lose').style.display='none';level=1;init()}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 shape=SHAPES[(level-1)%SHAPES.length];
 do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
-let ciudad=CIUDADES[level]?CIUDADES[level].nombre:'Europa';
+let ciudad=CIUDADES[level]?CIUDADES[level].nombre:'el mundo';
 document.getElementById('goal').textContent=
 '🗺️ Nivel '+level+' · '+ciudad+' — 🎯 Meta: '+cfg.meta.toLocaleString('es');
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
@@ -389,7 +455,7 @@ await wait(430);
 moves--;draw();await resolve();
 if(score>=cfg.meta){await cartelNivel();return}
 busy=false;
-if(moves<=0)document.getElementById('msg').textContent='😢 No llegaste a la meta. Tocá Empezar de nuevo'}
+if(moves<=0){await wait(500);cartelPerdiste()}}
 async function resolve(){let m=matches(),combo=1;
 while(m.size){
 score+=m.size*50*combo;luces(combo);buzz(45+combo*25);combo++;draw();
