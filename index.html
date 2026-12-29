@@ -71,6 +71,17 @@ border-radius:12px;padding:7px 4px;font-size:14px;color:#14507e;box-shadow:0 4px
 #msg{color:#fff;font-weight:bold;text-shadow:1px 1px #0b6fa4}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
 border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer;color:#6b4a00}
+/* CARTEL NIVEL SUPERADO */
+#win{position:fixed;inset:0;z-index:50;display:none;background:#7fd4f7}
+#win img{width:100%;height:100%;object-fit:cover;display:block}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:none}
+.papelito{position:absolute;top:-20px;border-radius:2px;
+animation:cae linear forwards}
+@keyframes cae{
+0%{transform:translateY(0) rotate(0deg);opacity:1}
+100%{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+#black{position:fixed;inset:0;z-index:70;background:#000;opacity:0;
+pointer-events:none;transition:opacity .6s ease}
 </style>
 </head>
 <body>
@@ -91,6 +102,9 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
+<div id="win"><img src="nivel%201.webp" alt="Nivel 1 superado"></div>
+<div id="confetti"></div>
+<div id="black"></div>
 <script>
 const N=8;
 const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
@@ -120,6 +134,35 @@ if(combo>=2){
 let t=document.createElement('div');t.className='poptext';
 t.textContent=combo===2?'💥 ¡Combo x2!':combo===3?'🔥 ¡Combo x3!':'🌟 ¡Increíble!';
 B.appendChild(t);setTimeout(()=>t.remove(),1000)}}
+function lluviaConfeti(){
+const C=document.getElementById('confetti');
+C.innerHTML='';C.style.display='block';
+const colores=['#ffd700','#ff4dff','#4dd2ff','#7dff4d','#ff7043','#ffffff','#b14cff'];
+for(let k=0;k<220;k++){
+let p=document.createElement('div');p.className='papelito';
+let s=6+Math.random()*8;
+p.style.width=s+'px';p.style.height=(s*.6)+'px';
+p.style.left=Math.random()*100+'vw';
+p.style.background=colores[Math.floor(Math.random()*colores.length)];
+p.style.boxShadow='0 0 6px #ffffffaa';
+p.style.animationDuration=(2.2+Math.random()*2)+'s';
+p.style.animationDelay=(Math.random()*1.2)+'s';
+C.appendChild(p)}
+setTimeout(()=>{C.style.display='none';C.innerHTML=''},5200)}
+async function cartelNivel1(){
+const W=document.getElementById('win'),K=document.getElementById('black');
+W.style.display='block';
+lluviaConfeti();buzz([80,60,80,60,180]);
+await new Promise(r=>{
+let listo=false;
+const fin=()=>{if(!listo){listo=true;r()}};
+W.onclick=fin;setTimeout(fin,4000)});
+K.style.opacity='1';
+await wait(700);
+W.style.display='none';
+level++;init();
+await wait(350);
+K.style.opacity='0'}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:2800+(level-3)*800};
 shape=SHAPES[(level-1)%SHAPES.length];
@@ -169,9 +212,10 @@ await wait(430);
 [board[a],board[i]]=[board[i],board[a]];
 moves--;draw();await resolve();
 if(score>=cfg.meta){
+if(level===1){await cartelNivel1();return}
 let t=document.createElement('div');t.className='poptext';
 t.textContent='🎉 ¡Nivel superado!';B.appendChild(t);
-buzz([80,60,80,60,180]);luces(3);
+buzz([80,60,80,60,180]);luces(3);lluviaConfeti();
 await wait(1500);level++;init();return}
 busy=false;
 if(moves<=0)document.getElementById('msg').textContent='😢 No llegaste a la meta. Tocá Empezar de nuevo'}
