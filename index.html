@@ -101,15 +101,16 @@ box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 .nodo .ciudad{margin-top:2px;font-size:15px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009}
 .nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
-#viajero{position:absolute;z-index:4;font-size:46px;
+#viajero{position:absolute;z-index:4;width:58px;height:110px;
 transform:translate(-50%,-92%);
-filter:drop-shadow(0 5px 3px #0007)}
-#viajero span{display:inline-block}
-#viajero.caminando span{animation:pasos .32s ease-in-out infinite alternate}
-@keyframes pasos{
-0%{transform:translateY(0) rotate(-7deg)}
-50%{transform:translateY(-6px) rotate(0deg)}
-100%{transform:translateY(0) rotate(7deg)}}
+background-image:url('caminante.webp');
+background-size:400% 100%;background-repeat:no-repeat;
+background-position:33.333% 0;
+mix-blend-mode:multiply}
+#viajero.caminando{animation:frames .55s steps(4) infinite}
+@keyframes frames{
+from{background-position:0 0}
+to{background-position:133.333% 0}}
 .huella{position:absolute;z-index:2;font-size:15px;opacity:.85;
 transform:translate(-50%,-50%);pointer-events:none;
 animation:huella 2.4s ease forwards}
@@ -146,7 +147,7 @@ stroke-dasharray="0.1 4.5"/>
 </svg>
 <div id="nodos"></div>
 <div id="huellas"></div>
-<div id="viajero"><span>🚶</span></div>
+<div id="viajero"></div>
 </div></div>
 <div id="confetti"></div>
 <div id="black"></div>
@@ -217,8 +218,7 @@ return new Promise(res=>{
 const V=document.getElementById('viajero'),
 H=document.getElementById('huellas');
 const ctrl={x:(a.x+b.x)/2,y:Math.max(a.y,b.y)+3};
-V.querySelector('span').style.transform=
-b.x<a.x?'scaleX(-1)':'scaleX(1)';
+V.style.transform='translate(-50%,-92%)'+(b.x>a.x?' scaleX(-1)':'');
 V.classList.add('caminando');
 const dur=4200;let t0=null,ultimaHuella=0,lado=1;
 function frame(t){
@@ -251,6 +251,7 @@ await wait(700);
 W.style.display='none';
 dibujarMapa(1,2);
 document.getElementById('huellas').innerHTML='';
+V.style.transform='translate(-50%,-92%)';
 V.style.left=CIUDADES[1].x+'%';V.style.top=CIUDADES[1].y+'%';
 M.style.display='flex';
 await wait(100);
