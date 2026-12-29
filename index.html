@@ -101,12 +101,11 @@ box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 .nodo .ciudad{margin-top:2px;font-size:15px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009}
 .nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
-#viajero{position:absolute;z-index:4;width:58px;height:110px;
+#viajero{position:absolute;z-index:4;width:44px;height:84px;
 transform:translate(-50%,-92%);
-background-image:url('caminante.webp');
 background-size:400% 100%;background-repeat:no-repeat;
 background-position:33.333% 0;
-mix-blend-mode:multiply}
+filter:drop-shadow(0 4px 3px #0006)}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{
 from{background-position:0 0}
@@ -364,6 +363,20 @@ void B.offsetHeight;
 Object.keys(fall).forEach(i=>{
 let d=B.children[i];d.style.transition='';d.style.transform='';d.style.opacity='1'});
 await wait(460);m=matches()}}
+function prepararCaminante(){
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement('canvas');
+c.width=img.width;c.height=img.height;
+let x=c.getContext('2d');x.drawImage(img,0,0);
+let d=x.getImageData(0,0,c.width,c.height);
+for(let i=0;i<d.data.length;i+=4){
+if(d.data[i]>235&&d.data[i+1]>235&&d.data[i+2]>235)d.data[i+3]=0}
+x.putImageData(d,0,0);
+document.getElementById('viajero').style.backgroundImage=
+'url('+c.toDataURL()+')'};
+img.src='caminante.webp'}
+prepararCaminante();
 init();
 </script>
 </body>
