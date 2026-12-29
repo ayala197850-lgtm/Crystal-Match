@@ -102,6 +102,7 @@ box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 text-shadow:1px 1px 3px #000,0 0 8px #0009}
 .nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
 #viajero{position:absolute;z-index:4;width:44px;height:84px;
+visibility:hidden;
 transform:translate(-50%,-92%);
 background-size:400% 100%;background-repeat:no-repeat;
 background-position:33.333% 0;
@@ -171,6 +172,15 @@ const CIUDADES=[null,
 {nombre:'Londres',x:28,y:22},
 {nombre:'Berlín',x:72,y:28},
 {nombre:'Roma',x:80,y:63}];
+let mapaURL='mapa.webp';
+const mapaListo=new Promise(res=>{
+let intentos=0;
+const probar=()=>{
+let im=new Image();
+im.onload=()=>{mapaURL=im.src;res()};
+im.onerror=()=>{intentos++;setTimeout(probar,800)};
+im.src=intentos?'mapa.webp?r='+Date.now():'mapa.webp'};
+probar()});
 let board,score,moves,busy,drag=null,level=1,cfg,shape;
 const B=document.getElementById('board'),F=document.getElementById('frame');
 const step=()=>B.children[1].offsetLeft-B.children[0].offsetLeft;
@@ -250,18 +260,25 @@ await wait(700);
 W.style.display='none';
 dibujarMapa(1,2);
 document.getElementById('huellas').innerHTML='';
+V.style.visibility='hidden';
 V.style.transform='translate(-50%,-92%)';
 V.style.left=CIUDADES[1].x+'%';V.style.top=CIUDADES[1].y+'%';
+await mapaListo;
+document.getElementById('mapaInner').style.backgroundImage=
+'url('+mapaURL+')';
 M.style.display='flex';
-await wait(100);
+await wait(200);
 K.style.opacity='0';
-await wait(1200);
+await wait(700);
+V.style.visibility='visible';
+await wait(800);
 await caminar(CIUDADES[1],CIUDADES[2]);
 buzz([80,60,180]);
 await wait(900);
 K.style.opacity='1';
 await wait(700);
 M.style.display='none';
+V.style.visibility='hidden';
 level++;init();
 await wait(350);
 K.style.opacity='0'}
