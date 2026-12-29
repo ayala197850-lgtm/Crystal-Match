@@ -35,7 +35,7 @@ transition:box-shadow .25s}
 width:min(84vw,400px);background:transparent;padding:0;
 position:relative;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
-background-image:url('file.jpg');background-size:300% 200%;background-repeat:no-repeat;
+background-image:url('gemas.png');background-size:360% 240%;background-repeat:no-repeat;
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell:active{cursor:grabbing}
@@ -132,7 +132,8 @@ draw()}
 function draw(){B.innerHTML='';
 board.forEach((g,i)=>{let d=document.createElement('div');
 d.className='cell'+(on(i)?'':' off');
-if(on(i))d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
+if(on(i)){const PX=[3.85,50,96.15],PY=[7.14,92.86];
+d.style.backgroundPosition=PX[g%3]+'% '+PY[Math.floor(g/3)]+'%'}
 d.onpointerdown=e=>{if(!busy&&moves>0&&on(i))drag={i,x:e.clientX,y:e.clientY}};
 B.appendChild(d)});
 document.getElementById('level').textContent=level;
