@@ -126,23 +126,23 @@ pointer-events:none;transition:opacity .6s ease}
 background:url('mundo.webp') center/cover no-repeat}
 #sendero{position:absolute;inset:0;width:100%;height:100%}
 .nodo{position:absolute;transform:translate(-50%,-50%);z-index:3;text-align:center}
-.nodo .bola{width:46px;height:46px;margin:0 auto;border-radius:50%;
+.nodo .bola{width:56px;height:56px;margin:0 auto;border-radius:50%;
 display:flex;align-items:center;justify-content:center;
-font-size:21px;font-weight:bold;color:#fff;
+font-size:24px;font-weight:bold;color:#fff;
 background:radial-gradient(circle at 35% 30%,#ffd9ec,#ff4d9d 70%);
 border:3px solid #fff;box-shadow:0 4px 10px #0008}
 .nodo.lock .bola{background:radial-gradient(circle at 35% 30%,#cfd8dc,#78909c 70%);
-font-size:17px}
+font-size:19px}
 .nodo.done .bola{background:radial-gradient(circle at 35% 30%,#fff3b0,#f9a825 70%)}
 .nodo.actual .bola{animation:late 1s ease-in-out infinite alternate;
 box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 @keyframes late{from{transform:scale(1)}to{transform:scale(1.15)}}
-.nodo .ciudad{margin-top:2px;font-size:15px;font-weight:bold;color:#fff;
+.nodo .ciudad{margin-top:2px;font-size:17px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
-.nodo .estrellas{font-size:13px;text-shadow:1px 1px 2px #000}
+.nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
 .bandera{position:absolute;z-index:2;transform:translate(-50%,-100%);
 text-align:center;pointer-events:none}
-.bandera .trapo{width:42px;height:28px;display:inline-block;
+.bandera .trapo{width:54px;height:36px;display:inline-block;
 border:2px solid #fff;border-radius:3px;overflow:hidden;
 box-shadow:0 2px 5px #0007;
 transform-origin:0 50%;animation:flamea 1.1s ease-in-out infinite alternate}
@@ -152,7 +152,7 @@ to{transform:rotate(4deg) skewY(3deg)}}
 .bandera .mastil{width:4px;height:52px;margin:-4px auto 0;
 background:linear-gradient(90deg,#8d6e63,#5d4037);border-radius:2px}
 .bandera.superada{filter:grayscale(1);opacity:.55}
-#viajero{position:absolute;z-index:4;width:44px;height:84px;
+#viajero{position:absolute;z-index:4;width:64px;height:122px;
 visibility:hidden;
 transform:translate(-50%,-92%);
 background-size:400% 100%;background-repeat:no-repeat;
@@ -162,7 +162,7 @@ filter:drop-shadow(0 4px 3px #0006)}
 @keyframes frames{
 from{background-position:0 0}
 to{background-position:133.333% 0}}
-.huella{position:absolute;z-index:2;font-size:15px;opacity:.85;
+.huella{position:absolute;z-index:2;font-size:17px;opacity:.85;
 transform:translate(-50%,-50%);pointer-events:none;
 animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
@@ -282,7 +282,7 @@ C.appendChild(p)}
 setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 function tamanoMundo(){
 const inner=document.getElementById('mundoInner');
-const h=window.innerHeight*3.1;
+const h=window.innerHeight*6.2;
 inner.style.height=h+'px';
 inner.style.width=(h*2.1)+'px';
 return{w:h*2.1,h:h}}
@@ -305,10 +305,10 @@ document.getElementById('sendero').innerHTML=
 '<polyline points="'+pts+'" fill="none" stroke="#ffb300" stroke-width="0.32" '+
 'stroke-linecap="round" stroke-dasharray="0.01 1.1"/>';
 CIUDADES.forEach((c,i)=>{
-if(!c)return;
+if(!c||i<desde-1||i>hasta+1)return;
 let b=document.createElement('div');
 b.className='bandera'+(i<desde?' superada':'');
-b.style.left=(c.x+0.9)+'%';b.style.top=(c.y-0.4)+'%';
+b.style.left=(c.x+0.35)+'%';b.style.top=(c.y-0.2)+'%';
 b.innerHTML='<span class="trapo"><img src="https://flagcdn.com/w80/'+
 c.codigo+'.png" alt="'+c.pais+'"></span><div class="mastil"></div>';
 band.appendChild(b);
@@ -341,7 +341,7 @@ ultimaHuella=t;lado=-lado;
 let h=document.createElement('div');h.className='huella';
 h.textContent='👣';
 h.style.left=x+'%';h.style.top=y+'%';
-h.style.marginLeft=(lado*8)+'px';
+h.style.marginLeft=(lado*10)+'px';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);
 else{V.classList.remove('caminando');res()}}
