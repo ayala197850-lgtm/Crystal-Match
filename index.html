@@ -124,22 +124,26 @@ pointer-events:none;transition:opacity .6s ease}
 #mapa{position:fixed;inset:0;z-index:55;display:none;background:#1a6fb5;overflow:hidden}
 #mundoInner{position:absolute;left:0;top:0;
 background:url('mundo.webp') center/cover no-repeat}
-.bandera{position:absolute;z-index:2;transform:translate(-50%,-100%);
-text-align:center;pointer-events:none}
-.bandera .trapo{width:54px;height:36px;display:inline-block;position:relative;
-filter:drop-shadow(0 2px 3px #0007)}
+.bandera{position:absolute;z-index:2;width:58px;
+transform:translate(-2px,-100%);pointer-events:none}
+.bandera .mastil{position:absolute;left:0;top:-4px;width:4px;height:96px;
+background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;
+box-shadow:1px 1px 3px #0006}
+.bandera .trapo{width:54px;height:36px;display:block;position:relative;
+margin-left:4px;filter:drop-shadow(0 2px 3px #0007)}
 .bandera .tira{position:absolute;top:0;width:12.5%;height:100%;
 background-size:54px 36px;background-repeat:no-repeat;
+border-right:1px solid rgba(255,255,255,.28);
 animation:ondea .85s ease-in-out infinite alternate;
 animation-delay:calc(var(--i)*.09s)}
 @keyframes ondea{
 from{transform:translateY(-2.5px) skewY(-4deg)}
 to{transform:translateY(2.5px) skewY(4deg)}}
-.bandera .mastil{width:4px;height:56px;margin:-2px auto 0;
-background:linear-gradient(90deg,#8d6e63,#5d4037);border-radius:2px}
-.bandera .pais{margin-top:3px;font-size:18px;font-weight:bold;color:#fff;
+.bandera .pais{margin-top:56px;margin-left:4px;text-align:center;
+font-size:18px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
-.bandera .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
+.bandera .estrellas{margin-left:4px;text-align:center;
+font-size:14px;text-shadow:1px 1px 2px #000}
 .bandera.destino .trapo{filter:drop-shadow(0 0 10px #ffd700)}
 .bandera.superada{filter:grayscale(1);opacity:.55}
 #viajero{position:absolute;z-index:4;width:56px;height:107px;
@@ -305,8 +309,8 @@ for(let k=0;k<8;k++)
 tiras+='<span class="tira" style="--i:'+k+';left:'+(k*12.5)+
 '%;background-image:url(https://flagcdn.com/w80/'+c.codigo+
 '.png);background-position:-'+(k*6.75)+'px 0"></span>';
-b.innerHTML='<span class="trapo">'+tiras+'</span>'+
-'<div class="mastil"></div>'+
+b.innerHTML='<div class="mastil"></div>'+
+'<span class="trapo">'+tiras+'</span>'+
 '<div class="pais">'+c.pais+'</div>'+
 (i<desde?'<div class="estrellas">⭐⭐⭐</div>':'');
 band.appendChild(b)})}
