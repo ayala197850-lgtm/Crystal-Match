@@ -126,23 +126,23 @@ pointer-events:none;transition:opacity .6s ease}
 background:url('mundo.webp') center/cover no-repeat}
 #sendero{position:absolute;inset:0;width:100%;height:100%}
 .nodo{position:absolute;transform:translate(-50%,-50%);z-index:3;text-align:center}
-.nodo .bola{width:56px;height:56px;margin:0 auto;border-radius:50%;
+.nodo .bola{width:52px;height:52px;margin:0 auto;border-radius:50%;
 display:flex;align-items:center;justify-content:center;
-font-size:24px;font-weight:bold;color:#fff;
+font-size:22px;font-weight:bold;color:#fff;
 background:radial-gradient(circle at 35% 30%,#ffd9ec,#ff4d9d 70%);
 border:3px solid #fff;box-shadow:0 4px 10px #0008}
 .nodo.lock .bola{background:radial-gradient(circle at 35% 30%,#cfd8dc,#78909c 70%);
-font-size:19px}
+font-size:18px}
 .nodo.done .bola{background:radial-gradient(circle at 35% 30%,#fff3b0,#f9a825 70%)}
 .nodo.actual .bola{animation:late 1s ease-in-out infinite alternate;
 box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 @keyframes late{from{transform:scale(1)}to{transform:scale(1.15)}}
-.nodo .ciudad{margin-top:2px;font-size:17px;font-weight:bold;color:#fff;
+.nodo .ciudad{margin-top:2px;font-size:16px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
 .nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
 .bandera{position:absolute;z-index:2;transform:translate(-50%,-100%);
 text-align:center;pointer-events:none}
-.bandera .trapo{width:54px;height:36px;display:inline-block;
+.bandera .trapo{width:50px;height:33px;display:inline-block;
 border:2px solid #fff;border-radius:3px;overflow:hidden;
 box-shadow:0 2px 5px #0007;
 transform-origin:0 50%;animation:flamea 1.1s ease-in-out infinite alternate}
@@ -152,7 +152,7 @@ to{transform:rotate(4deg) skewY(3deg)}}
 .bandera .mastil{width:4px;height:52px;margin:-4px auto 0;
 background:linear-gradient(90deg,#8d6e63,#5d4037);border-radius:2px}
 .bandera.superada{filter:grayscale(1);opacity:.55}
-#viajero{position:absolute;z-index:4;width:64px;height:122px;
+#viajero{position:absolute;z-index:4;width:56px;height:107px;
 visibility:hidden;
 transform:translate(-50%,-92%);
 background-size:400% 100%;background-repeat:no-repeat;
@@ -162,7 +162,7 @@ filter:drop-shadow(0 4px 3px #0006)}
 @keyframes frames{
 from{background-position:0 0}
 to{background-position:133.333% 0}}
-.huella{position:absolute;z-index:2;font-size:17px;opacity:.85;
+.huella{position:absolute;z-index:2;font-size:16px;opacity:.85;
 transform:translate(-50%,-50%);pointer-events:none;
 animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
@@ -240,6 +240,16 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',x:52.0,y:33.0},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:51.0,y:41.0},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',x:53.5,y:18.5}];
+const RUTAS={
+1:[[39.4,33.8]],
+2:[[39.5,33.6],[40.2,33.2],[41.0,31.5],[41.8,30.0],[42.3,28.7]],
+3:[[42.9,24.8],[42.7,23.4]],
+4:[[42.7,23.4],[42.9,24.8],[44.8,23.8],[46.0,23.6]],
+5:[[47.2,26.0],[47.0,28.0]],
+6:[[47.8,28.5],[49.0,29.0],[49.8,32.0]],
+7:[[50.8,32.5],[51.8,31.5]],
+8:[[53.0,36.0],[52.0,38.5],[51.5,40.0]],
+9:[[52.0,38.5],[53.0,36.0],[52.0,33.0],[51.8,31.0],[52.5,27.0],[53.0,22.0]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let mundoURL='mundo.webp';
 const mundoListo=new Promise(res=>{
@@ -282,7 +292,7 @@ C.appendChild(p)}
 setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 function tamanoMundo(){
 const inner=document.getElementById('mundoInner');
-const h=window.innerHeight*6.2;
+const h=window.innerHeight*4.6;
 inner.style.height=h+'px';
 inner.style.width=(h*2.1)+'px';
 return{w:h*2.1,h:h}}
@@ -297,13 +307,16 @@ inner.style.transform='translate('+tx+'px,'+ty+'px)'}
 function dibujarMapa(desde,hasta){
 const cont=document.getElementById('nodos');cont.innerHTML='';
 const band=document.getElementById('banderas');band.innerHTML='';
-const pts=CIUDADES.filter(Boolean)
-.map(c=>c.x+','+(c.y*0.476)).join(' ');
+let pts=[];
+CIUDADES.forEach((c,i)=>{
+if(!c)return;
+pts.push(c.x+','+(c.y*0.476));
+(RUTAS[i]||[]).forEach(p=>pts.push(p[0]+','+(p[1]*0.476)))});
 document.getElementById('sendero').innerHTML=
-'<polyline points="'+pts+'" fill="none" stroke="#fff" stroke-width="0.55" '+
-'stroke-linecap="round" stroke-dasharray="0.01 1.1"/>'+
-'<polyline points="'+pts+'" fill="none" stroke="#ffb300" stroke-width="0.32" '+
-'stroke-linecap="round" stroke-dasharray="0.01 1.1"/>';
+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#fff" stroke-width="0.55" '+
+'stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.01 1.1"/>'+
+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#ffb300" stroke-width="0.32" '+
+'stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.01 1.1"/>';
 CIUDADES.forEach((c,i)=>{
 if(!c||i<desde-1||i>hasta+1)return;
 let b=document.createElement('div');
@@ -323,24 +336,37 @@ function caminar(a,b){
 return new Promise(res=>{
 const V=document.getElementById('viajero'),
 H=document.getElementById('huellas');
-const dx=b.x-a.x,dy=b.y-a.y;
-const ctrl={x:(a.x+b.x)/2+dy*0.25,y:(a.y+b.y)/2-dx*0.25};
-V.style.transform='translate(-50%,-92%)'+(b.x>a.x?' scaleX(-1)':'');
+const medios=(RUTAS[level]||[]).map(p=>({x:p[0],y:p[1]}));
+const pts=[a,...medios,b];
+const curva=t=>{
+const n=pts.length-1;
+const f=Math.min(t*n,n-0.0001);
+const i=Math.floor(f),u=f-i;
+const p0=pts[Math.max(i-1,0)],p1=pts[i],
+p2=pts[i+1],p3=pts[Math.min(i+2,n)];
+const cr=(A,B,C,D)=>0.5*((2*B)+(-A+C)*u+
+(2*A-5*B+4*C-D)*u*u+(-A+3*B-3*C+D)*u*u*u);
+return{x:cr(p0.x,p1.x,p2.x,p3.x),
+y:cr(p0.y,p1.y,p2.y,p3.y)}};
 V.classList.add('caminando');
-const dur=4500;let t0=null,ultimaHuella=0,lado=1;
+const dur=2500+pts.length*1100;
+let t0=null,ultimaHuella=0,lado=1,antes=a,volteado=false;
 function frame(t){
 if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
 let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-let x=(1-e)*(1-e)*a.x+2*(1-e)*e*ctrl.x+e*e*b.x;
-let y=(1-e)*(1-e)*a.y+2*(1-e)*e*ctrl.y+e*e*b.y;
-V.style.left=x+'%';V.style.top=y+'%';
-camara(x,y);
+let pos=curva(e);
+if(pos.x>antes.x+0.001)volteado=true;
+if(pos.x<antes.x-0.001)volteado=false;
+antes=pos;
+V.style.transform='translate(-50%,-92%)'+(volteado?' scaleX(-1)':'');
+V.style.left=pos.x+'%';V.style.top=pos.y+'%';
+camara(pos.x,pos.y);
 if(t-ultimaHuella>300&&p<1){
 ultimaHuella=t;lado=-lado;
 let h=document.createElement('div');h.className='huella';
 h.textContent='👣';
-h.style.left=x+'%';h.style.top=y+'%';
+h.style.left=pos.x+'%';h.style.top=pos.y+'%';
 h.style.marginLeft=(lado*10)+'px';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);
