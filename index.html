@@ -101,13 +101,19 @@ box-shadow:0 0 0 6px #ffffff66,0 0 30px 10px #ffd700}
 .nodo .ciudad{margin-top:2px;font-size:15px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009}
 .nodo .estrellas{font-size:14px;text-shadow:1px 1px 2px #000}
-#viajero{position:absolute;z-index:4;font-size:44px;
-transform:translate(-50%,-90%);
-transition:left 3.5s ease-in-out,top 3.5s ease-in-out;
-filter:drop-shadow(0 4px 3px #0007)}
-#viajero span{display:inline-block;animation:pasos .35s ease-in-out infinite alternate}
-@keyframes pasos{from{transform:translateY(0) rotate(-5deg)}
-to{transform:translateY(-7px) rotate(5deg)}}
+#viajero{position:absolute;z-index:4;font-size:46px;
+transform:translate(-50%,-92%);
+filter:drop-shadow(0 5px 3px #0007)}
+#viajero span{display:inline-block}
+#viajero.caminando span{animation:pasos .32s ease-in-out infinite alternate}
+@keyframes pasos{
+0%{transform:translateY(0) rotate(-7deg)}
+50%{transform:translateY(-6px) rotate(0deg)}
+100%{transform:translateY(0) rotate(7deg)}}
+.huella{position:absolute;z-index:2;font-size:15px;opacity:.85;
+transform:translate(-50%,-50%);pointer-events:none;
+animation:huella 2.4s ease forwards}
+@keyframes huella{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -139,6 +145,7 @@ fill="none" stroke="#ffb300" stroke-width="1.5" stroke-linecap="round"
 stroke-dasharray="0.1 4.5"/>
 </svg>
 <div id="nodos"></div>
+<div id="huellas"></div>
 <div id="viajero"><span>🚶</span></div>
 </div></div>
 <div id="confetti"></div>
@@ -205,6 +212,31 @@ d.innerHTML='<div class="bola">'+(i>hasta?'🔒':i)+'</div>'+
 (i<desde?'<div class="estrellas">⭐⭐⭐</div>':'')+
 '<div class="ciudad">'+c.nombre+'</div>';
 cont.appendChild(d)})}
+function caminar(a,b){
+return new Promise(res=>{
+const V=document.getElementById('viajero'),
+H=document.getElementById('huellas');
+const ctrl={x:(a.x+b.x)/2,y:Math.max(a.y,b.y)+3};
+V.querySelector('span').style.transform=
+b.x<a.x?'scaleX(-1)':'scaleX(1)';
+V.classList.add('caminando');
+const dur=4200;let t0=null,ultimaHuella=0,lado=1;
+function frame(t){
+if(!t0)t0=t;
+let p=Math.min((t-t0)/dur,1);
+let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+let x=(1-e)*(1-e)*a.x+2*(1-e)*e*ctrl.x+e*e*b.x;
+let y=(1-e)*(1-e)*a.y+2*(1-e)*e*ctrl.y+e*e*b.y;
+V.style.left=x+'%';V.style.top=y+'%';
+if(t-ultimaHuella>300&&p<1){
+ultimaHuella=t;lado=-lado;
+let h=document.createElement('div');h.className='huella';
+h.textContent='👣';
+h.style.left=(x+lado*1.2)+'%';h.style.top=(y+0.6)+'%';
+H.appendChild(h);setTimeout(()=>h.remove(),2500)}
+if(p<1)requestAnimationFrame(frame);
+else{V.classList.remove('caminando');res()}}
+requestAnimationFrame(frame)})}
 async function cartelNivel1(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=document.getElementById('mapa'),V=document.getElementById('viajero');
@@ -218,16 +250,13 @@ K.style.opacity='1';
 await wait(700);
 W.style.display='none';
 dibujarMapa(1,2);
-V.style.transition='none';
+document.getElementById('huellas').innerHTML='';
 V.style.left=CIUDADES[1].x+'%';V.style.top=CIUDADES[1].y+'%';
 M.style.display='flex';
 await wait(100);
 K.style.opacity='0';
 await wait(1200);
-V.style.transition='';
-V.style.left=CIUDADES[2].x+'%';V.style.top=CIUDADES[2].y+'%';
-buzz([40,80,40,80,40]);
-await wait(3800);
+await caminar(CIUDADES[1],CIUDADES[2]);
 buzz([80,60,180]);
 await wait(900);
 K.style.opacity='1';
