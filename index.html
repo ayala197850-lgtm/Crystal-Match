@@ -94,6 +94,8 @@ border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:poin
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
 <script>
+// LOS 6 ICONOS NUEVOS, en el orden de file.jpg:
+// 0 corona, 1 corazón, 2 moneda, 3 estrella, 4 trébol, 5 diamante
 const N=8,COLORS=['#ffd700','#ff4dff','#4dd2ff','#7dff4d','#ff7043','#fff'];
 const SHAPES=[
 ["########","########","########","########","########","########","########","########"],
@@ -103,8 +105,8 @@ const SHAPES=[
 [".##..##.","########","########","########",".######.",".######.","..####..","...##..."],
 ["########","########","###..###","###..###","###..###","###..###","########","########"]];
 const LEVELS=[null,
-{tipos:4,mov:10,meta:1000},
-{tipos:5,mov:12,meta:1800},
+{tipos:6,mov:10,meta:1000},
+{tipos:6,mov:12,meta:1800},
 {tipos:6,mov:15,meta:2800}];
 let board,score,moves,busy,drag=null,level=1,cfg,shape;
 const B=document.getElementById('board'),F=document.getElementById('frame');
