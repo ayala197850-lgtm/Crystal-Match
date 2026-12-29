@@ -10,9 +10,16 @@
 *{box-sizing:border-box}
 
 body{
-font-family:Georgia,serif;text-align:center;margin:0;padding:12px;
-color:#14507e;min-height:100vh;display:flex;flex-direction:column;
-align-items:center;overflow-x:hidden;
+font-family:Georgia,serif;
+text-align:center;
+margin:0;
+padding:12px;
+color:#14507e;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+overflow-x:hidden;
 background:
 radial-gradient(circle 90px at 12% 18%,#ffffff99 98%,transparent),
 radial-gradient(circle 60px at 88% 12%,#ffffff80 98%,transparent),
@@ -24,10 +31,15 @@ linear-gradient(180deg,#2ec5ec 0%,#5fd7f5 45%,#a8ecff 100%);
 transition:filter .3s
 }
 
-body.flashbg{filter:brightness(1.18) saturate(1.3)}
+body.flashbg{
+filter:brightness(1.18) saturate(1.3)
+}
 
 .deco{
-position:fixed;pointer-events:none;z-index:0;opacity:.55;
+position:fixed;
+pointer-events:none;
+z-index:0;
+opacity:.55;
 animation:flota 6s ease-in-out infinite alternate
 }
 
@@ -37,21 +49,30 @@ to{transform:translateY(-22px) rotate(8deg)}
 }
 
 h1,#goal,#frame,#hud,#msg,button{
-position:relative;z-index:1
+position:relative;
+z-index:1
 }
 
 h1{
-color:#fff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;
-margin:6px 0;white-space:nowrap;font-size:clamp(26px,8vw,40px)
+color:#fff;
+text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;
+margin:6px 0;
+white-space:nowrap;
+font-size:clamp(26px,8vw,40px)
 }
 
 #goal{
-font-size:18px;color:#fff;font-weight:bold;margin:4px;
+font-size:18px;
+color:#fff;
+font-weight:bold;
+margin:4px;
 text-shadow:1px 1px #0b6fa4
 }
 
 #frame{
-padding:22px;border-radius:34px;margin:0 auto;
+padding:22px;
+border-radius:34px;
+margin:0 auto;
 background:#16264d;
 box-shadow:0 14px 30px #0b6fa455,inset 0 0 0 3px #ffffff22;
 transition:box-shadow .25s
@@ -62,91 +83,54 @@ box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5
 }
 
 #board{
-display:grid;grid-template-columns:repeat(8,1fr);gap:0;
-width:min(84vw,400px);background:transparent;padding:0;
-position:relative;touch-action:none;overflow:visible
+display:grid;
+grid-template-columns:repeat(8,1fr);
+gap:0;
+width:min(84vw,400px);
+background:transparent;
+padding:0;
+position:relative;
+touch-action:none;
+overflow:visible
 }
 
-/* GEMAS 3D CREADAS DIRECTAMENTE CON CSS */
+/* GEMAS */
 
 .cell{
-aspect-ratio:1;cursor:grab;position:relative;
-z-index:1;user-select:none;touch-action:none;
-display:flex;align-items:center;justify-content:center;
-background:transparent;
-transition:transform .42s cubic-bezier(.25,.9,.35,1.15),
-opacity .42s ease,filter .42s ease;
+aspect-ratio:1;
+cursor:grab;
+position:relative;
+z-index:1;
+user-select:none;
+display:flex;
+align-items:center;
+justify-content:center;
+transition:
+transform .42s cubic-bezier(.25,.9,.35,1.15),
+opacity .42s ease,
+filter .42s ease
 }
 
-.cell::before{
-content:"";
-position:absolute;
-inset:7%;
-background:
-linear-gradient(145deg,
-#ffffff 0%,
-color-mix(in srgb,var(--gem-color),white 55%) 13%,
-var(--gem-color) 40%,
-color-mix(in srgb,var(--gem-color),black 35%) 100%);
-clip-path:polygon(
-50% 0%,85% 10%,100% 40%,
-78% 100%,22% 100%,0% 40%,15% 10%
-);
+.gem-svg{
+width:100%;
+height:100%;
+overflow:visible;
 filter:
-drop-shadow(0 3px 2px #0008)
-drop-shadow(0 0 5px var(--gem-color));
-border-radius:8px;
+drop-shadow(0 3px 2px #001c4670)
+drop-shadow(0 0 5px #ffffff55);
+transition:filter .2s,transform .2s
 }
 
-.cell::after{
-content:"";
-position:absolute;
-inset:7%;
-clip-path:polygon(
-50% 0%,85% 10%,100% 40%,
-78% 100%,22% 100%,0% 40%,15% 10%
-);
-background:
-linear-gradient(145deg,
-#ffffffb8 0%,
-#ffffff40 13%,
-transparent 30%,
-transparent 65%,
-#00000030 100%);
-pointer-events:none;
+.cell:active .gem-svg{
+filter:
+drop-shadow(0 2px 2px #001c4670)
+drop-shadow(0 0 10px #ffffffcc);
+transform:scale(1.08)
 }
 
 .cell.off{
-visibility:hidden;pointer-events:none
-}
-
-/* REFLEJOS Y FACETAS */
-
-.cell .shine{
-position:absolute;z-index:2;
-width:32%;height:18%;
-top:14%;left:18%;
-background:linear-gradient(135deg,#fff,#ffffff66);
-border-radius:50%;
-filter:blur(1px);
-transform:rotate(-25deg);
-pointer-events:none;
-}
-
-.cell .facet{
-position:absolute;z-index:2;
-inset:7%;
-clip-path:polygon(15% 10%,50% 0%,50% 48%,0% 40%);
-background:#ffffff35;
-pointer-events:none;
-}
-
-.cell .facet2{
-position:absolute;z-index:2;
-inset:7%;
-clip-path:polygon(50% 0%,85% 10%,100% 40%,50% 48%);
-background:#ffffff20;
-pointer-events:none;
+visibility:hidden;
+pointer-events:none
 }
 
 .cell:active{cursor:grabbing}
@@ -158,7 +142,10 @@ filter:brightness(4) drop-shadow(0 0 18px #fff);
 z-index:5
 }
 
-.cell.nope{animation:nope .68s ease;z-index:5}
+.cell.nope{
+animation:nope .68s ease;
+z-index:5
+}
 
 @keyframes nope{
 0%{transform:translate(0,0)}
@@ -170,19 +157,35 @@ z-index:5
 }
 
 .spark{
-position:absolute;left:50%;top:50%;width:8px;height:8px;
-border-radius:50%;pointer-events:none;z-index:6;
+position:absolute;
+left:50%;
+top:50%;
+width:8px;
+height:8px;
+border-radius:50%;
+pointer-events:none;
+z-index:6;
 animation:fly .65s ease-out forwards
 }
 
 @keyframes fly{
-to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}
+to{
+transform:translate(var(--x),var(--y)) scale(.15);
+opacity:0
+}
 }
 
 .ray{
-position:absolute;left:50%;top:50%;width:70px;height:5px;
-border-radius:3px;background:linear-gradient(90deg,#fff,transparent);
-pointer-events:none;z-index:6;transform-origin:0 50%;
+position:absolute;
+left:50%;
+top:50%;
+width:70px;
+height:5px;
+border-radius:3px;
+background:linear-gradient(90deg,#fff,transparent);
+pointer-events:none;
+z-index:6;
+transform-origin:0 50%;
 animation:ray .5s ease-out forwards
 }
 
@@ -192,11 +195,18 @@ to{opacity:0;transform:rotate(var(--a)) scaleX(1.8)}
 }
 
 .poptext{
-position:absolute;left:50%;top:42%;z-index:20;
-pointer-events:none;transform:translate(-50%,-50%);
-font-size:44px;font-weight:bold;color:#ff8a00;
+position:absolute;
+left:50%;
+top:42%;
+z-index:20;
+pointer-events:none;
+transform:translate(-50%,-50%);
+font-size:44px;
+font-weight:bold;
+color:#ff8a00;
 text-shadow:3px 3px #fff,0 0 25px #ffd700,0 0 50px #ff9df5;
-white-space:nowrap;animation:poptext 1s ease forwards
+white-space:nowrap;
+animation:poptext 1s ease forwards
 }
 
 @keyframes poptext{
@@ -207,30 +217,45 @@ white-space:nowrap;animation:poptext 1s ease forwards
 }
 
 #hud{
-display:flex;gap:8px;justify-content:center;
-margin:14px auto;width:min(92vw,430px)
+display:flex;
+gap:8px;
+justify-content:center;
+margin:14px auto;
+width:min(92vw,430px)
 }
 
 .box{
-flex:1;background:linear-gradient(#fff,#dff4ff);
-border:2px solid #f2c94c;border-radius:12px;
-padding:7px 4px;font-size:14px;color:#14507e;
+flex:1;
+background:linear-gradient(#fff,#dff4ff);
+border:2px solid #f2c94c;
+border-radius:12px;
+padding:7px 4px;
+font-size:14px;
+color:#14507e;
 box-shadow:0 4px 12px #0b6fa433
 }
 
 .box b{
-display:block;color:#0b6fa4;font-size:21px
+display:block;
+color:#0b6fa4;
+font-size:21px
 }
 
 #msg{
-color:#fff;font-weight:bold;text-shadow:1px 1px #0b6fa4
+color:#fff;
+font-weight:bold;
+text-shadow:1px 1px #0b6fa4
 }
 
 button{
 background:linear-gradient(#ffe27a,#f9a825);
-border:2px solid #d9a441;border-radius:12px;
-padding:11px 22px;font-size:16px;
-font-weight:bold;cursor:pointer;color:#6b4a00
+border:2px solid #d9a441;
+border-radius:12px;
+padding:11px 22px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+color:#6b4a00
 }
 </style>
 </head>
@@ -246,6 +271,7 @@ font-weight:bold;cursor:pointer;color:#6b4a00
 <span class="deco" style="left:44%;top:3%;font-size:34px;animation-delay:3s">✨</span>
 
 <h1>✨ Crystal Match ✨</h1>
+
 <p id="goal"></p>
 
 <div id="frame">
@@ -263,27 +289,81 @@ font-weight:bold;cursor:pointer;color:#6b4a00
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
 
 <script>
+
 const N=8;
 
 const COLORS=[
-'#ffcf00', // Oro
-'#ed25ff', // Rosa diamante
-'#00cfff', // Azul eléctrico
-'#24ef65', // Verde esmeralda
-'#ff302e', // Rojo rubí
-'#a34cff'  // Violeta
+'#ff1744',
+'#00e676',
+'#ffd600',
+'#00b0ff',
+'#b0004b',
+'#b14cff'
+];
+
+/* COLORES Y FACETAS DE LAS SEIS GEMAS */
+
+const GEMAS=[
+{
+base:'#ff1744',
+light:'#ff9aab',
+dark:'#8c001e',
+edge:'#ffccd4'
+},
+{
+base:'#00c853',
+light:'#aaffc5',
+dark:'#006b36',
+edge:'#c5ffe0'
+},
+{
+base:'#ffc400',
+light:'#fff2a1',
+dark:'#a65b00',
+edge:'#fff9cf'
+},
+{
+base:'#009dff',
+light:'#a9e5ff',
+dark:'#003f9c',
+edge:'#d8f6ff'
+},
+{
+base:'#a50045',
+light:'#ff8ab8',
+dark:'#45001e',
+edge:'#ffc0dc'
+},
+{
+base:'#a83cff',
+light:'#e5b5ff',
+dark:'#4d087e',
+edge:'#f3d9ff'
+}
+];
+
+/* SEIS SILUETAS DE CRISTALES */
+
+const FORMAS=[
+'50,4 88,27 94,69 50,96 6,69 12,27',
+'50,3 91,25 91,75 50,97 9,75 9,25',
+'50,3 83,17 97,50 83,83 50,97 17,83 3,50 17,17',
+'50,2 91,38 50,98 9,38 25,8 75,8',
+'50,3 94,32 80,84 50,97 20,84 6,32',
+'50,2 84,16 98,50 84,84 50,98 16,84 2,50 16,16'
 ];
 
 const SHAPES=[
 ["########","########","########","########","########","########","########","########"],
 ["...##...","...##...","..####..","..####..",".######.",".######.","########","########"],
-["...##...","..####..",".######.","########","########",".######.","..####..","...##..."],
+["...##...","..####..",".######.","########","########",".######.","..####..","...##.."],
 ["..####..","..####..","..####..","########","########","..####..","..####..","..####.."],
-[".##..##.","########","########","########",".######.",".######.","..####..","...##..."],
+[".##..##.","########","########","########",".######.",".######.","..####..","...##.."],
 ["########","########","###..###","###..###","###..###","###..###","########","########"]
 ];
 
-const LEVELS=[null,
+const LEVELS=[
+null,
 {tipos:4,mov:10,meta:1000},
 {tipos:5,mov:12,meta:1800},
 {tipos:6,mov:15,meta:2800}
@@ -299,6 +379,118 @@ const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
 const on=i=>shape[Math.floor(i/N)][i%N]==='#';
+
+/* CREA UNA GEMA SVG CON BRILLO Y FACETAS */
+
+function crearGema(g,i){
+
+const c=GEMAS[g];
+const id='gema'+i;
+const forma=FORMAS[g];
+
+return `
+<svg class="gem-svg" viewBox="0 0 100 100"
+xmlns="http://www.w3.org/2000/svg"
+aria-hidden="true">
+
+<defs>
+
+<linearGradient id="${id}base" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="${c.light}"/>
+<stop offset="28%" stop-color="${c.base}"/>
+<stop offset="65%" stop-color="${c.dark}"/>
+<stop offset="100%" stop-color="${c.base}"/>
+</linearGradient>
+
+<linearGradient id="${id}shine" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#fff" stop-opacity=".95"/>
+<stop offset="45%" stop-color="#fff" stop-opacity=".2"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+
+<linearGradient id="${id}side" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#fff" stop-opacity=".25"/>
+<stop offset="100%" stop-color="#000" stop-opacity=".35"/>
+</linearGradient>
+
+<radialGradient id="${id}light" cx="30%" cy="20%" r="80%">
+<stop offset="0%" stop-color="#fff" stop-opacity=".9"/>
+<stop offset="45%" stop-color="${c.light}" stop-opacity=".25"/>
+<stop offset="100%" stop-color="${c.dark}" stop-opacity="0"/>
+</radialGradient>
+
+</defs>
+
+<!-- Cuerpo principal -->
+<polygon points="${forma}"
+fill="url(#${id}base)"
+stroke="${c.edge}"
+stroke-width="3"
+stroke-linejoin="round"/>
+
+<!-- Facetas superiores -->
+<polygon points="50,4 12,27 50,48 88,27"
+fill="url(#${id}shine)"
+opacity=".85"/>
+
+<!-- Facetas laterales -->
+<polygon points="12,27 6,69 50,96 50,48"
+fill="#fff"
+opacity=".16"/>
+
+<polygon points="88,27 94,69 50,96 50,48"
+fill="#000"
+opacity=".22"/>
+
+<!-- Faceta central -->
+<polygon points="12,27 50,48 88,27 50,4"
+fill="url(#${id}light)"/>
+
+<polygon points="12,27 50,48 50,4"
+fill="#fff"
+opacity=".18"/>
+
+<polygon points="88,27 50,48 50,4"
+fill="#fff"
+opacity=".32"/>
+
+<polygon points="50,48 50,96 94,69"
+fill="url(#${id}side)"
+opacity=".65"/>
+
+<polygon points="50,48 50,96 6,69"
+fill="#fff"
+opacity=".12"/>
+
+<!-- Reflejo brillante -->
+<path d="M25 25 Q36 10 51 13"
+fill="none"
+stroke="#fff"
+stroke-width="5"
+stroke-linecap="round"
+opacity=".95"/>
+
+<path d="M21 34 Q25 27 31 25"
+fill="none"
+stroke="#fff"
+stroke-width="2"
+stroke-linecap="round"
+opacity=".8"/>
+
+<!-- Brillo pequeño -->
+<circle cx="69" cy="23" r="4" fill="#fff" opacity=".9"/>
+<circle cx="75" cy="30" r="2" fill="#fff" opacity=".65"/>
+
+<!-- Borde luminoso -->
+<polygon points="${forma}"
+fill="none"
+stroke="#fff"
+stroke-width="1.2"
+stroke-linejoin="round"
+opacity=".45"/>
+
+</svg>`;
+}
 
 function luces(combo){
 F.classList.add('glow');
@@ -320,8 +512,11 @@ setTimeout(()=>t.remove(),1000)
 }
 
 function init(){
+
 cfg=LEVELS[level]||{
-tipos:6,mov:20,meta:2800+(level-3)*800
+tipos:6,
+mov:20,
+meta:2800+(level-3)*800
 };
 
 shape=SHAPES[(level-1)%SHAPES.length];
@@ -345,34 +540,27 @@ draw()
 }
 
 function draw(){
+
 B.innerHTML='';
 
 board.forEach((g,i)=>{
+
 let d=document.createElement('div');
+
 d.className='cell'+(on(i)?'':' off');
 
 if(on(i)){
-d.style.setProperty('--gem-color',COLORS[g]);
-
-// Reflejos y facetas de cada gema
-let shine=document.createElement('span');
-shine.className='shine';
-
-let facet=document.createElement('span');
-facet.className='facet';
-
-let facet2=document.createElement('span');
-facet2.className='facet2';
-
-d.append(shine,facet,facet2)
+d.innerHTML=crearGema(g,i);
 }
 
 d.onpointerdown=e=>{
-if(!busy&&moves>0&&on(i))
+if(!busy&&moves>0&&on(i)){
 drag={i,x:e.clientX,y:e.clientY}
+}
 };
 
 B.appendChild(d)
+
 });
 
 document.getElementById('level').textContent=level;
@@ -381,6 +569,7 @@ document.getElementById('moves').textContent=moves
 }
 
 window.onpointermove=e=>{
+
 if(!drag||busy)return;
 
 let dx=e.clientX-drag.x;
@@ -405,21 +594,30 @@ if(i!==a&&on(i))swap(a,i)
 window.onpointerup=()=>drag=null;
 
 function matches(){
+
 let m=new Set();
 
 for(let r=0;r<N;r++)
 for(let c=0;c<N-2;c++){
+
 let i=r*N+c;
+
 if(board[i]>=0&&board[i]===board[i+1]&&board[i]===board[i+2]){
-m.add(i);m.add(i+1);m.add(i+2)
+m.add(i);
+m.add(i+1);
+m.add(i+2)
 }
 }
 
 for(let c=0;c<N;c++)
 for(let r=0;r<N-2;r++){
+
 let i=r*N+c;
+
 if(board[i]>=0&&board[i]===board[i+N]&&board[i]===board[i+2*N]){
-m.add(i);m.add(i+N);m.add(i+2*N)
+m.add(i);
+m.add(i+N);
+m.add(i+2*N)
 }
 }
 
@@ -427,6 +625,7 @@ return m
 }
 
 async function swap(a,i){
+
 busy=true;
 buzz(15);
 
@@ -440,6 +639,7 @@ let ok=matches().size>0;
 [board[a],board[i]]=[board[i],board[a]];
 
 if(!ok){
+
 buzz([35,50,35]);
 
 [[a,dx,dy],[i,-dx,-dy]].forEach(([p,x,y])=>{
@@ -467,6 +667,7 @@ draw();
 await resolve();
 
 if(score>=cfg.meta){
+
 let t=document.createElement('div');
 t.className='poptext';
 t.textContent='🎉 ¡Nivel superado!';
@@ -476,6 +677,7 @@ buzz([80,60,80,60,180]);
 luces(3);
 
 await wait(1500);
+
 level++;
 init();
 return
@@ -483,15 +685,18 @@ return
 
 busy=false;
 
-if(moves<=0)
+if(moves<=0){
 document.getElementById('msg').textContent=
 '😢 No llegaste a la meta. Tocá Empezar de nuevo'
 }
+}
 
 async function resolve(){
+
 let m=matches(),combo=1;
 
 while(m.size){
+
 score+=m.size*50*combo;
 
 luces(combo);
@@ -501,10 +706,13 @@ combo++;
 draw();
 
 m.forEach(i=>{
+
 let d=B.children[i];
+
 d.classList.add('boom');
 
 for(let k=0;k<12;k++){
+
 let s=document.createElement('span');
 s.className='spark';
 
@@ -519,12 +727,16 @@ d.appendChild(s)
 }
 
 for(let k=0;k<4;k++){
+
 let r=document.createElement('span');
 r.className='ray';
+
 r.style.setProperty('--a',(k*90+Math.random()*40)+'deg');
 r.style.transform='rotate(var(--a))';
+
 d.appendChild(r)
 }
+
 });
 
 await wait(560);
@@ -532,33 +744,45 @@ await wait(560);
 let fall={};
 
 for(let c=0;c<N;c++){
+
 let surv=[];
 
 for(let r=N-1;r>=0;r--){
+
 let i=r*N+c;
-if(on(i)&&!m.has(i))
+
+if(on(i)&&!m.has(i)){
 surv.push({g:board[i],from:r})
+}
 }
 
 let rows=[];
 
-for(let r=0;r<N;r++)
-if(shape[r][c]==='#')rows.push(r);
+for(let r=0;r<N;r++){
+if(shape[r][c]==='#')rows.push(r)
+}
 
 let news=rows.length-surv.length;
 
 for(let k=rows.length-1;k>=0;k--){
+
 let r=rows[k],i=r*N+c;
 
 if(k>=news){
+
 let s=surv[rows.length-1-k];
+
 board[i]=s.g;
 
-if(r>s.from)
+if(r>s.from){
 fall[i]={d:r-s.from,nuevo:false}
+}
+
 }else{
+
 board[i]=rnd();
 fall[i]={d:news-k,nuevo:true}
+
 }
 }
 }
@@ -566,28 +790,37 @@ fall[i]={d:news-k,nuevo:true}
 draw();
 
 Object.entries(fall).forEach(([i,f])=>{
+
 let d=B.children[i];
+
 d.style.transition='none';
 d.style.transform=`translateY(${-f.d*step()}px)`;
 
 if(f.nuevo)d.style.opacity='0'
+
 });
 
 void B.offsetHeight;
 
 Object.keys(fall).forEach(i=>{
+
 let d=B.children[i];
+
 d.style.transition='';
 d.style.transform='';
 d.style.opacity='1'
+
 });
 
 await wait(460);
+
 m=matches()
+
 }
 }
 
 init();
+
 </script>
 </body>
 </html>
