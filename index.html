@@ -7,33 +7,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#14507e;
+body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#3d5266;
 min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
-background:
-radial-gradient(circle 90px at 12% 18%,#ffffff99 98%,transparent),
-radial-gradient(circle 60px at 88% 12%,#ffffff80 98%,transparent),
-radial-gradient(circle 120px at 92% 78%,#8fe3ff80 98%,transparent),
-radial-gradient(circle 70px at 6% 85%,#ffffff73 98%,transparent),
-radial-gradient(circle 34px at 78% 42%,#fff7ae80 98%,transparent),
-radial-gradient(circle 26px at 22% 58%,#ffd6f280 98%,transparent),
-linear-gradient(180deg,#2ec5ec 0%,#5fd7f5 45%,#a8ecff 100%);
+background:linear-gradient(180deg,#eef3f7 0%,#dde7ee 55%,#cddbe6 100%);
 transition:filter .3s}
-body.flashbg{filter:brightness(1.18) saturate(1.3)}
-.deco{position:fixed;pointer-events:none;z-index:0;opacity:.55;
+body.flashbg{filter:brightness(1.08) saturate(1.15)}
+.deco{position:fixed;pointer-events:none;z-index:0;opacity:.35;
 animation:flota 6s ease-in-out infinite alternate}
 @keyframes flota{from{transform:translateY(0) rotate(-6deg)}
 to{transform:translateY(-22px) rotate(8deg)}}
-h1,#goal,#frame,#hud,#msg,button{position:relative;z-index:1}
-h1{color:#fff;text-shadow:2px 2px #0b6fa4,0 0 18px #bffcff;margin:6px 0;
+h1,#goal,#frame,#hud,#tools,#msg,button{position:relative;z-index:1}
+h1{color:#3d5266;text-shadow:1px 1px #fff;margin:6px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
-#goal{font-size:18px;color:#fff;font-weight:bold;margin:4px;text-shadow:1px 1px #0b6fa4}
-#frame{padding:10px;border-radius:28px;margin:0 auto;background:#16264d;
-box-shadow:0 14px 30px #0b6fa455,inset 0 0 0 3px #ffffff22;transition:box-shadow .25s}
+#goal{font-size:18px;color:#3d5266;font-weight:bold;margin:4px;text-shadow:1px 1px #fff}
+#frame{padding:10px;border-radius:28px;margin:0 auto;background:#aebfcd;
+box-shadow:0 14px 30px #3d526633,inset 0 0 0 3px #ffffff55;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
 #board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
-width:min(92vw,430px);background:transparent;padding:0;
+width:min(92vw,430px);background:#788995;padding:8px;border-radius:20px;
+box-shadow:inset 0 3px 10px #00000033,inset 0 0 0 2px #ffffff22;
 position:relative;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
+background-color:#93a7b8;border-radius:18%;
+box-shadow:inset 0 2px 5px #00000030,inset 0 -2px 3px #ffffff40;
 background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;
 filter:drop-shadow(0 3px 2px #001c4670);
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
@@ -65,11 +61,24 @@ animation:poptext 1s ease forwards}
 35%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}
 60%{transform:translate(-50%,-50%) scale(1)}
 100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
-#hud{display:flex;gap:8px;justify-content:center;margin:14px auto;width:min(94vw,450px)}
-.box{flex:1;background:linear-gradient(#fff,#dff4ff);border:2px solid #f2c94c;
-border-radius:12px;padding:7px 4px;font-size:14px;color:#14507e;box-shadow:0 4px 12px #0b6fa433}
-.box b{display:block;color:#0b6fa4;font-size:21px}
-#msg{color:#fff;font-weight:bold;text-shadow:1px 1px #0b6fa4}
+#hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+margin:10px auto;width:min(94vw,450px)}
+.box{background:linear-gradient(#ffffff,#eef3f7);border:2px solid #b9c9d6;
+border-radius:14px;padding:7px 4px;font-size:12px;color:#3d5266;
+box-shadow:0 4px 12px #3d526622}
+.box b{display:block;color:#2f4356;font-size:19px}
+.box img{width:26px;border-radius:4px;vertical-align:middle}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+margin:4px auto 10px;width:min(94vw,450px)}
+.pareja{display:grid;gap:8px}
+.tool{background:linear-gradient(#ffffff,#e6eef4);border:2px solid #b9c9d6;
+border-radius:16px;padding:8px 4px;color:#3d5266;cursor:pointer;
+box-shadow:0 4px 12px #3d526622;font-family:Georgia,serif}
+.tool .icono{display:block;font-size:30px;line-height:1.15}
+.tool .nombre{display:block;font-size:12px;font-weight:bold;letter-spacing:.5px}
+.tool .cuenta{display:inline-block;margin-top:3px;background:#788995;color:#fff;
+border-radius:999px;padding:1px 10px;font-size:13px;font-weight:bold}
+#msg{color:#3d5266;font-weight:bold;text-shadow:1px 1px #fff}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
 border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer;color:#6b4a00}
 #win{position:fixed;inset:0;z-index:50;display:none;background:#7fd4f7;
@@ -172,20 +181,28 @@ animation:huella 2.4s ease forwards}
 </style>
 </head>
 <body>
-<span class="deco" style="left:4%;top:8%;font-size:64px">☁️</span>
-<span class="deco" style="right:5%;top:16%;font-size:44px;animation-delay:1s">⭐</span>
-<span class="deco" style="left:7%;top:46%;font-size:40px;animation-delay:2s">🫧</span>
-<span class="deco" style="right:7%;top:56%;font-size:52px;animation-delay:.5s">💎</span>
-<span class="deco" style="left:12%;bottom:6%;font-size:46px;animation-delay:1.5s">🌀</span>
-<span class="deco" style="right:12%;bottom:10%;font-size:58px;animation-delay:2.5s">☁️</span>
-<span class="deco" style="left:44%;top:3%;font-size:34px;animation-delay:3s">✨</span>
 <h1>✨ Crystal Match ✨</h1>
 <p id="goal"></p>
-<div id="frame"><div id="board"></div></div>
 <div id="hud">
-<div class="box">⭐ Nivel<b id="level">1</b></div>
-<div class="box">👣 Movimientos<b id="moves">12</b></div>
-<div class="box">🏆 Puntuación<b id="score">0</b></div>
+<div class="box">⭐ NIVEL<b id="level">1</b></div>
+<div class="box">👣 MOVIMIENTOS<b id="moves">12</b></div>
+<div class="box">🏆 PUNTAJE<b id="score">0</b></div>
+<div class="box">🌍 PAÍS<b id="pais">España</b></div>
+</div>
+<div id="frame"><div id="board"></div></div>
+<div id="tools">
+<div class="pareja">
+<button class="tool"><span class="icono">🔨</span><span class="nombre">MARTILLO</span><span class="cuenta">×3</span></button>
+<button class="tool"><span class="icono">💣</span><span class="nombre">BOMBA</span><span class="cuenta">×2</span></button>
+</div>
+<div class="pareja">
+<button class="tool"><span class="icono">🚀</span><span class="nombre">COHETE</span><span class="cuenta">×4</span></button>
+<button class="tool"><span class="icono">🌈</span><span class="nombre">BOLA ARCOÍRIS</span><span class="cuenta">×1</span></button>
+</div>
+<div class="pareja">
+<button class="tool"><span class="icono">⚡</span><span class="nombre">RAYO</span><span class="cuenta">×2</span></button>
+<button class="tool"><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span><span class="cuenta">×5</span></button>
+</div>
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
 <button onclick="level=1;init()">↻ Empezar de nuevo</button>
@@ -431,7 +448,7 @@ do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
 let pais=CIUDADES[level]?CIUDADES[level].pais:'el mundo';
 document.getElementById('goal').textContent=
-'🗺️ Nivel '+level+' · '+pais+' — 🎯 Meta: '+cfg.meta.toLocaleString('es')+
+'🗺️ Nivel '+level+' · '+pais+' · 🎯 Meta: '+cfg.meta.toLocaleString('es')+
 (PRUEBA?' 🧪':'');
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
 draw()}
@@ -443,7 +460,10 @@ d.onpointerdown=e=>{if(!busy&&moves>0&&on(i))drag={i,x:e.clientX,y:e.clientY}};
 B.appendChild(d)});
 document.getElementById('level').textContent=level;
 document.getElementById('score').textContent=score.toLocaleString('es');
-document.getElementById('moves').textContent=moves}
+document.getElementById('moves').textContent=moves;
+let c=CIUDADES[level];
+document.getElementById('pais').innerHTML=c?
+'<img src="https://flagcdn.com/w80/'+c.codigo+'.png" alt=""> '+c.pais:'🌍'}
 window.onpointermove=e=>{
 if(!drag||busy)return;
 let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
