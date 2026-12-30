@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#3d5266;
 min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
-background:linear-gradient(180deg,#eef3f7 0%,#dde7ee 55%,#cddbe6 100%);
+background:linear-gradient(180deg,#f6fafc 0%,#e8f0f5 55%,#dbe7ef 100%);
 transition:filter .3s}
 body.flashbg{filter:brightness(1.08) saturate(1.15)}
 .deco{position:fixed;pointer-events:none;z-index:0;opacity:.35;
@@ -20,18 +20,18 @@ h1,#goal,#frame,#hud,#tools,#msg,button{position:relative;z-index:1}
 h1{color:#3d5266;text-shadow:1px 1px #fff;margin:6px 0;
 white-space:nowrap;font-size:clamp(26px,8vw,40px)}
 #goal{font-size:18px;color:#3d5266;font-weight:bold;margin:4px;text-shadow:1px 1px #fff}
-#frame{padding:10px;border-radius:28px;margin:0 auto;background:#aebfcd;
+#frame{padding:10px;border-radius:28px;margin:0 auto;background:#c7d6e1;
 box-shadow:0 14px 30px #3d526633,inset 0 0 0 3px #ffffff55;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
 #board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
-width:min(92vw,430px);background:#788995;padding:8px;border-radius:20px;
-box-shadow:inset 0 3px 10px #00000033,inset 0 0 0 2px #ffffff22;
+width:min(92vw,430px);background:#a4b9c8;padding:8px;border-radius:20px;
+box-shadow:inset 0 3px 10px #00000022,inset 0 0 0 2px #ffffff33;
 position:relative;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
-background-color:#93a7b8;border-radius:18%;
-box-shadow:inset 0 2px 5px #00000030,inset 0 -2px 3px #ffffff40;
+background-color:#bccfde;border-radius:18%;
+box-shadow:inset 0 2px 5px #00000022,inset 0 -2px 3px #ffffff55;
 background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;
-filter:drop-shadow(0 3px 2px #001c4670);
+filter:drop-shadow(0 3px 2px #001c4655);
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell:active{cursor:grabbing}
@@ -76,7 +76,7 @@ border-radius:16px;padding:8px 4px;color:#3d5266;cursor:pointer;
 box-shadow:0 4px 12px #3d526622;font-family:Georgia,serif}
 .tool .icono{display:block;font-size:30px;line-height:1.15}
 .tool .nombre{display:block;font-size:12px;font-weight:bold;letter-spacing:.5px}
-.tool .cuenta{display:inline-block;margin-top:3px;background:#788995;color:#fff;
+.tool .cuenta{display:inline-block;margin-top:3px;background:#93a7b8;color:#fff;
 border-radius:999px;padding:1px 10px;font-size:13px;font-weight:bold}
 #msg{color:#3d5266;font-weight:bold;text-shadow:1px 1px #fff}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
