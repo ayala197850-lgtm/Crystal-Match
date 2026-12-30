@@ -7,31 +7,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:Georgia,serif;text-align:center;margin:0;padding:8px;color:#3d5266;
-min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
-background:linear-gradient(180deg,#f6fafc 0%,#e8f0f5 55%,#dbe7ef 100%);
+:root{--ancho:min(96vw,440px,calc((100dvh - 340px)*.7))}
+body{font-family:'Fredoka',Georgia,serif;text-align:center;margin:0;padding:6px 4px;color:#fff;
+min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
+background:radial-gradient(circle at 50% -10%,#7b2ff7 0%,#3b1470 45%,#1d0b3d 100%);
 transition:filter .3s}
-body.flashbg{filter:brightness(1.08) saturate(1.15)}
-.deco{position:fixed;pointer-events:none;z-index:0;opacity:.35;
-animation:flota 6s ease-in-out infinite alternate}
-@keyframes flota{from{transform:translateY(0) rotate(-6deg)}
-to{transform:translateY(-22px) rotate(8deg)}}
+body.flashbg{filter:brightness(1.12) saturate(1.2)}
 h1,#goal,#frame,#hud,#tools,#msg,button{position:relative;z-index:1}
-h1{color:#3d5266;text-shadow:1px 1px #fff;margin:6px 0;
-white-space:nowrap;font-size:clamp(26px,8vw,40px)}
-#goal{font-size:18px;color:#3d5266;font-weight:bold;margin:4px;text-shadow:1px 1px #fff}
-#frame{padding:10px;border-radius:28px;margin:0 auto;background:#c7d6e1;
-box-shadow:0 14px 30px #3d526633,inset 0 0 0 3px #ffffff55;transition:box-shadow .25s}
+h1{color:#ffd54f;text-shadow:0 2px 0 #b8860b,0 4px 14px #0009;margin:2px 0 0;
+white-space:nowrap;font-size:clamp(24px,7vw,34px);letter-spacing:.5px}
+#goal{font-size:14px;color:#ffe9a8;font-weight:600;margin:2px 0 6px;
+background:#ffffff1f;border:1px solid #ffd54f66;border-radius:999px;padding:2px 14px}
+#hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+margin:0 auto 8px;width:var(--ancho)}
+.box{background:linear-gradient(180deg,#4a1d8f,#2c105e);border:2px solid #ffd54f;
+border-radius:14px;padding:4px 2px;font-size:10px;letter-spacing:.5px;color:#ffe9a8;
+box-shadow:0 4px 12px #0008,inset 0 1px 0 #ffffff55}
+.box b{display:block;color:#fff;font-size:18px;line-height:1.15;
+text-shadow:0 2px 4px #000a;white-space:nowrap}
+.box img{width:22px;border-radius:3px;vertical-align:-3px;box-shadow:0 1px 4px #000a}
+#frame{padding:7px;border-radius:22px;margin:0 auto;width:var(--ancho);
+background:linear-gradient(180deg,#5e35b1,#311b92);
+box-shadow:0 14px 30px #000a,inset 0 0 0 2px #ffd54f88;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
-width:min(92vw,430px);background:#a4b9c8;padding:8px;border-radius:20px;
-box-shadow:inset 0 3px 10px #00000022,inset 0 0 0 2px #ffffff33;
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%;
+background:#1d0b3d99;padding:6px;border-radius:16px;
+box-shadow:inset 0 3px 10px #0009,inset 0 0 0 2px #ffffff22;
 position:relative;touch-action:none;overflow:visible}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;
-background-color:#bccfde;border-radius:18%;
-box-shadow:inset 0 2px 5px #00000022,inset 0 -2px 3px #ffffff55;
+background-color:#ffffff14;border-radius:18%;
+box-shadow:inset 0 2px 5px #0007,inset 0 -2px 3px #ffffff33;
 background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;
-filter:drop-shadow(0 3px 2px #001c4655);
+filter:drop-shadow(0 3px 2px #000a);
 transition:transform .42s cubic-bezier(.25,.9,.35,1.15),opacity .42s ease,filter .42s ease}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell:active{cursor:grabbing}
@@ -61,26 +68,26 @@ animation:poptext 1s ease forwards}
 35%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}
 60%{transform:translate(-50%,-50%) scale(1)}
 100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
-#hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-margin:10px auto;width:min(94vw,450px)}
-.box{background:linear-gradient(#ffffff,#eef3f7);border:2px solid #b9c9d6;
-border-radius:14px;padding:7px 4px;font-size:12px;color:#3d5266;
-box-shadow:0 4px 12px #3d526622}
-.box b{display:block;color:#2f4356;font-size:19px}
-.box img{width:26px;border-radius:4px;vertical-align:middle}
-#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
-margin:4px auto 10px;width:min(94vw,450px)}
-.pareja{display:grid;gap:8px}
-.tool{background:linear-gradient(#ffffff,#e6eef4);border:2px solid #b9c9d6;
-border-radius:16px;padding:8px 4px;color:#3d5266;cursor:pointer;
-box-shadow:0 4px 12px #3d526622;font-family:Georgia,serif}
-.tool .icono{display:block;font-size:30px;line-height:1.15}
-.tool .nombre{display:block;font-size:12px;font-weight:bold;letter-spacing:.5px}
-.tool .cuenta{display:inline-block;margin-top:3px;background:#93a7b8;color:#fff;
-border-radius:999px;padding:1px 10px;font-size:13px;font-weight:bold}
-#msg{color:#3d5266;font-weight:bold;text-shadow:1px 1px #fff}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+margin:10px auto 4px;width:var(--ancho)}
+.pareja{display:grid;gap:7px;background:#ffffff14;border:1px solid #ffffff2e;
+border-radius:18px;padding:7px}
+.tool{position:relative;background:linear-gradient(180deg,#6a3df0,#3b1470);
+border:2px solid #ffd54f;border-radius:14px;padding:5px 2px 6px;color:#fff;cursor:pointer;
+box-shadow:0 5px 0 #1d0b3d,0 8px 14px #0009,inset 0 1px 0 #ffffff66;
+font-family:'Fredoka',sans-serif;min-height:62px}
+.tool:active{transform:translateY(3px);box-shadow:0 2px 0 #1d0b3d,0 5px 10px #0009}
+.tool .icono{display:block;font-size:27px;line-height:1.1;
+filter:drop-shadow(0 3px 3px #000a)}
+.tool .nombre{display:block;font-size:10.5px;font-weight:700;letter-spacing:.4px;
+text-shadow:0 1px 3px #000c;white-space:nowrap}
+.tool .cuenta{position:absolute;top:-7px;right:-5px;background:linear-gradient(#ffe27a,#f9a825);
+color:#6b4a00;border:2px solid #fff3c4;border-radius:999px;padding:0 8px;
+font-size:13px;font-weight:700;box-shadow:0 3px 8px #000a}
+#msg{color:#e9ddff;font-weight:600;font-size:14px;margin:4px 0;text-shadow:0 1px 4px #000c}
 button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
-border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer;color:#6b4a00}
+border-radius:999px;padding:7px 20px;font-size:15px;font-weight:700;cursor:pointer;color:#6b4a00;
+font-family:'Fredoka',sans-serif;box-shadow:0 4px 12px #0008}
 #win{position:fixed;inset:0;z-index:50;display:none;background:#7fd4f7;
 align-items:center;justify-content:center}
 #winInner{position:relative;height:100dvh;width:min(100vw,56.25dvh);
@@ -192,16 +199,16 @@ animation:huella 2.4s ease forwards}
 <div id="frame"><div id="board"></div></div>
 <div id="tools">
 <div class="pareja">
-<button class="tool"><span class="icono">🔨</span><span class="nombre">MARTILLO</span><span class="cuenta">×3</span></button>
-<button class="tool"><span class="icono">💣</span><span class="nombre">BOMBA</span><span class="cuenta">×2</span></button>
+<button class="tool"><span class="cuenta">×3</span><span class="icono">🔨</span><span class="nombre">MARTILLO</span></button>
+<button class="tool"><span class="cuenta">×2</span><span class="icono">💣</span><span class="nombre">BOMBA</span></button>
 </div>
 <div class="pareja">
-<button class="tool"><span class="icono">🚀</span><span class="nombre">COHETE</span><span class="cuenta">×4</span></button>
-<button class="tool"><span class="icono">🌈</span><span class="nombre">BOLA ARCOÍRIS</span><span class="cuenta">×1</span></button>
+<button class="tool"><span class="cuenta">×4</span><span class="icono">🚀</span><span class="nombre">COHETE</span></button>
+<button class="tool"><span class="cuenta">×1</span><span class="icono">🌈</span><span class="nombre">BOLA ARCOÍRIS</span></button>
 </div>
 <div class="pareja">
-<button class="tool"><span class="icono">⚡</span><span class="nombre">RAYO</span><span class="cuenta">×2</span></button>
-<button class="tool"><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span><span class="cuenta">×5</span></button>
+<button class="tool"><span class="cuenta">×2</span><span class="icono">⚡</span><span class="nombre">RAYO</span></button>
+<button class="tool"><span class="cuenta">×5</span><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span></button>
 </div>
 </div>
 <p id="msg">Agarrá una pieza y arrastrala para un lado</p>
@@ -235,15 +242,15 @@ animation:huella 2.4s ease forwards}
 <div id="black"></div>
 <script>
 const PRUEBA=true;
-const N=8;
+const COLS=7,ROWS=10;
 const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
 const SHAPES=[
-["########","########","########","########","########","########","########","########"],
-["...##...","...##...","..####..","..####..",".######.",".######.","########","########"],
-["...##...","..####..",".######.","########","########",".######.","..####..","...##..."],
-["..####..","..####..","..####..","########","########","..####..","..####..","..####.."],
-[".##..##.","########","########","########",".######.",".######.","..####..","...##..."],
-["########","########","###..###","###..###","###..###","###..###","########","########"]];
+["#######","#######","#######","#######","#######","#######","#######","#######","#######","#######"],
+[".#####.","#######","#######","#######","#######","#######","#######","#######","#######",".#####."],
+["###.###","#######","#######","#######","#######","#######","#######","#######","#######","###.###"],
+["#######",".#####.",".#####.","#######","#######","#######","#######",".#####.",".#####.","#######"],
+["..###..",".#####.","#######","#######","#######","#######","#######","#######",".#####.","..###.."],
+["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
 const LEVELS=[null,
 {tipos:4,mov:12,meta:4200},
 {tipos:5,mov:14,meta:5200},
@@ -285,7 +292,7 @@ const step=()=>B.children[1].offsetLeft-B.children[0].offsetLeft;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
-const on=i=>shape[Math.floor(i/N)][i%N]==='#';
+const on=i=>shape[Math.floor(i/COLS)][i%COLS]==='#';
 function luces(combo){
 F.classList.add('glow');document.body.classList.add('flashbg');
 setTimeout(()=>{F.classList.remove('glow');
@@ -444,12 +451,10 @@ function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
 shape=SHAPES[(level-1)%SHAPES.length];
-do{board=Array.from({length:64},(_,i)=>on(i)?rnd():-1)}while(matches().size);
+do{board=Array.from({length:COLS*ROWS},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 score=0;moves=cfg.mov;busy=false;drag=null;
-let pais=CIUDADES[level]?CIUDADES[level].pais:'el mundo';
 document.getElementById('goal').textContent=
-'🗺️ Nivel '+level+' · '+pais+' · 🎯 Meta: '+cfg.meta.toLocaleString('es')+
-(PRUEBA?' 🧪':'');
+'🎯 Meta: '+cfg.meta.toLocaleString('es')+' puntos'+(PRUEBA?' 🧪':'');
 document.getElementById('msg').textContent='Agarrá una pieza y arrastrala para un lado';
 draw()}
 function draw(){B.innerHTML='';
@@ -469,18 +474,18 @@ if(!drag||busy)return;
 let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
 if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
 let a=drag.i,i=a;drag=null;
-if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&a%N<N-1)i=a+1;if(dx<0&&a%N>0)i=a-1}
-else{if(dy>0&&a<56)i=a+N;if(dy<0&&a>=N)i=a-N}
+if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&a%COLS<COLS-1)i=a+1;if(dx<0&&a%COLS>0)i=a-1}
+else{if(dy>0&&a<COLS*(ROWS-1))i=a+COLS;if(dy<0&&a>=COLS)i=a-COLS}
 if(i!==a&&on(i))swap(a,i)};
 window.onpointerup=()=>drag=null;
 function matches(){let m=new Set();
-for(let r=0;r<N;r++)for(let c=0;c<N-2;c++){let i=r*N+c;
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){let i=r*COLS+c;
 if(board[i]>=0&&board[i]===board[i+1]&&board[i]===board[i+2]){m.add(i);m.add(i+1);m.add(i+2)}}
-for(let c=0;c<N;c++)for(let r=0;r<N-2;r++){let i=r*N+c;
-if(board[i]>=0&&board[i]===board[i+N]&&board[i]===board[i+2*N]){m.add(i);m.add(i+N);m.add(i+2*N)}}
+for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){let i=r*COLS+c;
+if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m.add(i+COLS);m.add(i+2*COLS)}}
 return m}
 async function swap(a,i){busy=true;buzz(15);
-let dx=(i%N-a%N)*step(),dy=(Math.floor(i/N)-Math.floor(a/N))*step();
+let dx=(i%COLS-a%COLS)*step(),dy=(Math.floor(i/COLS)-Math.floor(a/COLS))*step();
 [board[a],board[i]]=[board[i],board[a]];
 let ok=matches().size>0;
 [board[a],board[i]]=[board[i],board[a]];
@@ -516,15 +521,15 @@ r.style.transform='rotate(var(--a))';
 d.appendChild(r)}});
 await wait(560);
 let fall={};
-for(let c=0;c<N;c++){
+for(let c=0;c<COLS;c++){
 let surv=[];
-for(let r=N-1;r>=0;r--){let i=r*N+c;
+for(let r=ROWS-1;r>=0;r--){let i=r*COLS+c;
 if(on(i)&&!m.has(i))surv.push({g:board[i],from:r})}
 let rows=[];
-for(let r=0;r<N;r++)if(shape[r][c]==='#')rows.push(r);
+for(let r=0;r<ROWS;r++)if(shape[r][c]==='#')rows.push(r);
 let news=rows.length-surv.length;
 for(let k=rows.length-1;k>=0;k--){
-let r=rows[k],i=r*N+c;
+let r=rows[k],i=r*COLS+c;
 if(k>=news){let s=surv[rows.length-1-k];board[i]=s.g;
 if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}
 else{board[i]=rnd();fall[i]={d:news-k,nuevo:true}}}}
