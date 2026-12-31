@@ -68,16 +68,12 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 #escenaGlobo svg{width:100%;height:100%;display:block}
 .oceano{fill:url(#gradOceano)}
 .costa{fill:none;stroke:#8becff;stroke-linejoin:round}
-.relieve{stroke:#8a5a1e;stroke-width:.6;stroke-linejoin:round}
-.playa{fill:none;stroke:#ffdf8a;stroke-width:2.4;stroke-linejoin:round}
+.relieve{stroke:#d97ba6;stroke-width:.6;stroke-linejoin:round}
+.playa{fill:none;stroke:#ffd6e8;stroke-width:2.4;stroke-linejoin:round}
 .paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
-.deco{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;line-height:1;contain:layout style}
-.deco svg{width:100%;height:auto;display:block;overflow:visible}
 #banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-/* ===== NÚMEROS DE PROGRESO: círculo pequeño con número, sin imágenes.
-   Completado: gris. País actual: destacado. No visitado: nada. ===== */
 .numeroG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
 .numeroG .circulo{position:absolute;left:-11px;top:-11px;width:22px;height:22px;
 border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -99,16 +95,11 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 #viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;transition:opacity .3s;pointer-events:none;will-change:left,top,transform,background-position}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
-#viajero.lancha{width:56px;height:56px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
-#viajero.barco{width:95px;height:95px}
-@keyframes balanceo{from{margin-top:-2px}to{margin-top:2px}}
 .huella{position:absolute;left:0;top:0;z-index:640;font-size:13px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
 @media (max-width:768px){
 #toca{font-size:17px;padding:9px 20px;bottom:24px}
 #viajero{width:34px;height:65px}
-#viajero.lancha{width:48px;height:48px}
-#viajero.barco{width:82px;height:82px}
 .huella{font-size:11px}
 .numeroG .circulo{width:19px;height:19px;left:-9.5px;top:-9.5px;font-size:10px}
 .numeroG.actual .circulo{width:24px;height:24px;left:-12px;top:-12px;font-size:12px}
@@ -200,7 +191,7 @@ const TRAMOS={
 9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
-let caminanteURL='',lanchaSprites=null;
+let caminanteURL='';
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
 const VIAJERO=document.getElementById('viajero');
@@ -263,17 +254,10 @@ s.className='estrellaG';s.textContent='✦';
 s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
 s.style.fontSize=(8+Math.random()*12)+'px';
 s.style.animationDelay=(Math.random()*2.4)+'s';MAPA.appendChild(s)}
-const VERDES=['#58cc02','#6fdc2e','#43b581','#7ed321','#4ecb71','#8ee000','#3fbf5a','#a6e22e','#5fd35f','#74d13f'];
-const ARENAS=['#f2d98c','#eeda9e','#f5e2a0'];
-const NIEVES=['#f4fbff','#e8f6ff','#ffffff'];
-const DESIERTO=new Set(['ma','dz','tn','ly','eg','mr','ml','ne','td','sd','sa','ye','om','ae','qa','kw','iq','jo','af','pk','mn','tm','uz','na','bw','au']);
-const NIEVE=new Set(['gl','is','no','se','fi','ee','lv','ca','ru','aq']);
-let porCodigoNum={};
-function colorPaisG(rasgo,i){
-const p=porCodigoNum[String(rasgo.id).padStart(3,'0')];
-if(p&&DESIERTO.has(p.iso2))return ARENAS[i%ARENAS.length];
-if(p&&NIEVE.has(p.iso2))return NIEVES[i%NIEVES.length];
-return VERDES[i%VERDES.length]}
+/* TODA la tierra en rosa pastel, sin verdes.
+   Tonos rosas suaves para distinguir países vecinos. */
+const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
+function colorPaisG(rasgo,i){return ROSAS[i%ROSAS.length]}
 const PAISES_195=new Set((
 'DZ AO BJ BW BF BI CV KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW '+
 'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE '+
@@ -292,66 +276,7 @@ const RIOS=[
 [[31,57],[36,56],[41,53],[45,49],[48,46]],
 [[78,31],[81,28],[85,26],[88,24],[91,22]],
 [[107,33],[111,32],[115,32],[119,32],[122,31]]];
-const DIBUJOS={
-montana:`<svg viewBox="0 0 130 76"><ellipse cx="65" cy="70" rx="62" ry="7" fill="#00000033"/>
-<path d="M0,70 Q20,58 38,64 Q58,54 78,62 Q100,55 130,70 L130,74 L0,74 Z" fill="#3f9c2e"/>
-<polygon points="2,70 24,26 38,46 58,8 74,38 90,18 108,44 128,70" fill="#c08a4e"/>
-<polygon points="58,8 74,38 90,18 108,44 128,70 58,70" fill="#8a5a2e"/>
-<polygon points="58,8 66,20 60,17 56,24 51,17" fill="#ffffff"/></svg>`,
-cerro:`<svg viewBox="0 0 60 36"><path d="M2,34 Q18,6 32,14 Q46,4 58,34 Z" fill="#4caf2e"/><path d="M32,14 Q46,4 58,34 L32,34 Z" fill="#378f24"/></svg>`,
-arbol:`<svg viewBox="0 0 48 48"><rect x="21" y="30" width="6" height="14" rx="2" fill="#7a4a21"/>
-<circle cx="15" cy="26" r="11" fill="#1e8a34"/><circle cx="33" cy="26" r="11" fill="#239c3c"/>
-<circle cx="24" cy="15" r="13" fill="#2eb84a"/></svg>`,
-pino:`<svg viewBox="0 0 40 52"><rect x="17" y="40" width="6" height="10" fill="#7a4a21"/>
-<polygon points="20,2 34,24 6,24" fill="#176b32"/><polygon points="20,14 38,40 2,40" fill="#1e8540"/></svg>`,
-palmera:`<svg viewBox="0 0 52 52"><path d="M24,50 Q26,32 30,20" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
-<g stroke="#1f9e42" stroke-width="4" fill="none" stroke-linecap="round">
-<path d="M30,20 Q16,8 4,14"/><path d="M30,20 Q24,4 12,2"/><path d="M30,20 Q36,4 48,6"/></g></svg>`,
-acacia:`<svg viewBox="0 0 56 44"><path d="M28,42 L24,24 M28,42 L34,24" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/>
-<ellipse cx="28" cy="16" rx="26" ry="9" fill="#3d942e"/></svg>`,
-cactus:`<svg viewBox="0 0 40 48"><g fill="#1f8a4c"><rect x="16" y="6" width="9" height="38" rx="4.5"/>
-<rect x="4" y="18" width="7" height="14" rx="3.5"/></g></svg>`,
-duna:`<svg viewBox="0 0 60 30"><path d="M2,27 Q20,6 38,14 Q50,8 58,27 Z" fill="#f0cd7e"/></svg>`,
-pasto:`<svg viewBox="0 0 44 30"><g stroke="#d9b52e" stroke-width="3.4" stroke-linecap="round">
-<path d="M10,28 Q8,14 4,8"/><path d="M22,28 Q22,12 18,5"/><path d="M32,28 Q33,12 37,5"/></g></svg>`,
-nieve:`<svg viewBox="0 0 48 34"><ellipse cx="24" cy="24" rx="22" ry="9" fill="#ffffff"/></svg>`,
-lago:`<svg viewBox="0 0 64 34"><ellipse cx="32" cy="18" rx="29" ry="13" fill="#37bcf2"/></svg>`,
-ola:`<svg viewBox="0 0 64 26"><g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".55">
-<path d="M4,10 Q14,3 24,10 T44,10"/></g></svg>`,
-volcan:`<svg viewBox="0 0 80 52"><polygon points="32,10 48,10 78,50 2,50" fill="#8a6a4a"/>
-<ellipse cx="40" cy="10" rx="9" ry="3.4" fill="#ff6b35"/></svg>`};
-let semilla=7;
-const azar=()=>(semilla=(semilla*16807)%2147483647)/2147483647;
-const DECO=[];
-function relleno(n,latMin,latMax,lonMin,lonMax,tipos,tam){
-for(let i=0;i<n;i++)DECO.push([tipos[i%tipos.length],
-latMin+azar()*(latMax-latMin),lonMin+azar()*(lonMax-lonMin),tam*(0.8+azar()*0.5)])}
-function cadena(puntos,tipo,tam){
-for(let i=0;i<puntos.length-1;i++){
-const[lat1,lon1]=puntos[i],[lat2,lon2]=puntos[i+1];
-const pasos=Math.max(1,Math.round(Math.hypot(lat2-lat1,lon2-lon1)/5));
-for(let j=0;j<pasos;j++)
-DECO.push([tipo,lat1+(lat2-lat1)*j/pasos,lon1+(lon2-lon1)*j/pasos,tam])}}
-relleno(70,-12,2,-72,-50,['arbol','palmera','arbol','cerro'],30);
-relleno(40,-4,4,14,30,['arbol','palmera','cerro'],30);
-relleno(22,-16,-6,22,36,['acacia','arbol','cerro'],25);
-relleno(32,-2,6,96,120,['palmera','arbol'],27);
-relleno(36,50,62,-125,-60,['pino'],28);
-relleno(44,56,66,30,170,['pino'],28);
-relleno(24,44,52,-4,30,['arbol','pino','cerro'],23);
-relleno(22,32,44,-92,-70,['arbol','pino'],25);
-relleno(40,18,30,-12,32,['duna','cactus'],28);
-relleno(20,70,82,-55,-22,['nieve'],30);
-cadena([[10,-73],[4,-76],[-4,-79],[-11,-75],[-17,-70],[-23,-68],[-30,-70],[-37,-71],[-44,-72],[-51,-73]],'montana',47);
-cadena([[62,-140],[56,-128],[50,-117],[44,-111],[38,-106],[32,-107]],'montana',44);
-cadena([[43,-9],[43,-2],[42.7,2]],'montana',37);
-cadena([[44,6],[46,8],[46.5,11],[47,14]],'montana',43);
-cadena([[35,73],[32,79],[29,83],[28,87],[28,92]],'montana',49);
-relleno(10,-25,20,-160,-115,['ola'],34);
-relleno(10,-20,20,-42,-18,['ola'],34);
-DECO.push(['lago',47,-88,52],['lago',-1,33,40],
-['🏰',48.5,1,20],['🗼',48.85,2.35,19],['▲',29.98,31.13,24],['🗽',40.7,-74,19]);
-let paisesG=[],numerosG=[],decoracionesG=[],mallaFronteras=null,rasgosG=[];
+let paisesG=[],numerosG=[],mallaFronteras=null,rasgosG=[];
 const NUBE_SVG=`<svg viewBox="0 0 120 56">
 <ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
 <circle cx="42" cy="30" r="20" fill="#ffffff"/>
@@ -433,29 +358,18 @@ paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 .map(p=>({nombre:(p.translations&&p.translations.spa&&p.translations.spa.common)||p.name.common,
 capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
 lat:p.latlng[0],lon:p.latlng[1]}));
-paisesG.forEach(p=>{if(p.isoNum)porCodigoNum[p.isoNum]=p});
 construirRuta();
 selCosta=gCosta.selectAll('path').data(rasgos).join('path')
 .attr('class','costa').attr('stroke-width','7').attr('opacity','0.55');
 selRelieve=gRelieve.selectAll('path').data(rasgos).join('path')
-.attr('class','relieve').attr('fill','#a56a24');
+.attr('class','relieve').attr('fill','#e8a0bf');
 selPlayas=gPlayas.selectAll('path').data(rasgos).join('path').attr('class','playa');
 selPaises=gPaisesG.selectAll('path').data(rasgos).join('path')
 .attr('class','paisG').attr('fill',(d,i)=>colorPaisG(d,i));
 selRios=gRios.selectAll('path').data(RIOS).join('path')
 .attr('class','rio').datum(d=>({type:'LineString',coordinates:d}));
-decoracionesG=DECO.map(([tipo,lat,lon,tam])=>{
-const el=document.createElement('div');el.className='deco';
-el.style.zIndex=Math.round(200-lat);
-if(DIBUJOS[tipo])el.innerHTML=DIBUJOS[tipo];
-else{el.textContent=tipo;if(tipo==='▲')el.style.color='#e8b84b'}
-capaBanderas.appendChild(el);
-return{el,lat,lon,tam,dibujo:!!DIBUJOS[tipo],visible:null,ancho:0}});
+/* Sin decoraciones: mapa simplificado y liviano */
 crearNumeros();dibujarGlobo()})();
-/* NÚMEROS DE PROGRESO:
-   España 1, Portugal 2, Francia 3... por orden de llegada.
-   Completados en gris, el actual destacado,
-   los no visitados sin ningún indicador. Sin nombres. */
 function crearNumeros(){
 numerosG.forEach(n=>n.el.remove());numerosG=[];
 for(let idx=1;idx<CIUDADES.length&&idx<=level+1;idx++){
@@ -483,20 +397,6 @@ if(selPaises)selPaises.attr('d',caminoG);
 if(selRios)selRios.attr('d',caminoG);
 if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
-const zoom=escalaG/escalaGeneral();
-const tam=Math.min(2.2,Math.max(0.35,zoom))*FACTOR_DECO;
-for(const d of decoracionesG){
-const dist=d3.geoDistance([d.lon,d.lat],centro);
-const ver=dist<=Math.PI/2-0.02;
-if(ver!==d.visible){d.visible=ver;d.el.style.display=ver?'block':'none'}
-if(!ver)continue;
-const xy=proyeccion([d.lon,d.lat]);
-const angosto=0.35+0.65*Math.cos(dist);
-const ancho=Math.round(d.tam*tam);
-if(ancho!==d.ancho){d.ancho=ancho;
-if(d.dibujo)d.el.style.width=ancho+'px';
-else d.el.style.fontSize=ancho+'px'}
-d.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-85%) scaleX(${angosto})`}
 for(const n of numerosG){
 const ver=d3.geoDistance([n.lon,n.lat],centro)<=Math.PI/2-0.02;
 if(ver!==n.visible){n.visible=ver;n.el.style.display=ver?'block':'none'}
@@ -538,21 +438,12 @@ if(d3.geoDistance([posViajero.lon,posViajero.lat],centro)>Math.PI/2){
 VIAJERO.style.visibility='hidden';return}
 const xy=proyeccion([posViajero.lon,posViajero.lat]);
 VIAJERO.style.left=xy[0]+'px';VIAJERO.style.top=xy[1]+'px'}
+/* SIN LANCHA: el niño camina siempre, también sobre el agua.
+   Las rutas y los viajes no cambian, solo se va el efecto. */
 function ponerModo(modo){
-if((modo==='agua'||modo==='barco')&&lanchaSprites){
-VIAJERO.classList.remove('caminando');
-VIAJERO.classList.add('lancha');
-VIAJERO.classList.toggle('barco',modo==='barco');
-VIAJERO.style.animationDuration='';
-VIAJERO.style.transform='translate(-50%,-50%)';
-VIAJERO.style.backgroundImage='url('+lanchaSprites.derecha+')'}
-else{VIAJERO.classList.remove('lancha','barco');VIAJERO.classList.add('caminando');
+VIAJERO.classList.add('caminando');
 VIAJERO.style.transform='translate(-50%,-92%)';
-if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')'}}
-async function cambiarTransporte(modo){
-VIAJERO.style.opacity='0';VIAJERO.style.marginTop='14px';
-await wait(380);ponerModo(modo);
-VIAJERO.style.marginTop='';VIAJERO.style.opacity='1';buzz(40);await wait(380)}
+if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')'}
 function recorrer(pts,modo){return new Promise(res=>{
 const H=document.getElementById('huellas');
 const curva=t=>{const n=pts.length-1;
@@ -563,23 +454,14 @@ return{lat:cr(p0.lat,p1.lat,p2.lat,p3.lat),lon:cr(p0.lon,p1.lon,p2.lon,p3.lon)}}
 let dist=0;for(let i=1;i<pts.length;i++)
 dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
 const dur=Math.max(1600,dist*420);
-if(modo==='tierra'){
 const velocidad=dist/(dur/1000);
 const ciclo=Math.max(0.32,Math.min(0.85,1.6/(velocidad+0.6)));
-VIAJERO.style.animationDuration=ciclo+'s'}
-let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false,dirActual='';
+VIAJERO.style.animationDuration=ciclo+'s';
+let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false;
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
 let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 let pos=curva(e);posViajero=pos;
-let dx=pos.lon-antes.lon,dy=pos.lat-antes.lat;
-if((modo==='agua'||modo==='barco')&&lanchaSprites){
-if(Math.abs(dx)>.0005||Math.abs(dy)>.0005){
-let dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'derecha':'izquierda'):(dy<0?'abajo':'arriba');
-if(dir!==dirActual){dirActual=dir;
-VIAJERO.style.backgroundImage='url('+lanchaSprites[dir]+')'}}
-VIAJERO.style.transform='translate(-50%,-50%)'}
-else{
 if(pos.lon>antes.lon+.001)volteado=true;
 if(pos.lon<antes.lon-.001)volteado=false;
 const paso=(t-t0)/1000*7.5;
@@ -587,7 +469,7 @@ const sube=Math.abs(Math.sin(paso))*-3.2;
 const balanceo=Math.sin(paso)*2.4;
 VIAJERO.style.transform=
 `translate(calc(-50% + ${balanceo}px),calc(-92% + ${sube}px)) `+
-`rotate(${Math.sin(paso)*2.2}deg)`+(volteado?' scaleX(-1)':'')}
+`rotate(${Math.sin(paso)*2.2}deg)`+(volteado?' scaleX(-1)':'');
 antes=pos;
 proyeccion.rotate([-pos.lon,-pos.lat]);
 dibujarGlobo();posicionarViajero();
@@ -595,25 +477,21 @@ VIAJERO.style.visibility='visible';
 if(t-ultima>300&&p<1){ultima=t;lado=-lado;
 let xy=proyeccion([pos.lon,pos.lat]);
 let h=document.createElement('div');h.className='huella';
-h.textContent=(modo==='agua'||modo==='barco')?'🌊':'👣';
+h.textContent='👣';
 h.style.left=(xy[0]+lado*10)+'px';h.style.top=xy[1]+'px';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);else res()}
 requestAnimationFrame(frame)})}
 async function caminar(a,b){
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
-let actual={lat:a.lat,lon:a.lon},modoAnterior=null;
+let actual={lat:a.lat,lon:a.lon};
+ponerModo('tierra');
 for(let i=0;i<tramos.length;i++){
-let modo=tramos[i][0];
 let pts=[actual,...tramos[i][1].map(p=>({lat:p[0],lon:p[1]}))];
 if(i===tramos.length-1)pts.push({lat:b.lat,lon:b.lon});
-if(modo!==modoAnterior){
-if(modoAnterior===null)ponerModo(modo);
-else await cambiarTransporte(modo);
-modoAnterior=modo}
-if(pts.length>1)await recorrer(pts,modo);
+if(pts.length>1)await recorrer(pts,tramos[i][0]);
 actual=pts[pts.length-1]}
-VIAJERO.classList.remove('caminando','lancha','barco');
+VIAJERO.classList.remove('caminando');
 VIAJERO.style.animationDuration='';
 if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')';
 VIAJERO.style.transform='translate(-50%,-92%)'}
@@ -637,7 +515,7 @@ if(CIUDADES[level]&&CIUDADES[level+1]){
 crearNumeros();
 document.getElementById('huellas').innerHTML='';
 posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
-V.classList.remove('lancha','barco','caminando');
+V.classList.remove('caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
 if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
 escalaG=escalaMaxima();
@@ -780,18 +658,9 @@ img.onload=()=>{let c=document.createElement('canvas');
 c.width=img.width;c.height=img.height;
 c.getContext('2d').drawImage(img,0,0);
 caminanteURL=quitarBlanco(c);
-if(!VIAJERO.classList.contains('lancha'))VIAJERO.style.backgroundImage='url('+caminanteURL+')'};
+VIAJERO.style.backgroundImage='url('+caminanteURL+')'};
 img.src='caminante.webp'}
-function prepararLancha(){let img=new Image();
-img.onload=()=>{let mw=Math.floor(img.width/2),mh=Math.floor(img.height/2);
-const cuad=(cx,cy)=>{let c=document.createElement('canvas');
-c.width=mw;c.height=mh;
-c.getContext('2d').drawImage(img,cx*mw,cy*mh,mw,mh,0,0,mw,mh);
-return quitarBlanco(c)};
-lanchaSprites={arriba:cuad(0,0),abajo:cuad(1,0),
-izquierda:cuad(0,1),derecha:cuad(1,1)}};
-img.src='lancha.webp'}
-prepararCaminante();prepararLancha();init();
+prepararCaminante();init();
 </script>
 </body>
 </html>
