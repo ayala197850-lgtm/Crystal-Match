@@ -23,7 +23,6 @@ h1,#goal{display:none}
 #frame{padding:4px;border-radius:18px;width:100%;background:linear-gradient(180deg,#bfe9ff,#8fd8f8);box-shadow:0 14px 30px #0b6fa444;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
 #board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:100%;background:#ffffff66;padding:4px;border-radius:14px;position:relative;touch-action:none}
-/* Fluidez: solo transform y opacity, acelerado por hardware */
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;background-color:#ffffff88;border-radius:18%;box-shadow:inset 0 2px 5px #0b6fa433,0 2px 3px #0b6fa455;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;transition:transform .34s cubic-bezier(.25,.9,.35,1.15),opacity .34s;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell.juntas{transform:scale(1.18);z-index:5;
@@ -170,6 +169,7 @@ drop-shadow(0 8px 14px #00000055)}
 <div id="confetti"></div><div id="black"></div>
 <script>
 const PRUEBA=true,COLS=7,ROWS=10;
+const SIETE=7; /* el 7 de la tragaperras, foto siete.png */
 const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
 const SHAPES=[
 Array(10).fill("#######"),
@@ -213,7 +213,6 @@ let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
 let viajando=false,rutasHechas=[],rutaEnCurso=null;
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
-/* Tamaño de celda cacheado: no se mide en cada movimiento */
 let pasoCache=0;
 const step=()=>pasoCache||(pasoCache=((B.clientWidth-20)/COLS)+2);
 window.addEventListener('resize',()=>{pasoCache=0});
@@ -544,11 +543,27 @@ function reintentar(){document.getElementById('lose').style.display='none';init(
 function empezarDeNuevo(){document.getElementById('lose').style.display='none';
 completados.clear();localStorage.removeItem('paisesCompletados');
 level=1;rutasHechas=[];nivelGris=-1;init()}
+/* TRES SIETES al azar, siempre separados, en todos los niveles */
+function ponerTresSietes(){
+const libres=[];
+for(let i=0;i<COLS*ROWS;i++)if(on(i))libres.push(i);
+for(let k=libres.length-1;k>0;k--){
+const j=Math.floor(Math.random()*(k+1));
+[libres[k],libres[j]]=[libres[j],libres[k]]}
+const elegidos=[];
+for(const i of libres){
+if(elegidos.length>=3)break;
+const r=Math.floor(i/COLS),c=i%COLS;
+const lejos=elegidos.every(j=>
+Math.abs(r-Math.floor(j/COLS))+Math.abs(c-j%COLS)>=3);
+if(lejos)elegidos.push(i)}
+for(const i of elegidos)board[i]=SIETE}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
 shape=SHAPES[(level-1)%SHAPES.length];
 do{board=Array.from({length:COLS*ROWS},(_,i)=>on(i)?rnd():-1)}while(matches().size);
+ponerTresSietes();
 score=0;moves=cfg.mov;busy=false;drag=null;draw()}
 function crearCeldas(){B.innerHTML='';cells=[];
 for(let i=0;i<COLS*ROWS;i++){let d=document.createElement('div');
@@ -561,15 +576,21 @@ board.forEach((g,i)=>{let d=cells[i];
 d.className='cell'+(on(i)?'':' off');
 d.style.transform='';d.style.opacity='';d.style.transition='';d.style.zIndex='';
 if(d.firstChild)d.innerHTML='';
-if(on(i))d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%'});
+if(!on(i))return;
+if(g===SIETE){
+d.style.backgroundImage="url('siete.png')";
+d.style.backgroundSize='contain';
+d.style.backgroundPosition='center'}
+else{
+d.style.backgroundImage="url('gemas.png')";
+d.style.backgroundSize='300% 200%';
+d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%'}});
 document.getElementById('level').textContent=level;
 document.getElementById('score').textContent=score.toLocaleString('es');
 document.getElementById('moves').textContent=moves;
 let c=CIUDADES[level];
 document.getElementById('pais').innerHTML=c?
 `<img src="https://flagcdn.com/w80/${c.codigo}.png" alt=""> ${c.pais}`:'🌍'}
-/* Arrastre a 60 FPS: se pinta una vez por cuadro de pantalla,
-   siempre con la última posición del dedo, sin retraso */
 let pintando=false;
 function pintarArrastre(){
 if(pintando||!drag||drag.target<0)return;pintando=true;
@@ -601,8 +622,6 @@ pintarArrastre()},{passive:false});
 async function soltar(cancelado){if(!drag)return;
 let d=drag;drag=null;if(d.target<0||busy)return;busy=true;
 let a=d.i,i=d.target,s=step();
-/* REBOTE DE PELOTA: regresa, rebota varias veces cortas,
-   cada oscilación más suave, hasta quedar exacta y quieta */
 let volver=async()=>{
 const desde=d.prog;
 const rebotes=[1,-0.38,0.22,-0.12,0.06,-0.03,0];
