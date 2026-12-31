@@ -116,7 +116,7 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-#viajero{position:absolute;left:0;top:0;z-index:650;width:56px;height:107px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s;pointer-events:none}
+#viajero{position:absolute;left:0;top:0;z-index:650;width:56px;height:107px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s;pointer-events:none;will-change:left,top,transform}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
 #viajero.lancha{width:78px;height:78px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
@@ -124,16 +124,19 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 @keyframes balanceo{from{margin-top:-2px}to{margin-top:2px}}
 .huella{position:absolute;left:0;top:0;z-index:640;font-size:16px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
-/* ===== SOLO MÓVIL (max-width:768px): escala más equilibrada.
-   En computadora no cambia absolutamente nada. ===== */
+/* ===== SOLO MÓVIL (max-width:768px) =====
+   Niño mucho más chico y proporcionado al mapa.
+   En computadora no cambia absolutamente nada. */
 @media (max-width:768px){
 .banderaG .nombrePais{font-size:13px}
 .banderaG .estrellas{font-size:10px;top:21px}
 #toca{font-size:17px;padding:9px 20px;bottom:24px}
-#viajero{width:50px;height:96px}
-#viajero.lancha{width:66px;height:66px}
-#viajero.barco{width:110px;height:110px}
-.huella{font-size:13px}
+#viajero{width:34px;height:65px}
+#viajero.lancha{width:48px;height:48px}
+#viajero.barco{width:82px;height:82px}
+.huella{font-size:11px}
+.deco svg{filter:none}
+.nubeG svg{filter:none}
 }
 </style>
 </head>
@@ -244,19 +247,20 @@ C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
-/* ===== SOLO MÓVIL: misma condición que la media query (max-width:768px).
+/* ===== SOLO MÓVIL (max-width:768px), calculado UNA sola vez.
    En computadora todos los factores valen 1: queda exactamente igual. ===== */
-const esMovil=()=>window.matchMedia('(max-width:768px)').matches;
-const factorMapa=()=>esMovil()?0.82:1;
-const factorBandera=()=>esMovil()?0.68:1;
-const factorDeco=()=>esMovil()?0.85:1;
-const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*factorMapa();
-const escalaCercana=()=>Math.min(anchoG,altoG)*3.0*factorMapa();
+const MOVIL=window.matchMedia('(max-width:768px)').matches;
+const FACTOR_MAPA=MOVIL?1.18:1;      /* mapa más grande, más zoom */
+const FACTOR_BANDERA=MOVIL?0.75:1;
+const FACTOR_DECO=MOVIL?0.9:1;
+const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*FACTOR_MAPA;
+const escalaCercana=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
 let escalaG=escalaGeneral();
-const escalaMinG=()=>Math.min(anchoG,altoG)*0.42*factorMapa();
-const escalaMaxG=()=>Math.min(anchoG,altoG)*3.4;
+const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
+const escalaMaxG=()=>Math.min(anchoG,altoG)*3.8;
 const proyeccion=d3.geoOrthographic().scale(escalaG)
-.translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90).precision(0.1);
+.translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
+.precision(MOVIL?0.5:0.1);
 const caminoG=d3.geoPath(proyeccion);
 function animarZoom(hasta,duracion){
 return new Promise(res=>{
@@ -303,6 +307,11 @@ const gRios=svgG.append('g');
 const gFronterasSombra=svgG.append('path').attr('class','fronterasSombra');
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
+/* En móvil, las capas más pesadas se apagan: son las que congelaban
+   el movimiento. No se pierde ningún país, río ni montaña. */
+if(MOVIL){gTextura.style('display','none');gCosta1.style('display','none');
+gRelieves.forEach((g,i)=>{if(i%2===1)g.style('display','none')});
+gFronterasSombra.style('display','none');gRiosBorde.style('display','none')}
 for(let i=0;i<46;i++){const s=document.createElement('div');
 s.className='estrellaG';s.textContent='✦';
 s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
@@ -408,8 +417,11 @@ for(let i=0;i<14;i++){const el=document.createElement('div');
 el.className='nubeG';el.innerHTML=NUBE_SVG;capaBanderas.appendChild(el);
 nubesG.push({el,lat:-55+Math.random()*115,lon:-180+Math.random()*360,
 tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
+let cuadroNube=0;
 function dibujarNubesG(){
 if(MAPA.style.display!=='block'){requestAnimationFrame(dibujarNubesG);return}
+/* En móvil las nubes se actualizan cada 2 cuadros: la mitad de trabajo */
+if(MOVIL&&(cuadroNube++%2)){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoomN=escalaG/escalaGeneral();
 const verNubes=Math.max(0,Math.min(1,1-(zoomN-1.15)/1.1));
@@ -420,7 +432,7 @@ if(dist>Math.PI/2){n.el.style.display='none';continue}
 const xy=proyeccion([n.lon,n.lat]),frente=Math.cos(dist);
 const esc=Math.sqrt(Math.max(0,frente));
 n.el.style.display='block';
-n.el.style.width=(n.tam*factorDeco())+'px';
+n.el.style.width=(n.tam*FACTOR_DECO)+'px';
 n.el.style.opacity=Math.min(0.97,frente*2.2)*verNubes;
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
 requestAnimationFrame(dibujarNubesG)}
@@ -539,21 +551,25 @@ proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
 gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG);
 gOceano.attr('d',caminoG({type:'Sphere'}));
-gCosta1.selectAll('path').attr('d',caminoG);
+/* En móvil no se redibujan las capas apagadas: esa era la causa
+   de los congelamientos */
+if(!MOVIL)gCosta1.selectAll('path').attr('d',caminoG);
 gCosta2.selectAll('path').attr('d',caminoG);
-gRelieves.forEach(g=>g.selectAll('path').attr('d',caminoG));
+gRelieves.forEach((g,i)=>{
+if(MOVIL&&i%2===1)return;
+g.selectAll('path').attr('d',caminoG)});
 gPlayas.selectAll('path').attr('d',caminoG);
 gPaisesG.selectAll('path').attr('d',caminoG);
-gTextura.selectAll('path').attr('d',caminoG);
-gRiosBorde.selectAll('path').attr('d',caminoG);
+if(!MOVIL)gTextura.selectAll('path').attr('d',caminoG);
+if(!MOVIL)gRiosBorde.selectAll('path').attr('d',caminoG);
 gRios.selectAll('path').attr('d',caminoG);
 if(mallaFronteras){
-gFronterasSombra.attr('d',caminoG(mallaFronteras));
+if(!MOVIL)gFronterasSombra.attr('d',caminoG(mallaFronteras));
 gFronteras.attr('d',caminoG(mallaFronteras))}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoom=escalaG/escalaGeneral();
-const tam=Math.min(2.2,Math.max(0.35,zoom))*factorDeco();
-const tamBandera=Math.min(1.9,Math.max(0.42,0.62*Math.sqrt(zoom)))*factorBandera();
+const tam=Math.min(2.2,Math.max(0.35,zoom))*FACTOR_DECO;
+const tamBandera=Math.min(1.9,Math.max(0.42,0.62*Math.sqrt(zoom)))*FACTOR_BANDERA;
 for(const d of decoracionesG){
 const dist=d3.geoDistance([d.lon,d.lat],centro);
 if(dist>Math.PI/2-0.02){d.el.style.display='none';continue}
