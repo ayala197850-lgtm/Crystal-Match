@@ -31,7 +31,6 @@ pointer-events:none;filter:drop-shadow(0 1px 1px #0005)}
 filter:drop-shadow(0 3px 3px #0007)}
 #banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500}
-/* Isla decorativa con tierra, vegetación y relieve para banderas sobre el agua */
 .bandera .isla{position:absolute;left:-24px;bottom:-13px;width:50px;height:24px;
 border-radius:50%;
 background:radial-gradient(ellipse at 50% 26%,#c9f79a 0%,#8fe04f 42%,#57a83e 72%,#d1943a 88%,#8a5a1e 100%);
@@ -184,43 +183,52 @@ function colorPais(rasgo, i) {
   return VERDES[i % VERDES.length];
 }
 
+/* LOS 195 PAÍSES: 193 de la ONU + Vaticano + Palestina.
+   Todo lo que no esté en esta lista es territorio dependiente
+   y NO lleva bandera. Una sola bandera por país. */
+const PAISES_195 = new Set((
+  'DZ AO BJ BW BF BI CV KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW ' +
+  'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE ' +
+  'AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA ' +
+  'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU ' +
+  'AG AR BS BB BZ BO BR CA CL CO CR CU DM DO EC SV GD GT GY HT HN JM MX NI PA PY PE KN LC VC SR TT US UY VE'
+).split(' ').map(c => c.toLowerCase()));
+
 let paises = [], porCodigoNum = {}, banderas = [], decoraciones = [];
 let mallaFronteras = null;
 
-/* Ríos principales, de su nacimiento a su desembocadura */
 const RIOS = [
-  [[-76,-6],[-72,-4],[-67,-3],[-62,-3],[-57,-2],[-52,-1],[-50,0]],   // Amazonas
-  [[-58,-18],[-57,-24],[-58,-30],[-58,-35]],                            // Paraná
-  [[-72,4],[-68,6],[-64,8],[-61,9]],                                    // Orinoco
-  [[-95,47],[-93,44],[-91,40],[-90,36],[-91,32],[-89,29]],             // Misisipi
-  [[-107,38],[-109,36],[-112,36],[-114,33],[-115,31]],                  // Colorado
-  [[-112,52],[-110,56],[-115,60],[-124,66],[-134,68]],                  // Mackenzie
-  [[32,2],[31,7],[32,12],[31,17],[31,22],[31,26],[31,30]],              // Nilo
-  [[26,-13],[24,-8],[23,-3],[23,1],[20,4],[15,1],[13,-5]],             // Congo
-  [[-6,10],[0,13],[5,11],[7,8],[6,5]],                                  // Níger
-  [[28,-13],[27,-17],[31,-21],[34,-25],[36,-27]],                       // Zambeze
-  [[22,-17],[24,-20],[26,-24],[28,-27],[31,-29]],                       // Limpopo
-  [[5,48],[9,48],[14,48],[19,46],[24,45],[29,45]],                      // Danubio
-  [[6,50],[7,52],[6,54]],                                               // Rin
-  [[31,57],[36,56],[41,53],[45,49],[48,46]],                            // Volga
-  [[30,52],[32,48],[32,44]],                                            // Dniéper
-  [[82,51],[83,56],[82,61],[81,66],[79,70]],                            // Obi
-  [[95,52],[92,57],[90,62],[88,67],[86,70]],                            // Yeniséi
-  [[107,54],[115,59],[122,64],[127,70]],                                // Lena
-  [[78,31],[81,28],[85,26],[88,24],[91,22]],                            // Ganges
-  [[73,34],[72,30],[70,26],[68,23]],                                    // Indo
-  [[97,28],[96,24],[95,20],[95,16]],                                    // Irawadi
-  [[100,24],[102,20],[104,15],[105,10]],                                // Mekong
-  [[107,33],[111,32],[115,32],[119,32],[122,31]],                       // Yangtsé
-  [[102,36],[107,38],[112,38],[116,37],[119,38]],                       // Amarillo
-  [[127,46],[132,47],[137,49],[141,52]],                                // Amur
-  [[141,-26],[143,-29],[146,-33],[143,-35],[139,-36]],                  // Murray
-  [[44,38],[43,34],[44,30],[48,30]],                                    // Tigris-Éufrates
-  [[-64,-20],[-62,-26],[-62,-32],[-64,-38]]                             // Salado/Argentina
+  [[-76,-6],[-72,-4],[-67,-3],[-62,-3],[-57,-2],[-52,-1],[-50,0]],
+  [[-58,-18],[-57,-24],[-58,-30],[-58,-35]],
+  [[-72,4],[-68,6],[-64,8],[-61,9]],
+  [[-95,47],[-93,44],[-91,40],[-90,36],[-91,32],[-89,29]],
+  [[-107,38],[-109,36],[-112,36],[-114,33],[-115,31]],
+  [[-112,52],[-110,56],[-115,60],[-124,66],[-134,68]],
+  [[32,2],[31,7],[32,12],[31,17],[31,22],[31,26],[31,30]],
+  [[26,-13],[24,-8],[23,-3],[23,1],[20,4],[15,1],[13,-5]],
+  [[-6,10],[0,13],[5,11],[7,8],[6,5]],
+  [[28,-13],[27,-17],[31,-21],[34,-25],[36,-27]],
+  [[22,-17],[24,-20],[26,-24],[28,-27],[31,-29]],
+  [[5,48],[9,48],[14,48],[19,46],[24,45],[29,45]],
+  [[6,50],[7,52],[6,54]],
+  [[31,57],[36,56],[41,53],[45,49],[48,46]],
+  [[30,52],[32,48],[32,44]],
+  [[82,51],[83,56],[82,61],[81,66],[79,70]],
+  [[95,52],[92,57],[90,62],[88,67],[86,70]],
+  [[107,54],[115,59],[122,64],[127,70]],
+  [[78,31],[81,28],[85,26],[88,24],[91,22]],
+  [[73,34],[72,30],[70,26],[68,23]],
+  [[97,28],[96,24],[95,20],[95,16]],
+  [[100,24],[102,20],[104,15],[105,10]],
+  [[107,33],[111,32],[115,32],[119,32],[122,31]],
+  [[102,36],[107,38],[112,38],[116,37],[119,38]],
+  [[127,46],[132,47],[137,49],[141,52]],
+  [[141,-26],[143,-29],[146,-33],[143,-35],[139,-36]],
+  [[44,38],[43,34],[44,30],[48,30]],
+  [[-64,-20],[-62,-26],[-62,-32],[-64,-38]]
 ];
 
 const DIBUJOS = {
-  /* Cordillera 3D: sombra en la base, caras con luz y sombra, valles verdes */
   montana: `<svg viewBox="0 0 130 76">
     <ellipse cx="65" cy="70" rx="62" ry="7" fill="#00000033"/>
     <path d="M0,70 Q20,58 38,64 Q58,54 78,62 Q100,55 130,70 L130,74 L0,74 Z" fill="#3f9c2e"/>
@@ -346,7 +354,6 @@ relleno(5,25,45,-175,-150,['ola'],32);
 relleno(6,-30,12,55,95,['ola'],34);
 relleno(4,-45,-32,40,70,['ola'],32);
 DECO.push(
-  /* Lagos importantes */
   ['lago',47,-88,52],['lago',53.5,108,44],['lago',-1,33,40],
   ['lago',-15.8,-69.4,30],['lago',42,51,48],['lago',46.5,74,34],
   ['lago',-12,28,30],['lago',58,-97,40],
@@ -366,18 +373,26 @@ async function cargar() {
     d3.json('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')
   ]);
   const rasgos = topojson.feature(mundo, mundo.objects.countries).features;
-  /* Todas las fronteras internacionales reales, en una sola malla */
   mallaFronteras = topojson.mesh(mundo, mundo.objects.countries,
     (a, b) => a !== b);
 
+  /* SOLO los 195 países. Sin territorios, sin duplicadas. */
   paises = datos
-    .filter(p => p.cca2 && p.capital && p.capital.length && p.latlng)
+    .filter(p => p.cca2 && PAISES_195.has(p.cca2.toLowerCase())
+      && p.capital && p.capital.length && p.latlng)
     .map(p => ({
       nombre: (p.translations && p.translations.spa && p.translations.spa.common) || p.name.common,
       iso2: p.cca2.toLowerCase(), isoNum: p.ccn3, capital: p.capital[0],
       lat: p.latlng[0], lon: p.latlng[1]
     }))
     .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+  /* Comprobación: ni duplicadas ni faltantes */
+  const codigos = paises.map(p => p.iso2);
+  console.log('Países con bandera:', paises.length,
+    '| Duplicados:', codigos.length - new Set(codigos).size,
+    '| Faltantes:', [...PAISES_195].filter(c => !codigos.includes(c)));
+
   paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
 
   gCosta1.selectAll('path').data(rasgos).join('path')
@@ -407,14 +422,10 @@ async function cargar() {
     return { el, lat, lon, tam, dibujo: !!DIBUJOS[tipo] };
   });
 
-  /* Isla debajo de toda bandera que esté sobre el agua:
-     países insulares y todos los territorios de ultramar */
-  const ISLAS = new Set(['cv','sh','fk','gs','st','mu','sc','km','mv','sg',
+  /* Isla solo para los países insulares de los 195 */
+  const ISLAS = new Set(['cv','st','mu','sc','km','mv','sg',
     'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
-    'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','tw','lk','mt','cy','is','ie','gb','nz','au','mg',
-    'ky','tc','bm','vg','ai','ms','aw','cw','sx','bq','bl','mf','gp','mq',
-    're','yt','nc','pf','wf','gu','as','mp','vi','pr','fo','im','je','gg',
-    'gi','io','cx','cc','nf','ck','nu','tk','pm','gl','sj','ax','um']);
+    'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','lk','mt','cy','is','ie','gb','nz','au','mg']);
   banderas = paises.map(p => {
     const el = document.createElement('div');
     el.className = 'bandera';
@@ -434,20 +445,20 @@ function elegirPais(rasgo, elemento) {
   gPaises.selectAll('.pais').classed('elegido', false);
   d3.select(elemento).classed('elegido', true);
   const p = porCodigoNum[String(rasgo.id).padStart(3,'0')];
-  if (!p) { info.innerHTML = '<span>Territorio sin datos de capital</span>'; return; }
+  if (!p) { info.innerHTML = '<span>Territorio sin bandera: no es uno de los 195 países</span>'; return; }
   info.innerHTML =
     `<b><img src="https://flagcdn.com/w80/${p.iso2}.png" alt="">${p.nombre}</b>` +
     `<span>Capital: ${p.capital} · ${Math.abs(p.lat).toFixed(2)}° ${p.lat>=0?'N':'S'}, ` +
     `${Math.abs(p.lon).toFixed(2)}° ${p.lon>=0?'E':'O'} · ISO ${p.iso2.toUpperCase()}</span>`;
 }
 function armarLista() {
-  const filas = paises.map(p =>
-    `<tr><td><img src="https://flagcdn.com/w40/${p.iso2}.png" alt=""></td>` +
+  const filas = paises.map((p,i) =>
+    `<tr><td>${i+1}</td><td><img src="https://flagcdn.com/w40/${p.iso2}.png" alt=""></td>` +
     `<td>${p.nombre}</td><td>${p.iso2.toUpperCase()}</td><td>${p.capital}</td>` +
     `<td>${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}</td></tr>`).join('');
   document.getElementById('lista').innerHTML =
-    `<h2 style="margin-bottom:12px">${paises.length} países y capitales</h2>` +
-    `<table><tr><th></th><th>País</th><th>ISO</th><th>Capital</th><th>Lat, Lon</th></tr>${filas}</table>`;
+    `<h2 style="margin-bottom:12px">${paises.length} países, una bandera cada uno</h2>` +
+    `<table><tr><th>#</th><th></th><th>País</th><th>ISO</th><th>Capital</th><th>Lat, Lon</th></tr>${filas}</table>`;
 }
 const lista = document.getElementById('lista');
 document.getElementById('listaBtn').onclick = () => {
