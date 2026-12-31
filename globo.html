@@ -9,55 +9,102 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;
-font-family:system-ui,-apple-system,sans-serif;background:#071a33}
+font-family:'Fredoka',system-ui,-apple-system,sans-serif;
+background:radial-gradient(ellipse at 50% 40%,#1b4f8a 0%,#0a2a55 55%,#04142e 100%)}
 #escena{position:fixed;inset:0;touch-action:none;cursor:grab}
 #escena:active{cursor:grabbing}
 svg{width:100%;height:100%;display:block}
 .oceano{fill:url(#gradOceano)}
-.graticula{fill:none;stroke:#ffffff33;stroke-width:.5}
-.pais{stroke:#2e5d33;stroke-width:.45;cursor:pointer}
-.pais:hover{stroke:#fff;stroke-width:1.2}
-.pais.elegido{stroke:#ffd700;stroke-width:2}
+.graticula{fill:none;stroke:#ffffff22;stroke-width:.5}
+.playa{fill:none;stroke:#ffe9a8;stroke-width:2.6;stroke-linejoin:round;opacity:.9}
+.pais{stroke:#ffffffcc;stroke-width:.7;stroke-linejoin:round;cursor:pointer}
+.pais:hover{stroke:#fff;stroke-width:1.6}
+.pais.elegido{stroke:#ffd700;stroke-width:2.6}
+.deco{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;
+filter:drop-shadow(0 2px 2px #0007);line-height:1}
 #banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.bandera .isla{position:absolute;left:-17px;bottom:-7px;width:36px;height:14px;
-border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#b5d66b 0%,#7ec850 55%,#4e9a3d 100%);
-box-shadow:0 3px 5px #0006,inset 0 -3px 4px #2e5d3388}
-.bandera .mastil{position:absolute;left:-1px;bottom:0;width:2px;height:26px;
-background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:1px}
-.bandera img{position:absolute;left:1px;bottom:14px;width:22px;height:15px;
-object-fit:cover;border-radius:1px;box-shadow:0 1px 3px #0009}
+.bandera .isla{position:absolute;left:-19px;bottom:-8px;width:40px;height:16px;
+border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#d8f79a 0%,#8fe04f 45%,#4e9a3d 100%);
+box-shadow:0 3px 6px #0007,inset 0 -4px 5px #2e5d3388,inset 0 2px 3px #ffffff88}
+.bandera .mastil{position:absolute;left:-1.5px;bottom:0;width:3px;height:30px;
+background:linear-gradient(90deg,#d7b98a,#8a5a2b);border-radius:2px;
+box-shadow:1px 1px 3px #0007}
+.bandera .mastil::before{content:'';position:absolute;left:-2.5px;top:-7px;
+width:8px;height:8px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 60%,#c99300);
+box-shadow:0 1px 3px #0008}
+.bandera img{position:absolute;left:1.5px;bottom:16px;width:26px;height:18px;
+object-fit:cover;border-radius:3px;border:1.5px solid #fff;
+box-shadow:0 3px 6px #0009}
+.nube{position:fixed;z-index:3;pointer-events:none;opacity:.92;
+filter:drop-shadow(0 6px 8px #0005);animation:flota linear infinite}
+@keyframes flota{from{transform:translateX(-18vw)}to{transform:translateX(118vw)}}
+.estrella{position:fixed;z-index:1;pointer-events:none;color:#fff;
+animation:brilla 2.4s ease-in-out infinite alternate}
+@keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+#brillo{position:fixed;inset:0;z-index:2;pointer-events:none;
+background:radial-gradient(ellipse 46% 42% at 38% 32%,#ffffff38 0%,transparent 60%)}
 #info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
-background:#ffffffee;border-radius:16px;padding:10px 22px;text-align:center;
-color:#174a6b;box-shadow:0 8px 24px #0007;max-width:92vw;z-index:5}
-#info b{font-size:22px;display:block}
+background:linear-gradient(180deg,#ffffff,#dff3ff);border:3px solid #7fd4f7;
+border-radius:20px;padding:10px 24px;text-align:center;color:#174a6b;
+box-shadow:0 10px 26px #0008,inset 0 2px 0 #fff;max-width:92vw;z-index:5}
+#info b{font-size:23px;display:block}
 #info span{font-size:15px}
-#info img{width:34px;vertical-align:-6px;border-radius:3px;margin-right:8px}
+#info img{width:36px;vertical-align:-6px;border-radius:4px;margin-right:8px;
+border:1.5px solid #fff;box-shadow:0 2px 5px #0006}
 #ayuda{position:fixed;top:14px;left:50%;transform:translateX(-50%);
-background:#00000055;color:#fff;border-radius:999px;padding:7px 18px;
-font-size:14px;white-space:nowrap;z-index:5;pointer-events:none}
+background:#00000066;color:#fff;border-radius:999px;padding:7px 18px;
+font-size:14px;white-space:nowrap;z-index:5;pointer-events:none;
+box-shadow:inset 0 1px 0 #ffffff55}
 #listaBtn{position:fixed;top:14px;right:14px;z-index:6;border:0;cursor:pointer;
-background:#fff;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;
-color:#174a6b;box-shadow:0 4px 14px #0006}
+background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
+border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;
+color:#6b4a00;box-shadow:0 5px 0 #c47f00,0 8px 16px #0007;font-family:inherit}
+#listaBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c47f00}
 #lista{position:fixed;inset:0;z-index:7;background:#fffffff5;display:none;
 overflow:auto;padding:64px 16px 20px;color:#174a6b}
 #lista table{width:100%;border-collapse:collapse;font-size:14px}
 #lista td,#lista th{padding:6px 4px;border-bottom:1px solid #dbe9f3;text-align:left}
 #lista img{width:26px;border-radius:2px;vertical-align:-5px}
 #cargando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-color:#fff;font-size:20px;z-index:8;background:#071a33;text-align:center;padding:20px}
+color:#fff;font-size:22px;z-index:8;text-align:center;padding:20px;
+background:radial-gradient(ellipse at 50% 40%,#1b4f8a,#04142e)}
 </style>
 </head>
 <body>
 <div id="escena"></div>
+<div id="brillo"></div>
 <div id="banderas"></div>
 <div id="ayuda">🌍 Arrastrá para girar · Pellizcá o rueda para acercar</div>
 <button id="listaBtn">📋 Países</button>
-<div id="info"><span>Tocá un país para ver su nombre y su capital</span></div>
+<div id="info"><span>✨ Tocá un país para ver su nombre y su capital ✨</span></div>
 <div id="lista"></div>
-<div id="cargando">Cargando el planeta…</div>
+<div id="cargando">🌍 Cargando el planeta…</div>
 
 <script>
+// Nubes y estrellas decorativas del escenario
+for (let i = 0; i < 7; i++) {
+  const n = document.createElement('div');
+  n.className = 'nube';
+  n.textContent = '☁️';
+  n.style.top = (4 + Math.random() * 80) + 'vh';
+  n.style.fontSize = (44 + Math.random() * 56) + 'px';
+  n.style.animationDuration = (55 + Math.random() * 55) + 's';
+  n.style.animationDelay = (-Math.random() * 80) + 's';
+  document.body.appendChild(n);
+}
+for (let i = 0; i < 46; i++) {
+  const s = document.createElement('div');
+  s.className = 'estrella';
+  s.textContent = '✦';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.fontSize = (8 + Math.random() * 12) + 'px';
+  s.style.animationDelay = (Math.random() * 2.4) + 's';
+  document.body.appendChild(s);
+}
+
 const escena = document.getElementById('escena');
 const capaBanderas = document.getElementById('banderas');
 const info = document.getElementById('info');
@@ -81,20 +128,46 @@ const svg = d3.select(escena).append('svg')
 
 const defs = svg.append('defs');
 const grad = defs.append('radialGradient').attr('id','gradOceano')
-  .attr('cx','38%').attr('cy','35%').attr('r','75%');
-grad.append('stop').attr('offset','0%').attr('stop-color','#7fd4f7');
-grad.append('stop').attr('offset','55%').attr('stop-color','#2f9be8');
-grad.append('stop').attr('offset','100%').attr('stop-color','#0b5fa5');
+  .attr('cx','38%').attr('cy','32%').attr('r','78%');
+grad.append('stop').attr('offset','0%').attr('stop-color','#8fe3ff');
+grad.append('stop').attr('offset','38%').attr('stop-color','#2fb9f0');
+grad.append('stop').attr('offset','72%').attr('stop-color','#0f7fd6');
+grad.append('stop').attr('offset','100%').attr('stop-color','#084a94');
 
+const filtro = defs.append('filter').attr('id','sombraTierra')
+  .attr('x','-5%').attr('y','-5%').attr('width','110%').attr('height','110%');
+filtro.append('feDropShadow')
+  .attr('dx','0').attr('dy','5').attr('stdDeviation','5')
+  .attr('flood-color','#03294d').attr('flood-opacity','0.55');
+
+const gAtmosfera = svg.append('circle')
+  .attr('fill','none').attr('stroke','#8fe3ff').attr('stroke-width','10')
+  .attr('opacity','0.35');
 const gOceano = svg.append('path').attr('class','oceano');
 const gGraticula = svg.append('path').attr('class','graticula');
+const gPlayas = svg.append('g').attr('filter','url(#sombraTierra)');
 const gPaises = svg.append('g');
 
-const COLORES = ['#7ec850','#a8d95e','#5cb85c','#c9d95e','#8fd14f','#6fbf73','#b5d66b'];
+/* Paleta viva de videojuego, un color alegre por país */
+const COLORES = ['#58cc02','#8ee000','#2fbf71','#ffd23f','#ffb020',
+  '#ff8a3d','#4ecb71','#a6e22e','#3fd68f','#ffc93c','#7ed321','#ffb84d'];
 
 let paises = [];
 let porCodigoNum = {};
 let banderas = [];
+let decoraciones = [];
+
+/* Detalles del escenario en su región real: montañas, bosques, palmeras, olas */
+const DECO = [
+  ['🏔️',46,-105],['🏔️',39,-107],['🌲',55,-100],['🌲',50,-85],['🌵',26,-103],
+  ['🌴',8,-77],['🌳',-3,-62],['🌳',-10,-55],['🏔️',-22,-68],['🌲',-38,-72],
+  ['🏔️',46,8],['🌲',62,15],['🌲',64,26],['🌻',48,32],['🌴',36,28],
+  ['🏜️',24,12],['🏜️',22,28],['🌴',7,20],['🦁',-2,37],['🌳',-12,24],
+  ['🏔️',28,84],['🌲',58,60],['🌲',62,100],['🌲',60,130],['🏜️',24,45],
+  ['🌴',15,101],['🌴',-2,115],['🌸',37,138],['🐼',31,104],['🌵',-25,134],
+  ['🌊',18,-40],['🌊',-12,-25],['🌊',5,-145],['🌊',-25,-115],['🌊',-20,75],
+  ['🌊',12,60],['🌊',38,-165],['🌊',-38,55],['🐳',-30,-45],['🐬',22,-155]
+];
 
 async function cargar() {
   const [mundo, datos] = await Promise.all([
@@ -118,12 +191,26 @@ async function cargar() {
 
   paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
 
+  /* Costas doradas debajo de los países, misma geometría */
+  gPlayas.selectAll('path')
+    .data(rasgos)
+    .join('path')
+    .attr('class','playa');
+
   gPaises.selectAll('path')
     .data(rasgos)
     .join('path')
     .attr('class','pais')
     .attr('fill', (d,i) => COLORES[i % COLORES.length])
     .on('click', (evento, d) => elegirPais(d, evento.currentTarget));
+
+  decoraciones = DECO.map(([emoji, lat, lon]) => {
+    const el = document.createElement('div');
+    el.className = 'deco';
+    el.textContent = emoji;
+    capaBanderas.appendChild(el);
+    return { el, lat, lon };
+  });
 
   const ISLAS = new Set(['cv','sh','fk','gs','st','mu','sc','km','mv','sg',
     'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
@@ -181,13 +268,25 @@ function dibujar() {
   requestAnimationFrame(() => {
     cuadroPedido = false;
     proyeccion.scale(escala).translate([ancho/2, alto/2]);
+    gAtmosfera.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala + 4);
     gOceano.attr('d', camino({type:'Sphere'}));
     gGraticula.attr('d', camino(d3.geoGraticule10()));
+    gPlayas.selectAll('path').attr('d', camino);
     gPaises.selectAll('path').attr('d', camino);
 
     const rot = proyeccion.rotate();
     const centro = [-rot[0], -rot[1]];
     const tam = Math.max(0.55, Math.min(1.5, escala / (Math.min(ancho,alto)*0.46)));
+
+    for (const d of decoraciones) {
+      const visible = d3.geoDistance([d.lon, d.lat], centro) < Math.PI/2 - 0.05;
+      if (!visible) { d.el.style.display = 'none'; continue; }
+      const xy = proyeccion([d.lon, d.lat]);
+      d.el.style.display = 'block';
+      d.el.style.fontSize = (20 * tam) + 'px';
+      d.el.style.transform = `translate(${xy[0]}px,${xy[1]}px) translate(-50%,-80%)`;
+    }
+
     for (const b of banderas) {
       const visible = d3.geoDistance([b.lon, b.lat], centro) < Math.PI/2 - 0.02;
       if (!visible) { b.el.style.display = 'none'; continue; }
