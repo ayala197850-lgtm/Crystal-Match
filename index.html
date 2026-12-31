@@ -73,7 +73,6 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 .paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .paisGris{fill:#90a4ae;stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
 .rutaHecha{fill:none;stroke:#90a4ae;stroke-width:3.5;
 stroke-dasharray:14 10;stroke-linecap:butt;opacity:.85}
 .rutaActual{fill:none;stroke:#90a4ae;stroke-width:4.5;
@@ -81,16 +80,18 @@ stroke-dasharray:14 10;stroke-linecap:butt}
 .rutaBorde{fill:none;stroke:#ffffff;stroke-width:7.5;
 stroke-dasharray:14 10;stroke-linecap:butt;opacity:.9}
 #banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* Números al DOBLE de tamaño y en ROJO,
+   los que aparecen y los ya completados */
 .numeroG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
-.numeroG .circulo{position:absolute;left:-11px;top:-11px;width:22px;height:22px;
+.numeroG .circulo{position:absolute;left:-22px;top:-22px;width:44px;height:44px;
 border-radius:50%;display:flex;align-items:center;justify-content:center;
-font-size:11px;font-weight:700;line-height:1;
-background:linear-gradient(180deg,#ffe27a,#f9a825);color:#6b4a00;
-border:2px solid #fff;box-shadow:0 2px 6px #0007}
+font-size:22px;font-weight:700;line-height:1;
+background:linear-gradient(180deg,#ffe27a,#f9a825);color:#e53935;
+border:4px solid #e53935;box-shadow:0 2px 6px #0007}
 .numeroG.completado .circulo{background:#90a4ae;
-color:#ffffff;border-color:#ffffff;box-shadow:0 1px 3px #0005}
-.numeroG.actual .circulo{width:27px;height:27px;left:-13.5px;top:-13.5px;
-font-size:13px;box-shadow:0 0 0 3px #ffd70088,0 3px 8px #0008;
+color:#e53935;border-color:#e53935;box-shadow:0 1px 3px #0005}
+.numeroG.actual .circulo{width:54px;height:54px;left:-27px;top:-27px;
+font-size:26px;box-shadow:0 0 0 3px #ffd70088,0 3px 8px #0008;
 animation:numeroPulsa 1s ease-in-out infinite alternate}
 @keyframes numeroPulsa{from{transform:scale(1)}to{transform:scale(1.14)}}
 .nubeG{position:absolute;left:0;top:0;pointer-events:none;z-index:600;will-change:transform,opacity}
@@ -101,8 +102,8 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
 @media (max-width:768px){
 #toca{font-size:17px;padding:9px 20px;bottom:24px}
-.numeroG .circulo{width:19px;height:19px;left:-9.5px;top:-9.5px;font-size:10px}
-.numeroG.actual .circulo{width:24px;height:24px;left:-12px;top:-12px;font-size:12px}
+.numeroG .circulo{width:38px;height:38px;left:-19px;top:-19px;font-size:20px;border-width:3px}
+.numeroG.actual .circulo{width:48px;height:48px;left:-24px;top:-24px;font-size:24px}
 }
 </style>
 </head>
@@ -247,13 +248,13 @@ const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
 const pPaises=ROSAS.map(c=>svgG.append('path')
 .attr('class','paisG').attr('fill',c));
 const pGrises=svgG.append('path').attr('class','paisGris');
-const pRios=svgG.append('path').attr('class','rio');
+/* Sin ríos: las líneas azules fueron eliminadas */
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const pRutaHecha=svgG.append('path').attr('class','rutaHecha');
 const pRutaBorde=svgG.append('path').attr('class','rutaBorde');
 const pRutaActual=svgG.append('path').attr('class','rutaActual');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
-let geoTierra=null,geoRosas=null,geoRios=null,geoGrises=null,nivelGris=-1;
+let geoTierra=null,geoRosas=null,geoGrises=null,nivelGris=-1;
 let rasgoPorCodigo={};
 for(let i=0;i<46;i++){const s=document.createElement('div');
 s.className='estrellaG';s.textContent='✦';
@@ -267,17 +268,6 @@ const PAISES_195=new Set((
 'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU '+
 'AG AR BS BB BZ BO BR CA CL CO CR CU DM DO EC SV GD GT GY HT HN JM MX NI PA PY PE KN LC VC SR TT US UY VE'
 ).split(' ').map(c=>c.toLowerCase()));
-const RIOS=[
-[[-76,-6],[-72,-4],[-67,-3],[-62,-3],[-57,-2],[-52,-1],[-50,0]],
-[[-58,-18],[-57,-24],[-58,-30],[-58,-35]],[[-72,4],[-68,6],[-64,8],[-61,9]],
-[[-95,47],[-93,44],[-91,40],[-90,36],[-91,32],[-89,29]],
-[[32,2],[31,7],[32,12],[31,17],[31,22],[31,26],[31,30]],
-[[26,-13],[24,-8],[23,-3],[23,1],[20,4],[15,1],[13,-5]],
-[[-6,10],[0,13],[5,11],[7,8],[6,5]],
-[[5,48],[9,48],[14,48],[19,46],[24,45],[29,45]],
-[[31,57],[36,56],[41,53],[45,49],[48,46]],
-[[78,31],[81,28],[85,26],[88,24],[91,22]],
-[[107,33],[111,32],[115,32],[119,32],[122,31]]];
 let paisesG=[],numerosG=[],mallaFronteras=null,rasgosG=[];
 const NUBE_SVG=`<svg viewBox="0 0 120 56">
 <ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
@@ -380,7 +370,6 @@ geoTierra={type:'MultiPolygon',
 coordinates:rasgos.flatMap(poligonos)};
 geoRosas=ROSAS.map((_,k)=>({type:'MultiPolygon',
 coordinates:rasgos.filter((r,i)=>i%ROSAS.length===k).flatMap(poligonos)}));
-geoRios={type:'MultiLineString',coordinates:RIOS};
 crearNumeros(false);dibujarGlobo()})();
 function crearNumeros(mostrarDestino){
 numerosG.forEach(n=>n.el.remove());numerosG=[];
@@ -414,8 +403,7 @@ pPlayas.attr('d',caminoG(geoTierra));
 for(let k=0;k<ROSAS.length;k++)
 pPaises[k].attr('d',caminoG(geoRosas[k]));
 actualizarGrises();
-pGrises.attr('d',geoGrises?caminoG(geoGrises):null);
-pRios.attr('d',caminoG(geoRios))}
+pGrises.attr('d',geoGrises?caminoG(geoGrises):null)}
 if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
 pRutaHecha.attr('d',rutasHechas.length?
 caminoG({type:'MultiLineString',coordinates:rutasHechas}):null);
@@ -457,10 +445,6 @@ MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
-/* LÍNEA CONTINUA, SIN TAC TAC:
-   velocidad constante, sin aceleración ni frenada,
-   y la punta en su posición exacta en cada cuadro,
-   sin redondear de punto en punto. */
 function dibujarRuta(a,b){return new Promise(res=>{
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let pts=[{lat:a.lat,lon:a.lon}];
@@ -478,9 +462,7 @@ linea.push(interp(u))}
 const dur=Math.max(1400,dist*380);
 let t0=null;
 function frame(t){if(!t0)t0=t;
-/* Avance lineal: siempre la misma velocidad */
 let p=Math.min((t-t0)/dur,1);
-/* Punta exacta, entre punto y punto, sin saltos */
 const f=p*N,k=Math.min(Math.floor(f),N-1),u=f-k;
 const punta=d3.geoInterpolate(linea[k],linea[k+1])(u);
 rutaEnCurso=linea.slice(0,k+1).concat([punta]);
