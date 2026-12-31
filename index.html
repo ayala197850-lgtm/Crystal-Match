@@ -190,15 +190,30 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
+/* REGLA DE ORO: caminando SOLO sobre lo verde.
+   La lancha SOLO sobre lo celeste: aparece en el agua, cruza y frena en la otra orilla. */
 const TRAMOS={
 1:[['tierra',[[39.5,-6.5]]]],
 2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
-3:[['tierra',[[49.4,1.1]]],['agua',[[50.2,0.6],[50.8,0.3]]],['tierra',[]]],
-4:[['tierra',[[51.1,1.3]]],['agua',[[51.4,2.6],[51.8,3.8]]],['tierra',[[52,6],[52.3,10]]]],
+/* Francia -> Reino Unido: camina a Calais, lancha por el Canal, camina desde Dover */
+3:[['tierra',[[49.6,1.6],[50.85,1.7]]],
+   ['agua',[[50.95,1.55],[51.05,1.25],[51.12,1.05]]],
+   ['tierra',[[51.25,0.9],[51.4,0.3]]]],
+/* Reino Unido -> Alemania: camina a la costa, lancha por el Mar del Norte, camina */
+4:[['tierra',[[51.35,0.9],[51.38,1.35]]],
+   ['agua',[[51.45,1.8],[51.7,2.8],[51.95,3.7],[52.05,4.15]]],
+   ['tierra',[[52.1,4.6],[52.25,7],[52.35,10]]]],
 5:[['tierra',[[50,12],[47,12.5],[45,12]]]],
-6:[['tierra',[[41,16],[40.2,18.3]]],['agua',[[39.5,20],[38.8,21.5]]],['tierra',[[38.2,22.5]]]],
+/* Italia -> Grecia: camina hasta el talón, lancha por el mar Jónico
+   bien lejos de la costa, frena frente a Grecia y camina a Atenas */
+6:[['tierra',[[41,16],[40.4,17.8],[40.15,18.45]]],
+   ['agua',[[40.05,18.85],[39.7,19.45],[39.25,19.9],[38.85,20.35]]],
+   ['tierra',[[38.7,20.7],[38.35,21.8],[38.1,22.8]]]],
 7:[['tierra',[[39.5,23],[40.6,24],[41.2,26.5],[41,29],[40.5,31]]]],
-8:[['tierra',[[38,31],[36.9,30.8]]],['agua',[[34.5,30.5],[32.5,31]]],['tierra',[[31,31.2]]]],
+/* Turquía -> Egipto: camina a la costa, lancha por el Mediterráneo, camina */
+8:[['tierra',[[38,31],[36.85,30.75]]],
+   ['agua',[[36.4,30.7],[34.8,30.9],[33.2,31],[31.7,31.05]]],
+   ['tierra',[[31.2,31.15]]]],
 9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
@@ -432,14 +447,19 @@ crearBanderasGlobo();dibujarGlobo()})();
 function crearBanderasGlobo(){
 banderasG.forEach(b=>b.el.remove());banderasG=[];
 const ISLAS=new Set(['cv','st','mu','sc','km','mv','sg','bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc','fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','lk','mt','cy','is','ie','gb','nz','au','mg']);
+/* Países chiquititos: bandera corrida un poco para que no tape a la del vecino.
+   El Vaticano está adentro de Roma y tapaba la bandera de Italia. */
+const AJUSTE={va:[0.9,-0.9],sm:[0.7,0.5],mc:[-0.5,-0.7],ad:[-0.5,0.5],
+li:[0.5,0.5],mt:[0,-0.7],lu:[0,0.6],bh:[0.6,0.4],qa:[0.6,-0.4],
+sg:[0,-0.7],bn:[0.5,0.4],mv:[0.6,-0.4],kn:[0.5,0.4],ag:[0.5,-0.4],
+lc:[0.5,0.4],vc:[0.5,-0.4],gd:[0.5,-0.5],bb:[0.6,-0.3],dm:[0.5,0.3],
+st:[0.6,-0.4],km:[0.6,-0.4],mu:[0.6,-0.4],sc:[0.6,0.4],cv:[-0.6,-0.4]};
 paisesG.forEach((p,i)=>{
 let idx=CIUDADES.findIndex(c=>c&&c.codigo===p.iso2);
 let esRuta=idx>0;
 let lat=esRuta?CIUDADES[idx].lat:p.lat;
 let lon=esRuta?CIUDADES[idx].lon:p.lon;
-/* Blanco y negro SOLO el país ya superado en esta partida.
-   Nombre solo en los ya hechos y en el próximo destino.
-   Los demás: bandera a color, sin nombre y sin estrellas. */
+if(AJUSTE[p.iso2]){lat+=AJUSTE[p.iso2][0];lon+=AJUSTE[p.iso2][1]}
 let superada=esRuta&&idx<=level;
 let mostrarNombre=esRuta&&idx<=level+1;
 const el=document.createElement('div');
