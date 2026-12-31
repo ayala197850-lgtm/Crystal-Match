@@ -61,7 +61,6 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 #black{position:fixed;inset:0;z-index:80;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
-/* ===== MAPA OFICIAL: EL GLOBO TERRÁQUEO ===== */
 #mapa{position:fixed;inset:0;z-index:55;display:none;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;
 background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100%)}
 #mapa:active{cursor:grabbing}
@@ -180,7 +179,6 @@ Array(10).fill("#######"),
 ["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
 ["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
 const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
-/* Ciudades con latitud y longitud reales, para el globo */
 const CIUDADES=[null,
 {nombre:'Madrid',pais:'España',codigo:'es',lat:40.42,lon:-3.70},
 {nombre:'Lisboa',pais:'Portugal',codigo:'pt',lat:38.72,lon:-9.14},
@@ -192,7 +190,6 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
-/* Tramos tierra/agua con puntos reales [lat,lon] */
 const TRAMOS={
 1:[['tierra',[[39.5,-6.5]]]],
 2:[['tierra',[[41,-6]]],['agua',[[43.5,-2]]],['tierra',[[46,0.5]]]],
@@ -225,16 +222,30 @@ p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];
 p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';
 C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 
-/* ================= EL GLOBO TERRÁQUEO (mapa oficial) ================= */
+/* ================= EL GLOBO TERRÁQUEO ================= */
 const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
-let escalaG=Math.min(anchoG,altoG)*0.92;
+/* Cámara: vista general = globo completo / vista cercana = personaje grande */
+const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46;
+const escalaCercana=()=>Math.min(anchoG,altoG)*1.45;
+let escalaG=escalaGeneral();
 const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
 const escalaMaxG=()=>Math.min(anchoG,altoG)*3.4;
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90).precision(0.1);
 const caminoG=d3.geoPath(proyeccion);
+/* Zoom suave de cámara, sin saltos */
+function animarZoom(hasta,duracion){
+return new Promise(res=>{
+const desde=escalaG,t0=performance.now();
+function paso(t){
+let p=Math.min((t-t0)/duracion,1);
+let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+escalaG=desde+(hasta-desde)*e;
+dibujarGlobo();posicionarViajero();
+if(p<1)requestAnimationFrame(paso);else res()}
+requestAnimationFrame(paso)})}
 const svgG=d3.select('#escenaGlobo').append('svg');
 const defsG=svgG.append('defs');
 const gradG=defsG.append('radialGradient').attr('id','gradOceano')
@@ -275,7 +286,6 @@ s.className='estrellaG';s.textContent='✦';
 s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
 s.style.fontSize=(8+Math.random()*12)+'px';
 s.style.animationDelay=(Math.random()*2.4)+'s';MAPA.appendChild(s)}
-
 const VERDES=['#58cc02','#6fdc2e','#43b581','#7ed321','#4ecb71','#8ee000','#3fbf5a','#a6e22e','#5fd35f','#74d13f'];
 const ARENAS=['#f2d98c','#eeda9e','#f5e2a0'];
 const NIEVES=['#f4fbff','#e8f6ff','#ffffff'];
@@ -298,50 +308,40 @@ const RIOS=[
 [[-76,-6],[-72,-4],[-67,-3],[-62,-3],[-57,-2],[-52,-1],[-50,0]],
 [[-58,-18],[-57,-24],[-58,-30],[-58,-35]],[[-72,4],[-68,6],[-64,8],[-61,9]],
 [[-95,47],[-93,44],[-91,40],[-90,36],[-91,32],[-89,29]],
-[[-107,38],[-109,36],[-112,36],[-114,33],[-115,31]],
 [[32,2],[31,7],[32,12],[31,17],[31,22],[31,26],[31,30]],
 [[26,-13],[24,-8],[23,-3],[23,1],[20,4],[15,1],[13,-5]],
 [[-6,10],[0,13],[5,11],[7,8],[6,5]],
 [[5,48],[9,48],[14,48],[19,46],[24,45],[29,45]],
 [[31,57],[36,56],[41,53],[45,49],[48,46]],
-[[82,51],[83,56],[82,61],[81,66],[79,70]],
 [[78,31],[81,28],[85,26],[88,24],[91,22]],
-[[100,24],[102,20],[104,15],[105,10]],
 [[107,33],[111,32],[115,32],[119,32],[122,31]]];
 const DIBUJOS={
 montana:`<svg viewBox="0 0 130 76"><ellipse cx="65" cy="70" rx="62" ry="7" fill="#00000033"/>
 <path d="M0,70 Q20,58 38,64 Q58,54 78,62 Q100,55 130,70 L130,74 L0,74 Z" fill="#3f9c2e"/>
 <polygon points="2,70 24,26 38,46 58,8 74,38 90,18 108,44 128,70" fill="#c08a4e"/>
 <polygon points="58,8 74,38 90,18 108,44 128,70 58,70" fill="#8a5a2e"/>
-<polygon points="24,26 38,46 30,70 2,70" fill="#a5713d"/>
-<polygon points="58,8 66,20 60,17 56,24 51,17" fill="#ffffff"/>
-<polygon points="90,18 97,28 92,25 88,30 84,25" fill="#ffffff"/>
-<path d="M58,24 L52,50 M90,30 L85,54" stroke="#6b4214" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+<polygon points="58,8 66,20 60,17 56,24 51,17" fill="#ffffff"/></svg>`,
 cerro:`<svg viewBox="0 0 60 36"><path d="M2,34 Q18,6 32,14 Q46,4 58,34 Z" fill="#4caf2e"/><path d="M32,14 Q46,4 58,34 L32,34 Z" fill="#378f24"/></svg>`,
 arbol:`<svg viewBox="0 0 48 48"><rect x="21" y="30" width="6" height="14" rx="2" fill="#7a4a21"/>
 <circle cx="15" cy="26" r="11" fill="#1e8a34"/><circle cx="33" cy="26" r="11" fill="#239c3c"/>
-<circle cx="24" cy="15" r="13" fill="#2eb84a"/><circle cx="19" cy="11" r="5" fill="#5fd968"/></svg>`,
+<circle cx="24" cy="15" r="13" fill="#2eb84a"/></svg>`,
 pino:`<svg viewBox="0 0 40 52"><rect x="17" y="40" width="6" height="10" fill="#7a4a21"/>
 <polygon points="20,2 34,24 6,24" fill="#176b32"/><polygon points="20,14 38,40 2,40" fill="#1e8540"/></svg>`,
 palmera:`<svg viewBox="0 0 52 52"><path d="M24,50 Q26,32 30,20" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
 <g stroke="#1f9e42" stroke-width="4" fill="none" stroke-linecap="round">
-<path d="M30,20 Q16,8 4,14"/><path d="M30,20 Q24,4 12,2"/><path d="M30,20 Q36,4 48,6"/>
-<path d="M30,20 Q44,12 50,20"/></g></svg>`,
+<path d="M30,20 Q16,8 4,14"/><path d="M30,20 Q24,4 12,2"/><path d="M30,20 Q36,4 48,6"/></g></svg>`,
 acacia:`<svg viewBox="0 0 56 44"><path d="M28,42 L24,24 M28,42 L34,24" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/>
 <ellipse cx="28" cy="16" rx="26" ry="9" fill="#3d942e"/></svg>`,
 cactus:`<svg viewBox="0 0 40 48"><g fill="#1f8a4c"><rect x="16" y="6" width="9" height="38" rx="4.5"/>
-<rect x="4" y="18" width="7" height="14" rx="3.5"/><rect x="29" y="14" width="7" height="14" rx="3.5"/></g></svg>`,
-duna:`<svg viewBox="0 0 60 30"><path d="M2,27 Q20,6 38,14 Q50,8 58,27 Z" fill="#f0cd7e"/>
-<path d="M38,14 Q50,8 58,27 L30,27 Q34,18 38,14Z" fill="#e2b45e"/></svg>`,
+<rect x="4" y="18" width="7" height="14" rx="3.5"/></g></svg>`,
+duna:`<svg viewBox="0 0 60 30"><path d="M2,27 Q20,6 38,14 Q50,8 58,27 Z" fill="#f0cd7e"/></svg>`,
 pasto:`<svg viewBox="0 0 44 30"><g stroke="#d9b52e" stroke-width="3.4" stroke-linecap="round">
-<path d="M10,28 Q8,14 4,8"/><path d="M20,28 Q20,12 16,5"/><path d="M30,28 Q31,12 35,5"/></g></svg>`,
+<path d="M10,28 Q8,14 4,8"/><path d="M22,28 Q22,12 18,5"/><path d="M32,28 Q33,12 37,5"/></g></svg>`,
 nieve:`<svg viewBox="0 0 48 34"><ellipse cx="24" cy="24" rx="22" ry="9" fill="#ffffff"/></svg>`,
-lago:`<svg viewBox="0 0 64 34"><ellipse cx="32" cy="18" rx="29" ry="13" fill="#37bcf2"/>
-<ellipse cx="32" cy="18" rx="29" ry="13" fill="none" stroke="#eaf9ff" stroke-width="2.6"/></svg>`,
+lago:`<svg viewBox="0 0 64 34"><ellipse cx="32" cy="18" rx="29" ry="13" fill="#37bcf2"/></svg>`,
 ola:`<svg viewBox="0 0 64 26"><g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".55">
 <path d="M4,10 Q14,3 24,10 T44,10"/></g></svg>`,
 volcan:`<svg viewBox="0 0 80 52"><polygon points="32,10 48,10 78,50 2,50" fill="#8a6a4a"/>
-<polygon points="40,10 48,10 78,50 40,50" fill="#6b4a2e"/>
 <ellipse cx="40" cy="10" rx="9" ry="3.4" fill="#ff6b35"/></svg>`};
 let semilla=7;
 const azar=()=>(semilla=(semilla*16807)%2147483647)/2147483647;
@@ -356,41 +356,30 @@ const pasos=Math.max(1,Math.round(Math.hypot(lat2-lat1,lon2-lon1)/5));
 for(let j=0;j<pasos;j++)
 DECO.push([tipo,lat1+(lat2-lat1)*j/pasos,lon1+(lon2-lon1)*j/pasos,tam])}}
 relleno(70,-12,2,-72,-50,['arbol','palmera','arbol','cerro'],30);
-relleno(20,-20,-12,-58,-48,['arbol','palmera','cerro'],27);
 relleno(40,-4,4,14,30,['arbol','palmera','cerro'],30);
 relleno(22,-16,-6,22,36,['acacia','arbol','cerro'],25);
 relleno(32,-2,6,96,120,['palmera','arbol'],27);
-relleno(20,18,28,76,90,['palmera','arbol'],25);
 relleno(36,50,62,-125,-60,['pino'],28);
 relleno(44,56,66,30,170,['pino'],28);
 relleno(24,44,52,-4,30,['arbol','pino','cerro'],23);
 relleno(22,32,44,-92,-70,['arbol','pino'],25);
 relleno(40,18,30,-12,32,['duna','cactus'],28);
-relleno(20,16,30,38,56,['duna'],26);
-relleno(14,38,45,80,110,['duna'],25);
 relleno(20,70,82,-55,-22,['nieve'],30);
-relleno(18,-84,-72,-60,120,['nieve'],30);
 cadena([[10,-73],[4,-76],[-4,-79],[-11,-75],[-17,-70],[-23,-68],[-30,-70],[-37,-71],[-44,-72],[-51,-73]],'montana',47);
 cadena([[62,-140],[56,-128],[50,-117],[44,-111],[38,-106],[32,-107]],'montana',44);
 cadena([[43,-9],[43,-2],[42.7,2]],'montana',37);
 cadena([[44,6],[46,8],[46.5,11],[47,14]],'montana',43);
 cadena([[35,73],[32,79],[29,83],[28,87],[28,92]],'montana',49);
-cadena([[32,-9],[32,-5],[35,-2]],'montana',36);
 relleno(10,-25,20,-160,-115,['ola'],34);
-relleno(10,-30,12,55,95,['ola'],34);
 relleno(10,-20,20,-42,-18,['ola'],34);
-DECO.push(['lago',47,-88,52],['lago',53.5,108,44],['lago',-1,33,40],
-['volcan',64,-19,36],['volcan',19,-99,36],
-['🏰',48.5,1,20],['🗼',48.85,2.35,19],['🏛️',38,23.7,18],
-['▲',29.98,31.13,24],['🏯',34,108,20],['🗽',40.7,-74,19]);
+DECO.push(['lago',47,-88,52],['lago',-1,33,40],
+['🏰',48.5,1,20],['🗼',48.85,2.35,19],['▲',29.98,31.13,24],['🗽',40.7,-74,19]);
 let paisesG=[],banderasG=[],decoracionesG=[],mallaFronteras=null;
-let destinoCodigo=null,desdeNivel=1;
+let destinoCodigo=null;
 const NUBE_SVG=`<svg viewBox="0 0 120 56">
 <ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
-<ellipse cx="82" cy="42" rx="32" ry="13" fill="#eef6fb"/>
 <circle cx="42" cy="30" r="20" fill="#ffffff"/>
 <circle cx="72" cy="24" r="24" fill="#ffffff"/>
-<circle cx="94" cy="34" r="16" fill="#ffffff"/>
 <rect x="14" y="36" width="92" height="14" rx="7" fill="#ffffff"/></svg>`;
 const nubesG=[];
 for(let i=0;i<14;i++){const el=document.createElement('div');
@@ -411,7 +400,6 @@ n.el.style.opacity=Math.min(0.97,frente*2.2);
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
 requestAnimationFrame(dibujarNubesG)}
 requestAnimationFrame(dibujarNubesG);
-
 const globoListo=(async()=>{
 const[mundo,datos]=await Promise.all([
 d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'),
@@ -420,9 +408,7 @@ const rasgos=topojson.feature(mundo,mundo.objects.countries).features;
 mallaFronteras=topojson.mesh(mundo,mundo.objects.countries,(a,b)=>a!==b);
 paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 &&p.capital&&p.capital.length&&p.latlng)
-.map(p=>({nombre:(p.translations&&p.translations.spa&&p.translations.spa.common)||p.name.common,
-iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,capital:p.capital[0],
-lat:p.latlng[0],lon:p.latlng[1]}));
+.map(p=>({iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,lat:p.latlng[0],lon:p.latlng[1]}));
 paisesG.forEach(p=>{if(p.isoNum)porCodigoNum[p.isoNum]=p});
 gCosta1.selectAll('path').data(rasgos).join('path')
 .attr('class','costa').attr('stroke-width','15').attr('opacity','0.30');
@@ -446,10 +432,7 @@ if(DIBUJOS[tipo])el.innerHTML=DIBUJOS[tipo];
 else{el.textContent=tipo;if(tipo==='▲')el.style.color='#e8b84b'}
 capaBanderas.appendChild(el);
 return{el,lat,lon,tam,dibujo:!!DIBUJOS[tipo]}});
-crearBanderasGlobo();
-dibujarGlobo();
-})();
-
+crearBanderasGlobo();dibujarGlobo()})();
 function crearBanderasGlobo(){
 banderasG.forEach(b=>b.el.remove());banderasG=[];
 const ISLAS=new Set(['cv','st','mu','sc','km','mv','sg','bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc','fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','lk','mt','cy','is','ie','gb','nz','au','mg']);
@@ -469,7 +452,6 @@ el.innerHTML=(ISLAS.has(p.iso2)?'<span class="isla"></span>':'')+
 (superada&&esRuta?'<div class="estrellas">⭐⭐⭐</div>':'');
 capaBanderas.appendChild(el);
 banderasG.push({el,lat,lon})})}
-
 let cuadroG=false;
 function dibujarGlobo(){
 if(cuadroG)return;cuadroG=true;
@@ -494,7 +476,7 @@ gFronterasSombra.attr('d',caminoG(mallaFronteras));
 gFronteras.attr('d',caminoG(mallaFronteras))}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoom=escalaG/(Math.min(anchoG,altoG)*0.46);
-const tam=Math.max(0.35,zoom);
+const tam=Math.min(2.2,Math.max(0.35,zoom));
 const tamBandera=Math.min(1.9,Math.max(0.42,0.62*Math.sqrt(zoom)));
 for(const d of decoracionesG){
 const dist=d3.geoDistance([d.lon,d.lat],centro);
@@ -512,8 +494,6 @@ const xy=proyeccion([b.lon,b.lat]);
 b.el.style.display='block';
 b.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) scale(${tamBandera})`}})}
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
-
-/* Zoom con dos dedos y giro con un dedo, como antes */
 let punteros=new Map(),pinchDist=0,arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null;
 MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
 try{MAPA.setPointerCapture(e.pointerId)}catch(_){}
@@ -533,16 +513,13 @@ let k=90/escalaG;
 let lambda=rotInicio[0]+(e.clientX-posInicio.x)*k;
 let phi=Math.max(-85,Math.min(85,rotInicio[1]-(e.clientY-posInicio.y)*k));
 if(Math.abs(e.clientX-posInicio.x)+Math.abs(e.clientY-posInicio.y)>6)arrastro=true;
-proyeccion.rotate([lambda,phi]);dibujarGlobo();
-posicionarViajero()}});
+proyeccion.rotate([lambda,phi]);dibujarGlobo();posicionarViajero()}});
 const soltarPuntero=e=>{punteros.delete(e.pointerId);pinchDist=0;rotInicio=null;
 if(arrastro)ultimoArrastre=Date.now()};
 MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
-
-/* El personaje sobre el globo */
 let posViajero=null;
 function posicionarViajero(){
 if(!posViajero)return;
@@ -572,7 +549,7 @@ const cr=(A,B,C,D)=>.5*(2*B+(-A+C)*u+(2*A-5*B+4*C-D)*u*u+(-A+3*B-3*C+D)*u*u*u);
 return{lat:cr(p0.lat,p1.lat,p2.lat,p3.lat),lon:cr(p0.lon,p1.lon,p2.lon,p3.lon)}};
 let dist=0;for(let i=1;i<pts.length;i++)
 dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
-const dur=Math.max(1100,dist*320);
+const dur=Math.max(1600,dist*420);
 let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false,dirActual='';
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
@@ -589,7 +566,6 @@ else{if(pos.lon>antes.lon+.001)volteado=true;
 if(pos.lon<antes.lon-.001)volteado=false;
 V.style.transform='translate(-50%,-92%)'+(volteado?' scaleX(-1)':'')}
 antes=pos;
-/* El globo gira siguiendo al personaje */
 proyeccion.rotate([-pos.lon,-pos.lat]);
 dibujarGlobo();posicionarViajero();
 V.style.visibility='visible';
@@ -615,7 +591,6 @@ modoAnterior=modo}
 if(pts.length>1)await recorrer(pts,modo);
 actual=pts[pts.length-1]}
 document.getElementById('viajero').classList.remove('caminando')}
-
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=MAPA,V=document.getElementById('viajero');
@@ -639,15 +614,23 @@ document.getElementById('huellas').innerHTML='';
 posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
 V.classList.remove('lancha','caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
-escalaG=Math.min(anchoG,altoG)*0.92;
+/* 1) Vista general: el globo completo */
+escalaG=escalaGeneral();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
 M.style.display='block';dibujarGlobo();posicionarViajero();
 V.style.visibility='hidden';
-await wait(200);K.style.opacity='0';await wait(700);
-V.style.visibility='visible';posicionarViajero();await wait(900);
+await wait(200);K.style.opacity='0';await wait(900);
+V.style.visibility='visible';posicionarViajero();
+/* 2) La cámara se acerca suave al personaje */
+await animarZoom(escalaCercana(),1600);
+await wait(350);
+/* 3) Camina de cerca, cámara siguiéndolo */
 await caminar(CIUDADES[level],CIUDADES[level+1]);
 buzz([80,60,180]);
+await wait(900);
+/* 4) La cámara se aleja suave: globo completo otra vez */
+await animarZoom(escalaGeneral(),1700);
 const toca=document.getElementById('toca');toca.style.display='block';
 await new Promise(r=>{M.onclick=()=>{
 if(Date.now()-ultimoArrastre<350)return;
@@ -794,4 +777,3 @@ prepararCaminante();prepararLancha();init();
 </script>
 </body>
 </html>
-
