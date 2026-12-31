@@ -155,29 +155,29 @@ from{transform:translateX(-50%) scale(1)}
 to{transform:translateX(-50%) scale(1.08)}}
 #mundoInner{position:absolute;left:0;top:0;
 background:url('mundo.webp') center/cover no-repeat}
-.bandera{position:absolute;z-index:2;width:58px;
+.bandera{position:absolute;z-index:2;width:49px;
 transform:translate(-2px,-100%);pointer-events:none}
-.bandera .mastil{position:absolute;left:0;top:-4px;width:4px;height:96px;
+.bandera .mastil{position:absolute;left:0;top:-4px;width:4px;height:80px;
 background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;
 box-shadow:1px 1px 3px #0006}
-.bandera .trapo{width:54px;height:36px;display:block;position:relative;
+.bandera .trapo{width:45px;height:30px;display:block;position:relative;
 margin-left:4px;filter:drop-shadow(0 2px 3px #0007)}
 .bandera .tira{position:absolute;top:0;width:12.5%;height:100%;
-background-size:54px 36px;background-repeat:no-repeat;
+background-size:45px 30px;background-repeat:no-repeat;
 border-right:1px solid rgba(255,255,255,.28);
 animation:ondea .85s ease-in-out infinite alternate;
 animation-delay:calc(var(--i)*.09s)}
 @keyframes ondea{
 from{transform:translateY(-2.5px) skewY(-4deg)}
 to{transform:translateY(2.5px) skewY(4deg)}}
-.bandera .pais{margin-top:56px;margin-left:4px;text-align:center;
-font-size:18px;font-weight:bold;color:#fff;
+.bandera .pais{margin-top:47px;margin-left:4px;text-align:center;
+font-size:15px;font-weight:bold;color:#fff;
 text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
 .bandera .estrellas{margin-left:4px;text-align:center;
-font-size:14px;text-shadow:1px 1px 2px #000}
+font-size:12px;text-shadow:1px 1px 2px #000}
 .bandera.destino .trapo{filter:drop-shadow(0 0 10px #ffd700)}
 .bandera.superada{filter:grayscale(1);opacity:.55}
-#viajero{position:absolute;z-index:4;width:56px;height:107px;
+#viajero{position:absolute;z-index:4;width:47px;height:90px;
 visibility:hidden;
 transform:translate(-50%,-92%);
 background-size:400% 100%;background-repeat:no-repeat;
@@ -187,7 +187,7 @@ filter:drop-shadow(0 4px 3px #0006)}
 @keyframes frames{
 from{background-position:0 0}
 to{background-position:133.333% 0}}
-.huella{position:absolute;z-index:2;font-size:16px;opacity:.85;
+.huella{position:absolute;z-index:2;font-size:14px;opacity:.85;
 transform:translate(-50%,-50%);pointer-events:none;
 animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
@@ -323,7 +323,7 @@ C.appendChild(p)}
 setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 function tamanoMundo(){
 const inner=document.getElementById('mundoInner');
-const h=window.innerHeight*4.6;
+const h=window.innerHeight*3.8;
 inner.style.height=h+'px';
 inner.style.width=(h*2.1)+'px';
 return{w:h*2.1,h:h}}
@@ -346,7 +346,7 @@ let tiras='';
 for(let k=0;k<8;k++)
 tiras+='<span class="tira" style="--i:'+k+';left:'+(k*12.5)+
 '%;background-image:url(https://flagcdn.com/w80/'+c.codigo+
-'.png);background-position:-'+(k*6.75)+'px 0"></span>';
+'.png);background-position:-'+(k*5.625)+'px 0"></span>';
 b.innerHTML='<div class="mastil"></div>'+
 '<span class="trapo">'+tiras+'</span>'+
 '<div class="pais">'+c.pais+'</div>'+
@@ -625,4 +625,3 @@ init();
 </script>
 </body>
 </html>
-
