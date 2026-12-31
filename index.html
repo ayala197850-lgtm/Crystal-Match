@@ -76,10 +76,10 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 .textura{pointer-events:none}
 .rioBorde{fill:none;stroke:#eaf9ff;stroke-width:4.6;stroke-linecap:round;opacity:.85}
 .rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
-.deco{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;line-height:1}
-.deco svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 3px #0007)}
+.deco{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;line-height:1;contain:layout style}
+.deco svg{width:100%;height:auto;display:block;overflow:visible}
 #banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.banderaG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500}
+.banderaG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
 .banderaG .isla{position:absolute;left:-20px;bottom:-11px;width:42px;height:20px;border-radius:50%;
 background:radial-gradient(ellipse at 50% 26%,#c9f79a 0%,#8fe04f 42%,#57a83e 72%,#d1943a 88%,#8a5a1e 100%);
 box-shadow:0 5px 8px #0008,inset 0 -7px 7px #6b421488,inset 0 3px 4px #ffffff99}
@@ -90,8 +90,7 @@ background:linear-gradient(90deg,#d7b98a,#8a5a2b);border-radius:2px;box-shadow:1
 .banderaG .mastil::before{content:'';position:absolute;left:-2.5px;top:-7px;width:8px;height:8px;border-radius:50%;
 background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 60%,#c99300);box-shadow:0 1px 3px #0008}
 .banderaG .tela{position:absolute;left:1.5px;bottom:13px;width:23px;height:15px;
-transform-origin:left center;animation:flamea 1.9s ease-in-out infinite;
-filter:drop-shadow(0 2px 3px #0008)}
+transform-origin:left center;animation:flamea 1.9s ease-in-out infinite}
 .banderaG .tela img{width:100%;height:100%;object-fit:cover;display:block;
 border-radius:1px 5px 5px 1px;border:1px solid #ffffffcc}
 .banderaG .tela::after{content:'';position:absolute;inset:0;border-radius:1px 5px 5px 1px;pointer-events:none;
@@ -111,13 +110,12 @@ font-size:17px;font-weight:bold;color:#fff;text-shadow:1px 1px 3px #000,0 0 8px 
 .banderaG .estrellas{position:absolute;top:26px;left:-45px;width:96px;text-align:center;
 font-size:13px;text-shadow:1px 1px 2px #000}
 .nubeG{position:absolute;left:0;top:0;pointer-events:none;z-index:600;will-change:transform,opacity}
-.nubeG svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 8px #0004)}
+.nubeG svg{width:100%;height:auto;display:block;overflow:visible}
 .estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-/* Niño pequeño y proporcionado, en computadora y en móvil */
-#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s;pointer-events:none;will-change:left,top,transform}
+#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;transition:opacity .3s;pointer-events:none;will-change:left,top,transform,background-position}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
 #viajero.lancha{width:56px;height:56px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
@@ -133,8 +131,6 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 #viajero.lancha{width:48px;height:48px}
 #viajero.barco{width:82px;height:82px}
 .huella{font-size:11px}
-.deco svg{filter:none}
-.nubeG svg{filter:none}
 }
 </style>
 </head>
@@ -226,6 +222,7 @@ let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
 let caminanteURL='',lanchaSprites=null;
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
+const VIAJERO=document.getElementById('viajero');
 const step=()=>((B.clientWidth-20)/COLS)+2;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -249,17 +246,13 @@ const MOVIL=window.matchMedia('(max-width:768px)').matches;
 const FACTOR_MAPA=MOVIL?1.18:1;
 const FACTOR_BANDERA=MOVIL?0.75:1;
 const FACTOR_DECO=MOVIL?0.9:1;
-/* Zoom: el mapa SIEMPRE arranca en el máximo.
-   El jugador puede alejar hasta ver el planeta y volver al máximo. */
 const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*FACTOR_MAPA;
 const escalaMaxima=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
-const escalaCercana=escalaMaxima;
 let escalaG=escalaMaxima();
 const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
-const escalaMaxG=escalaMaxima;
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
-.precision(MOVIL?0.5:0.1);
+.precision(MOVIL?0.5:0.3);
 const caminoG=d3.geoPath(proyeccion);
 const svgG=d3.select('#escenaGlobo').append('svg');
 const defsG=svgG.append('defs');
@@ -274,31 +267,21 @@ gradLuzG.append('stop').attr('offset','0%').attr('stop-color','#ffffff').attr('s
 gradLuzG.append('stop').attr('offset','45%').attr('stop-color','#ffffff').attr('stop-opacity','0');
 gradLuzG.append('stop').attr('offset','82%').attr('stop-color','#02182e').attr('stop-opacity','0');
 gradLuzG.append('stop').attr('offset','100%').attr('stop-color','#02182e').attr('stop-opacity','0.42');
-const fTexG=defsG.append('filter').attr('id','texturaTierra')
-.attr('x','-2%').attr('y','-2%').attr('width','104%').attr('height','104%');
-fTexG.append('feTurbulence').attr('type','fractalNoise')
-.attr('baseFrequency','0.055 0.075').attr('numOctaves','3').attr('seed','11').attr('result','ruido');
-fTexG.append('feColorMatrix').attr('in','ruido').attr('type','matrix')
-.attr('values','0 0 0 0 0.05  0 0 0 0 0.25  0 0 0 0 0.02  0.9 0.9 0.9 0 -1.15').attr('result','grano');
-fTexG.append('feComposite').attr('in','grano').attr('in2','SourceGraphic').attr('operator','in');
 const gAtmosfera=svgG.append('circle').attr('fill','none')
 .attr('stroke','#8fe3ff').attr('stroke-width','10').attr('opacity','0.35');
 const gOceano=svgG.append('path').attr('class','oceano');
-const gCosta1=svgG.append('g'),gCosta2=svgG.append('g');
-const CAPAS_RELIEVE=[16,13,10,7,4];
-const COLORES_RELIEVE=['#7a4a16','#8f5a1d','#a56a24','#bd7f2e','#d1943a'];
-const gRelieves=CAPAS_RELIEVE.map(dy=>svgG.append('g').attr('transform',`translate(0,${dy})`));
+/* FLUIDEZ ANTE TODO: solo las capas que se ven.
+   Sin textura con filtro, sin capas duplicadas de costa,
+   relieve, sombra de fronteras ni borde de ríos. */
+const gCosta=svgG.append('g');
+const gRelieve=svgG.append('g').attr('transform','translate(0,7)');
 const gPlayas=svgG.append('g');
 const gPaisesG=svgG.append('g');
-const gTextura=svgG.append('g').attr('class','textura').attr('opacity','0.55');
-const gRiosBorde=svgG.append('g');
 const gRios=svgG.append('g');
-const gFronterasSombra=svgG.append('path').attr('class','fronterasSombra');
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
-if(MOVIL){gTextura.style('display','none');gCosta1.style('display','none');
-gRelieves.forEach((g,i)=>{if(i%2===1)g.style('display','none')});
-gFronterasSombra.style('display','none');gRiosBorde.style('display','none')}
+/* Selecciones guardadas una sola vez: nunca se buscan en cada cuadro */
+let selCosta,selRelieve,selPlayas,selPaises,selRios;
 for(let i=0;i<46;i++){const s=document.createElement('div');
 s.className='estrellaG';s.textContent='✦';
 s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
@@ -407,17 +390,17 @@ tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
 let cuadroNube=0;
 function dibujarNubesG(){
 if(MAPA.style.display!=='block'){requestAnimationFrame(dibujarNubesG);return}
-if(MOVIL&&(cuadroNube++%2)){requestAnimationFrame(dibujarNubesG);return}
+if(cuadroNube++%2){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoomN=escalaG/escalaGeneral();
 const verNubes=Math.max(0,Math.min(1,1-(zoomN-1.15)/1.1));
 for(const n of nubesG){n.lon+=n.deriva;if(n.lon>180)n.lon-=360;
-if(verNubes<=0){n.el.style.display='none';continue}
+if(verNubes<=0){if(n.el.style.display!=='none')n.el.style.display='none';continue}
 const dist=d3.geoDistance([n.lon,n.lat],centro);
-if(dist>Math.PI/2){n.el.style.display='none';continue}
+if(dist>Math.PI/2){if(n.el.style.display!=='none')n.el.style.display='none';continue}
 const xy=proyeccion([n.lon,n.lat]),frente=Math.cos(dist);
 const esc=Math.sqrt(Math.max(0,frente));
-n.el.style.display='block';
+if(n.el.style.display!=='block')n.el.style.display='block';
 n.el.style.width=(n.tam*FACTOR_DECO)+'px';
 n.el.style.opacity=Math.min(0.97,frente*2.2)*verNubes;
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
@@ -477,20 +460,14 @@ capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
 lat:p.latlng[0],lon:p.latlng[1]}));
 paisesG.forEach(p=>{if(p.isoNum)porCodigoNum[p.isoNum]=p});
 construirRuta();
-gCosta1.selectAll('path').data(rasgos).join('path')
-.attr('class','costa').attr('stroke-width','15').attr('opacity','0.30');
-gCosta2.selectAll('path').data(rasgos).join('path')
+selCosta=gCosta.selectAll('path').data(rasgos).join('path')
 .attr('class','costa').attr('stroke-width','7').attr('opacity','0.55');
-gRelieves.forEach((g,i)=>g.selectAll('path').data(rasgos).join('path')
-.attr('class','relieve').attr('fill',COLORES_RELIEVE[i]));
-gPlayas.selectAll('path').data(rasgos).join('path').attr('class','playa');
-gPaisesG.selectAll('path').data(rasgos).join('path')
+selRelieve=gRelieve.selectAll('path').data(rasgos).join('path')
+.attr('class','relieve').attr('fill','#a56a24');
+selPlayas=gPlayas.selectAll('path').data(rasgos).join('path').attr('class','playa');
+selPaises=gPaisesG.selectAll('path').data(rasgos).join('path')
 .attr('class','paisG').attr('fill',(d,i)=>colorPaisG(d,i));
-gTextura.selectAll('path').data(rasgos).join('path')
-.attr('fill','#2e7d32').attr('filter','url(#texturaTierra)');
-gRiosBorde.selectAll('path').data(RIOS).join('path')
-.attr('class','rioBorde').datum(d=>({type:'LineString',coordinates:d}));
-gRios.selectAll('path').data(RIOS).join('path')
+selRios=gRios.selectAll('path').data(RIOS).join('path')
 .attr('class','rio').datum(d=>({type:'LineString',coordinates:d}));
 decoracionesG=DECO.map(([tipo,lat,lon,tam])=>{
 const el=document.createElement('div');el.className='deco';
@@ -498,7 +475,7 @@ el.style.zIndex=Math.round(200-lat);
 if(DIBUJOS[tipo])el.innerHTML=DIBUJOS[tipo];
 else{el.textContent=tipo;if(tipo==='▲')el.style.color='#e8b84b'}
 capaBanderas.appendChild(el);
-return{el,lat,lon,tam,dibujo:!!DIBUJOS[tipo]}});
+return{el,lat,lon,tam,dibujo:!!DIBUJOS[tipo],visible:null,ancho:0}});
 crearBanderasGlobo();dibujarGlobo()})();
 function crearBanderasGlobo(){
 banderasG.forEach(b=>b.el.remove());banderasG=[];
@@ -525,53 +502,47 @@ el.innerHTML=(ISLAS.has(p.iso2)?'<span class="isla"></span>':'')+
 (mostrarNombre?'<div class="nombrePais">'+CIUDADES[idx].pais+'</div>':'')+
 (superada?'<div class="estrellas">⭐⭐⭐</div>':'');
 capaBanderas.appendChild(el);
-banderasG.push({el,lat,lon})})}
+banderasG.push({el,lat,lon,visible:null})})}
 let cuadroG=false;
 function dibujarGlobo(){
 if(cuadroG)return;cuadroG=true;
 requestAnimationFrame(()=>{cuadroG=false;
 anchoG=innerWidth;altoG=innerHeight;
 svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`);
-escalaG=Math.max(escalaMinG(),Math.min(escalaMaxG(),escalaG));
+escalaG=Math.max(escalaMinG(),Math.min(escalaMaxima(),escalaG));
 proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
 gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG);
 gOceano.attr('d',caminoG({type:'Sphere'}));
-if(!MOVIL)gCosta1.selectAll('path').attr('d',caminoG);
-gCosta2.selectAll('path').attr('d',caminoG);
-gRelieves.forEach((g,i)=>{
-if(MOVIL&&i%2===1)return;
-g.selectAll('path').attr('d',caminoG)});
-gPlayas.selectAll('path').attr('d',caminoG);
-gPaisesG.selectAll('path').attr('d',caminoG);
-if(!MOVIL)gTextura.selectAll('path').attr('d',caminoG);
-if(!MOVIL)gRiosBorde.selectAll('path').attr('d',caminoG);
-gRios.selectAll('path').attr('d',caminoG);
-if(mallaFronteras){
-if(!MOVIL)gFronterasSombra.attr('d',caminoG(mallaFronteras));
-gFronteras.attr('d',caminoG(mallaFronteras))}
+if(selCosta)selCosta.attr('d',caminoG);
+if(selRelieve)selRelieve.attr('d',caminoG);
+if(selPlayas)selPlayas.attr('d',caminoG);
+if(selPaises)selPaises.attr('d',caminoG);
+if(selRios)selRios.attr('d',caminoG);
+if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoom=escalaG/escalaGeneral();
 const tam=Math.min(2.2,Math.max(0.35,zoom))*FACTOR_DECO;
 const tamBandera=Math.min(1.9,Math.max(0.42,0.62*Math.sqrt(zoom)))*FACTOR_BANDERA;
 for(const d of decoracionesG){
 const dist=d3.geoDistance([d.lon,d.lat],centro);
-if(dist>Math.PI/2-0.02){d.el.style.display='none';continue}
+const ver=dist<=Math.PI/2-0.02;
+if(ver!==d.visible){d.visible=ver;d.el.style.display=ver?'block':'none'}
+if(!ver)continue;
 const xy=proyeccion([d.lon,d.lat]);
 const angosto=0.35+0.65*Math.cos(dist);
-d.el.style.display='block';
-if(d.dibujo)d.el.style.width=(d.tam*tam)+'px';
-else d.el.style.fontSize=(d.tam*tam)+'px';
+const ancho=Math.round(d.tam*tam);
+if(ancho!==d.ancho){d.ancho=ancho;
+if(d.dibujo)d.el.style.width=ancho+'px';
+else d.el.style.fontSize=ancho+'px'}
 d.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-85%) scaleX(${angosto})`}
 for(const b of banderasG){
-if(d3.geoDistance([b.lon,b.lat],centro)>Math.PI/2-0.02){
-b.el.style.display='none';continue}
+const ver=d3.geoDistance([b.lon,b.lat],centro)<=Math.PI/2-0.02;
+if(ver!==b.visible){b.visible=ver;b.el.style.display=ver?'block':'none'}
+if(!ver)continue;
 const xy=proyeccion([b.lon,b.lat]);
-b.el.style.display='block';
 b.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) scale(${tamBandera})`}})}
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
-/* Zoom 100% manual del jugador: dedos en móvil, rueda en computadora.
-   El juego nunca acerca ni aleja solo. */
 let punteros=new Map(),pinchDist=0,arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null;
 MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
 try{MAPA.setPointerCapture(e.pointerId)}catch(_){}
@@ -601,28 +572,28 @@ escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
 let posViajero=null;
 function posicionarViajero(){
 if(!posViajero)return;
-const V=document.getElementById('viajero');
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 if(d3.geoDistance([posViajero.lon,posViajero.lat],centro)>Math.PI/2){
-V.style.visibility='hidden';return}
+VIAJERO.style.visibility='hidden';return}
 const xy=proyeccion([posViajero.lon,posViajero.lat]);
-V.style.left=xy[0]+'px';V.style.top=xy[1]+'px'}
-function ponerModo(modo){const V=document.getElementById('viajero');
+VIAJERO.style.left=xy[0]+'px';VIAJERO.style.top=xy[1]+'px'}
+function ponerModo(modo){
 if((modo==='agua'||modo==='barco')&&lanchaSprites){
-V.classList.remove('caminando');
-V.classList.add('lancha');
-V.classList.toggle('barco',modo==='barco');
-V.style.transform='translate(-50%,-50%)';
-V.style.backgroundImage='url('+lanchaSprites.derecha+')'}
-else{V.classList.remove('lancha','barco');V.classList.add('caminando');
-V.style.transform='translate(-50%,-92%)';
-if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')'}}
-async function cambiarTransporte(modo){const V=document.getElementById('viajero');
-V.style.opacity='0';V.style.marginTop='14px';
+VIAJERO.classList.remove('caminando');
+VIAJERO.classList.add('lancha');
+VIAJERO.classList.toggle('barco',modo==='barco');
+VIAJERO.style.animationDuration='';
+VIAJERO.style.transform='translate(-50%,-50%)';
+VIAJERO.style.backgroundImage='url('+lanchaSprites.derecha+')'}
+else{VIAJERO.classList.remove('lancha','barco');VIAJERO.classList.add('caminando');
+VIAJERO.style.transform='translate(-50%,-92%)';
+if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')'}}
+async function cambiarTransporte(modo){
+VIAJERO.style.opacity='0';VIAJERO.style.marginTop='14px';
 await wait(380);ponerModo(modo);
-V.style.marginTop='';V.style.opacity='1';buzz(40);await wait(380)}
+VIAJERO.style.marginTop='';VIAJERO.style.opacity='1';buzz(40);await wait(380)}
 function recorrer(pts,modo){return new Promise(res=>{
-const V=document.getElementById('viajero'),H=document.getElementById('huellas');
+const H=document.getElementById('huellas');
 const curva=t=>{const n=pts.length-1;
 const f=Math.min(t*n,n-.0001),i=Math.floor(f),u=f-i;
 const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,n)];
@@ -631,6 +602,12 @@ return{lat:cr(p0.lat,p1.lat,p2.lat,p3.lat),lon:cr(p0.lon,p1.lon,p2.lon,p3.lon)}}
 let dist=0;for(let i=1;i<pts.length;i++)
 dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
 const dur=Math.max(1600,dist*420);
+/* CAMINATA REAL: el ritmo de los pasos acompaña la velocidad
+   real del desplazamiento. Viaje rápido, pasos rápidos. */
+if(modo==='tierra'){
+const velocidad=dist/(dur/1000);
+const ciclo=Math.max(0.32,Math.min(0.85,1.6/(velocidad+0.6)));
+VIAJERO.style.animationDuration=ciclo+'s'}
 let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false,dirActual='';
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
@@ -641,15 +618,24 @@ if((modo==='agua'||modo==='barco')&&lanchaSprites){
 if(Math.abs(dx)>.0005||Math.abs(dy)>.0005){
 let dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'derecha':'izquierda'):(dy<0?'abajo':'arriba');
 if(dir!==dirActual){dirActual=dir;
-V.style.backgroundImage='url('+lanchaSprites[dir]+')'}}
-V.style.transform='translate(-50%,-50%)'}
-else{if(pos.lon>antes.lon+.001)volteado=true;
+VIAJERO.style.backgroundImage='url('+lanchaSprites[dir]+')'}}
+VIAJERO.style.transform='translate(-50%,-50%)'}
+else{
+if(pos.lon>antes.lon+.001)volteado=true;
 if(pos.lon<antes.lon-.001)volteado=false;
-V.style.transform='translate(-50%,-92%)'+(volteado?' scaleX(-1)':'')}
+/* El cuerpo acompaña cada paso: sube y baja, se balancea
+   de un lado al otro y se inclina levemente. Sin saltos,
+   sin parpadeos, continuo como caminar de verdad. */
+const paso=(t-t0)/1000*7.5;
+const sube=Math.abs(Math.sin(paso))*-3.2;
+const balanceo=Math.sin(paso)*2.4;
+VIAJERO.style.transform=
+`translate(calc(-50% + ${balanceo}px),calc(-92% + ${sube}px)) `+
+`rotate(${Math.sin(paso)*2.2}deg)`+(volteado?' scaleX(-1)':'')}
 antes=pos;
 proyeccion.rotate([-pos.lon,-pos.lat]);
 dibujarGlobo();posicionarViajero();
-V.style.visibility='visible';
+VIAJERO.style.visibility='visible';
 if(t-ultima>300&&p<1){ultima=t;lado=-lado;
 let xy=proyeccion([pos.lon,pos.lat]);
 let h=document.createElement('div');h.className='huella';
@@ -671,13 +657,13 @@ else await cambiarTransporte(modo);
 modoAnterior=modo}
 if(pts.length>1)await recorrer(pts,modo);
 actual=pts[pts.length-1]}
-const V=document.getElementById('viajero');
-V.classList.remove('caminando','lancha','barco');
-if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
-V.style.transform='translate(-50%,-92%)'}
+VIAJERO.classList.remove('caminando','lancha','barco');
+VIAJERO.style.animationDuration='';
+if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')';
+VIAJERO.style.transform='translate(-50%,-92%)'}
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
-M=MAPA,V=document.getElementById('viajero');
+M=MAPA,V=VIAJERO;
 await globoListo;
 if(CIUDADES[level]){completados.add(CIUDADES[level].codigo);
 localStorage.setItem('paisesCompletados',JSON.stringify([...completados]))}
@@ -699,8 +685,6 @@ posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
 V.classList.remove('lancha','barco','caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
 if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
-/* DIRECTO EN MÁXIMO ZOOM: sin planeta completo,
-   sin animación de acercamiento */
 escalaG=escalaMaxima();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
@@ -841,8 +825,7 @@ img.onload=()=>{let c=document.createElement('canvas');
 c.width=img.width;c.height=img.height;
 c.getContext('2d').drawImage(img,0,0);
 caminanteURL=quitarBlanco(c);
-let V=document.getElementById('viajero');
-if(!V.classList.contains('lancha'))V.style.backgroundImage='url('+caminanteURL+')'};
+if(!VIAJERO.classList.contains('lancha'))VIAJERO.style.backgroundImage='url('+caminanteURL+')'};
 img.src='caminante.webp'}
 function prepararLancha(){let img=new Image();
 img.onload=()=>{let mw=Math.floor(img.width/2),mh=Math.floor(img.height/2);
