@@ -1,30 +1,646 @@
-Quiero agregar una modificación al sistema de progreso del mapa.
-
-**REGLA PRINCIPAL: CADA PAÍS QUE SE COMPLETA DEBE QUEDAR COMPLETAMENTE PINTADO DE GRIS.**
-
-El color gris debe ser exactamente el mismo que se utiliza en las líneas punteadas que conectan los países.
-
-Ejemplo del funcionamiento:
-
-1. Cuando se completa España, TODO el territorio de España, respetando exactamente sus fronteras geográficas, se pinta de gris. Aparece también un círculo gris con el número 1.
-
-2. Después comienza a dibujarse una línea punteada gris desde España hasta Portugal.
-
-3. Cuando se completa Portugal, TODO el territorio de Portugal se pinta del mismo gris. Aparece el círculo gris con el número 2.
-
-4. Después se dibuja la línea punteada gris desde Portugal hasta Francia.
-
-5. Cuando se completa Francia, TODO el territorio francés se pinta del mismo gris. Aparece el número 3.
-
-Este comportamiento debe repetirse con cada país que se complete.
-
-**MUY IMPORTANTE:**
-- Pintar el territorio completo de cada país superado, no solamente una parte.
-- Respetar los límites y las fronteras de cada país.
-- Utilizar exactamente el mismo tono gris para los territorios completados, los círculos numerados y las líneas punteadas.
-- Los países que todavía no se hayan completado deben conservar su color original.
-- El color gris de los países completados debe permanecer aunque se avance a otros niveles.
-- No modificar el diseño, la geografía ni la estructura del mapa.
-- Mantener la optimización gráfica para móviles y computadoras.
-
-Quiero que visualmente se vea cómo el jugador va completando y conquistando el mapa país por país, dejando cada territorio recorrido pintado de gris.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ancho:min(99vw,520px,calc((100dvh - 156px)*.7))}
+html,body{width:100%}
+body{font-family:'Fredoka',Georgia,serif;text-align:center;margin:0;padding:3px 0;color:#174a6b;min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse 52% 20% at 8% 6%,#f2edfd 0%,transparent 68%),radial-gradient(ellipse 44% 17% at 82% 4%,#b3a0e2 0%,transparent 70%),radial-gradient(ellipse 58% 22% at 96% 24%,#e9e1fa 0%,transparent 70%),radial-gradient(ellipse 62% 24% at 58% 38%,#f0eafd 0%,transparent 70%),radial-gradient(ellipse 54% 21% at 92% 56%,#a78fe0 0%,transparent 70%),radial-gradient(ellipse 60% 23% at 6% 80%,#c2b1ec 0%,transparent 70%),linear-gradient(180deg,#dccff3,#d5c9ed 45%,#e2d8f6)}
+#app{width:var(--ancho);margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
+h1,#goal{display:none}
+#btnReiniciar{align-self:center;margin-top:3px}
+#hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 5px;width:100%}
+.box{min-width:0;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#fff,#e3f4ff);border:2px solid #7fd4f7;border-radius:12px;padding:2px 1px;font-size:9px;color:#0b6fa4;box-shadow:0 4px 12px #0b6fa433}
+.box b{display:block;color:#174a6b;font-size:16px;line-height:1.1}
+.box img{width:19px;border-radius:3px;vertical-align:-3px}
+#pais{font-size:13px}
+#frame{padding:4px;border-radius:18px;width:100%;background:linear-gradient(180deg,#bfe9ff,#8fd8f8);box-shadow:0 14px 30px #0b6fa444;transition:box-shadow .25s}
+#frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:100%;background:#ffffff66;padding:4px;border-radius:14px;position:relative;touch-action:none}
+.cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;background-color:#ffffff88;border-radius:18%;box-shadow:inset 0 2px 5px #0b6fa433,0 2px 3px #0b6fa455;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;transition:transform .34s cubic-bezier(.25,.9,.35,1.15),opacity .34s}
+.cell.off{visibility:hidden;pointer-events:none}
+.cell.boom{transform:scale(1.8) rotate(25deg);opacity:0;z-index:5}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;animation:fly .65s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}}
+.ray{position:absolute;left:50%;top:50%;width:70px;height:5px;border-radius:3px;background:linear-gradient(90deg,#fff,transparent);pointer-events:none;z-index:6;transform-origin:0 50%;animation:ray .5s ease-out forwards}
+@keyframes ray{from{opacity:1}to{opacity:0;transform:rotate(var(--a)) scaleX(1.8)}}
+.poptext{position:absolute;left:50%;top:42%;z-index:20;pointer-events:none;transform:translate(-50%,-50%);font-size:44px;font-weight:bold;color:#ff8a00;text-shadow:3px 3px #fff,0 0 25px #ffd700;white-space:nowrap;animation:poptext 1s ease forwards}
+@keyframes poptext{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+#tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 0;width:100%}
+.pareja{display:contents}
+.tool{position:relative;min-width:0;width:100%;background:linear-gradient(180deg,#fff,#dff3ff);border:2px solid #7fd4f7;border-radius:11px;padding:1px;color:#174a6b;cursor:pointer;box-shadow:0 3px 0 #5db9e8;font-family:'Fredoka',sans-serif;min-height:41px}
+.tool .icono{display:block;font-size:18px;line-height:1.1}
+.tool .nombre{display:block;font-size:8.5px;font-weight:700;white-space:nowrap}
+.tool .cuenta{position:absolute;top:-6px;right:-4px;background:linear-gradient(#ffe27a,#f9a825);color:#6b4a00;border:2px solid #fff3c4;border-radius:999px;padding:0 6px;font-size:11px;font-weight:700}
+#msg{display:none}
+button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;border-radius:999px;padding:3px 14px;font-size:12px;font-weight:700;cursor:pointer;color:#6b4a00;font-family:'Fredoka',sans-serif}
+#win{position:fixed;inset:0;z-index:50;display:none;background:#7fd4f7;align-items:center;justify-content:center}
+#winInner{position:relative;height:100dvh;width:min(100vw,56.25dvh);animation:cartelEntra .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cartelEntra{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:scale(1);opacity:1}}
+#winInner img{width:100%;height:100%;object-fit:cover;display:block}
+#winNum{position:absolute;left:73%;top:26.5%;transform:translate(-50%,-50%) rotate(4deg);font-weight:700;font-size:19vmin;line-height:1;color:#ffc107;-webkit-text-stroke:3px #fff;text-shadow:0 6px 0 #0002}
+#winNum.dos{font-size:15vmin}#winNum.tres{font-size:11vmin}
+#lose{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;background:linear-gradient(180deg,#455a7a,#78909c 55%,#cfd8dc);align-items:center;justify-content:center}
+.cartelInner{position:relative;text-align:center;padding:20px;animation:cartelEntra .6s}
+#luna{position:absolute;top:-80px;right:-30px;font-size:95px}
+.nubeLose{position:absolute;font-size:70px;pointer-events:none}
+.tituloCartel{font-size:clamp(46px,12vw,84px);font-weight:700;line-height:1.05;margin:0}
+#loseTitulo{color:#eceff1;text-shadow:3px 3px 0 #37474f,-3px 3px 0 #37474f,3px -3px 0 #37474f,-3px -3px 0 #37474f}
+#loseSub{font-size:clamp(34px,9vw,58px);font-weight:600;font-style:italic;color:#ffcc80;margin:6px 0 0;text-shadow:3px 3px 0 #37474f,-3px 3px 0 #37474f}
+.pildora{display:inline-block;margin-top:22px;background:#fff;border-radius:999px;padding:10px 34px;font-size:clamp(24px,6vw,38px);font-weight:600;color:#455a64;transform:rotate(-1deg)}
+#loseBotones{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#loseBotones button{font-size:19px;padding:14px 26px}
+#btnReintentar{background:linear-gradient(#a5d6a7,#43a047);border-color:#2e7d32;color:#fff}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:none}
+.papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+#black{position:fixed;inset:0;z-index:80;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#mapa{position:fixed;inset:0;z-index:55;display:none;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;
+background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100%)}
+#mapa:active{cursor:grabbing}
+#escenaGlobo{position:absolute;inset:0}
+#escenaGlobo svg{width:100%;height:100%;display:block}
+.oceano{fill:url(#gradOceano)}
+.costa{fill:none;stroke:#8becff;stroke-linejoin:round}
+.relieve{stroke:#d97ba6;stroke-width:.6;stroke-linejoin:round}
+.playa{fill:none;stroke:#ffd6e8;stroke-width:2.4;stroke-linejoin:round}
+.paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
+/* País completado: TODO el territorio en el mismo gris
+   de las líneas punteadas y los círculos */
+.paisGris{fill:#90a4ae;stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
+.fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
+.rutaHecha{fill:none;stroke:#90a4ae;stroke-width:3.5;
+stroke-dasharray:14 10;stroke-linecap:butt;opacity:.85}
+.rutaActual{fill:none;stroke:#90a4ae;stroke-width:4.5;
+stroke-dasharray:14 10;stroke-linecap:butt}
+.rutaBorde{fill:none;stroke:#ffffff;stroke-width:7.5;
+stroke-dasharray:14 10;stroke-linecap:butt;opacity:.9}
+#banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.numeroG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
+.numeroG .circulo{position:absolute;left:-11px;top:-11px;width:22px;height:22px;
+border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-size:11px;font-weight:700;line-height:1;
+background:linear-gradient(180deg,#ffe27a,#f9a825);color:#6b4a00;
+border:2px solid #fff;box-shadow:0 2px 6px #0007}
+.numeroG.completado .circulo{background:#90a4ae;
+color:#ffffff;border-color:#ffffff;box-shadow:0 1px 3px #0005}
+.numeroG.actual .circulo{width:27px;height:27px;left:-13.5px;top:-13.5px;
+font-size:13px;box-shadow:0 0 0 3px #ffd70088,0 3px 8px #0008;
+animation:numeroPulsa 1s ease-in-out infinite alternate}
+@keyframes numeroPulsa{from{transform:scale(1)}to{transform:scale(1.14)}}
+.nubeG{position:absolute;left:0;top:0;pointer-events:none;z-index:600;will-change:transform,opacity}
+.nubeG svg{width:100%;height:auto;display:block;overflow:visible}
+.estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
+@keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+#toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
+@keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
+@media (max-width:768px){
+#toca{font-size:17px;padding:9px 20px;bottom:24px}
+.numeroG .circulo{width:19px;height:19px;left:-9.5px;top:-9.5px;font-size:10px}
+.numeroG.actual .circulo{width:24px;height:24px;left:-12px;top:-12px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<h1>✨ Crystal Match ✨</h1><p id="goal"></p>
+<div id="hud">
+<div class="box">⭐ NIVEL<b id="level">1</b></div>
+<div class="box">👣 MOVIMIENTOS<b id="moves">12</b></div>
+<div class="box">🏆 PUNTAJE<b id="score">0</b></div>
+<div class="box">🌍 PAÍS<b id="pais">España</b></div>
+</div>
+<div id="frame"><div id="board"></div></div>
+<div id="tools"><div class="pareja">
+<button class="tool"><span class="cuenta">×3</span><span class="icono">🔨</span><span class="nombre">MARTILLO</span></button>
+<button class="tool"><span class="cuenta">×4</span><span class="icono">🚀</span><span class="nombre">COHETE</span></button>
+<button class="tool"><span class="cuenta">×2</span><span class="icono">⚡</span><span class="nombre">RAYO</span></button>
+</div><div class="pareja">
+<button class="tool"><span class="cuenta">×2</span><span class="icono">💣</span><span class="nombre">BOMBA</span></button>
+<button class="tool"><span class="cuenta">×1</span><span class="icono">🌈</span><span class="nombre">BOLA ARCOÍRIS</span></button>
+<button class="tool"><span class="cuenta">×5</span><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span></button>
+</div></div>
+<p id="msg"></p>
+<button id="btnReiniciar" onclick="completados.clear();localStorage.removeItem('paisesCompletados');level=1;rutasHechas=[];nivelGris=-1;init()">↻ Empezar de nuevo</button>
+</div>
+<div id="win"><div id="winInner"><img src="plantilla.webp" alt=""><div id="winNum">1</div></div></div>
+<div id="lose">
+<span class="nubeLose" style="left:2%;top:6%">🌧️</span>
+<span class="nubeLose" style="right:16%;top:22%;font-size:48px">☁️</span>
+<span class="nubeLose" style="left:-2%;bottom:-3%;font-size:130px">☁️</span>
+<span class="nubeLose" style="right:-2%;bottom:-4%;font-size:150px">☁️</span>
+<div class="cartelInner" id="loseInner"><div id="luna">🌙</div>
+<p class="tituloCartel" id="loseTitulo">¡Sin<br>movimientos!</p>
+<p id="loseSub"></p><div class="pildora" id="losePuntos"></div>
+<div id="loseBotones">
+<button id="btnReintentar" onclick="reintentar()">↻ Reintentar nivel</button>
+<button onclick="empezarDeNuevo()">Empezar de nuevo</button>
+</div></div></div>
+<div id="mapa">
+<div id="escenaGlobo"></div>
+<div id="banderasGlobo"></div>
+<div id="toca">👆 Tocá para seguir</div>
+</div>
+<div id="confetti"></div><div id="black"></div>
+<script>
+const PRUEBA=true,COLS=7,ROWS=10;
+const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
+const SHAPES=[
+Array(10).fill("#######"),
+[".#####.",...Array(8).fill("#######"),".#####."],
+["###.###",...Array(8).fill("#######"),"###.###"],
+["#######",".#####.",".#####.","#######","#######","#######","#######",".#####.",".#####.","#######"],
+["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
+["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
+const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
+const CIUDADES=[null,
+{nombre:'Madrid',pais:'España',codigo:'es',lat:40.42,lon:-3.70},
+{nombre:'Lisboa',pais:'Portugal',codigo:'pt',lat:38.72,lon:-9.14},
+{nombre:'París',pais:'Francia',codigo:'fr',lat:48.85,lon:2.35},
+{nombre:'Londres',pais:'Reino Unido',codigo:'gb',lat:51.51,lon:-0.13},
+{nombre:'Berlín',pais:'Alemania',codigo:'de',lat:52.52,lon:13.40},
+{nombre:'Roma',pais:'Italia',codigo:'it',lat:41.90,lon:12.50},
+{nombre:'Atenas',pais:'Grecia',codigo:'gr',lat:37.98,lon:23.73},
+{nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
+{nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
+{nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
+const TRAMOS={
+1:[['tierra',[[39.5,-6.5]]]],
+2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
+3:[['tierra',[[49.6,1.6],[50.85,1.7]]],
+   ['agua',[[50.95,1.55],[51.05,1.25],[51.12,1.05]]],
+   ['tierra',[[51.25,0.9],[51.4,0.3]]]],
+4:[['tierra',[[51.35,0.9],[51.38,1.35]]],
+   ['agua',[[51.45,1.8],[51.7,2.8],[51.95,3.7],[52.05,4.15]]],
+   ['tierra',[[52.1,4.6],[52.25,7],[52.35,10]]]],
+5:[['tierra',[[50,12],[47,12.5],[45,12]]]],
+6:[['tierra',[[41,16],[40.4,17.8],[40.15,18.45]]],
+   ['agua',[[40.05,18.85],[39.7,19.45],[39.25,19.9],[38.85,20.35]]],
+   ['tierra',[[38.7,20.7],[38.35,21.8],[38.1,22.8]]]],
+7:[['tierra',[[39.5,23],[40.6,24],[41.2,26.5],[41,29],[40.5,31]]]],
+8:[['tierra',[[38,31],[36.85,30.75]]],
+   ['agua',[[36.4,30.7],[34.8,30.9],[33.2,31],[31.7,31.05]]],
+   ['tierra',[[31.2,31.15]]]],
+9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
+const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
+let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
+let viajando=false,rutasHechas=[],rutaEnCurso=null;
+let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
+const B=document.getElementById('board'),F=document.getElementById('frame');
+const step=()=>((B.clientWidth-20)/COLS)+2;
+const rnd=()=>Math.floor(Math.random()*cfg.tipos);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
+const on=i=>shape[Math.floor(i/COLS)][i%COLS]==='#';
+function luces(combo){F.classList.add('glow');setTimeout(()=>F.classList.remove('glow'),280);
+if(combo>=2){let t=document.createElement('div');t.className='poptext';
+t.textContent=combo===2?'💥 ¡Combo x2!':combo===3?'🔥 ¡Combo x3!':'🌟 ¡Increíble!';
+B.appendChild(t);setTimeout(()=>t.remove(),1000)}}
+function lluviaConfeti(){const C=document.getElementById('confetti');C.innerHTML='';C.style.display='block';
+const col=['#ffd700','#ff4dff','#4dd2ff','#7dff4d','#ff7043','#fff','#b14cff'];
+for(let k=0;k<380;k++){let p=document.createElement('div');p.className='papelito';
+let s=6+Math.random()*8;p.style.width=s+'px';p.style.height=s*.6+'px';
+p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];
+p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';
+C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
+const MAPA=document.getElementById('mapa');
+const capaBanderas=document.getElementById('banderasGlobo');
+let anchoG=innerWidth,altoG=innerHeight;
+const MOVIL=window.matchMedia('(max-width:768px)').matches;
+const FACTOR_MAPA=MOVIL?1.18:1;
+const FACTOR_DECO=MOVIL?0.9:1;
+const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*FACTOR_MAPA;
+const escalaMaxima=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
+let escalaG=escalaMaxima();
+const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
+const proyeccion=d3.geoOrthographic().scale(escalaG)
+.translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
+.precision(MOVIL?0.5:0.3);
+const caminoG=d3.geoPath(proyeccion);
+const svgG=d3.select('#escenaGlobo').append('svg');
+const defsG=svgG.append('defs');
+const gradG=defsG.append('radialGradient').attr('id','gradOceano')
+.attr('cx','42%').attr('cy','38%').attr('r','72%');
+gradG.append('stop').attr('offset','0%').attr('stop-color','#35c4f3');
+gradG.append('stop').attr('offset','55%').attr('stop-color','#0d84d8');
+gradG.append('stop').attr('offset','100%').attr('stop-color','#063f7d');
+const gradLuzG=defsG.append('radialGradient').attr('id','gradLuz')
+.attr('cx','36%').attr('cy','30%').attr('r','75%');
+gradLuzG.append('stop').attr('offset','0%').attr('stop-color','#ffffff').attr('stop-opacity','0.28');
+gradLuzG.append('stop').attr('offset','45%').attr('stop-color','#ffffff').attr('stop-opacity','0');
+gradLuzG.append('stop').attr('offset','82%').attr('stop-color','#02182e').attr('stop-opacity','0');
+gradLuzG.append('stop').attr('offset','100%').attr('stop-color','#02182e').attr('stop-opacity','0.42');
+const gAtmosfera=svgG.append('circle').attr('fill','none')
+.attr('stroke','#8fe3ff').attr('stroke-width','10').attr('opacity','0.35');
+const gOceano=svgG.append('path').attr('class','oceano');
+const pCosta=svgG.append('path').attr('class','costa')
+.attr('stroke-width','7').attr('opacity','0.55');
+const pRelieve=svgG.append('path').attr('class','relieve')
+.attr('fill','#e8a0bf').attr('transform','translate(0,7)');
+const pPlayas=svgG.append('path').attr('class','playa');
+const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
+const pPaises=ROSAS.map(c=>svgG.append('path')
+.attr('class','paisG').attr('fill',c));
+/* Territorios completados en gris, encima del rosa */
+const pGrises=svgG.append('path').attr('class','paisGris');
+const pRios=svgG.append('path').attr('class','rio');
+const gFronteras=svgG.append('path').attr('class','fronteras');
+const pRutaHecha=svgG.append('path').attr('class','rutaHecha');
+const pRutaBorde=svgG.append('path').attr('class','rutaBorde');
+const pRutaActual=svgG.append('path').attr('class','rutaActual');
+const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
+let geoTierra=null,geoRosas=null,geoRios=null,geoGrises=null,nivelGris=-1;
+let rasgoPorCodigo={};
+for(let i=0;i<46;i++){const s=document.createElement('div');
+s.className='estrellaG';s.textContent='✦';
+s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+s.style.fontSize=(8+Math.random()*12)+'px';
+s.style.animationDelay=(Math.random()*2.4)+'s';MAPA.appendChild(s)}
+const PAISES_195=new Set((
+'DZ AO BJ BW BF BI CV KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW '+
+'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE '+
+'AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA '+
+'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU '+
+'AG AR BS BB BZ BO BR CA CL CO CR CU DM DO EC SV GD GT GY HT HN JM MX NI PA PY PE KN LC VC SR TT US UY VE'
+).split(' ').map(c=>c.toLowerCase()));
+const RIOS=[
+[[-76,-6],[-72,-4],[-67,-3],[-62,-3],[-57,-2],[-52,-1],[-50,0]],
+[[-58,-18],[-57,-24],[-58,-30],[-58,-35]],[[-72,4],[-68,6],[-64,8],[-61,9]],
+[[-95,47],[-93,44],[-91,40],[-90,36],[-91,32],[-89,29]],
+[[32,2],[31,7],[32,12],[31,17],[31,22],[31,26],[31,30]],
+[[26,-13],[24,-8],[23,-3],[23,1],[20,4],[15,1],[13,-5]],
+[[-6,10],[0,13],[5,11],[7,8],[6,5]],
+[[5,48],[9,48],[14,48],[19,46],[24,45],[29,45]],
+[[31,57],[36,56],[41,53],[45,49],[48,46]],
+[[78,31],[81,28],[85,26],[88,24],[91,22]],
+[[107,33],[111,32],[115,32],[119,32],[122,31]]];
+let paisesG=[],numerosG=[],mallaFronteras=null,rasgosG=[];
+const NUBE_SVG=`<svg viewBox="0 0 120 56">
+<ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
+<circle cx="42" cy="30" r="20" fill="#ffffff"/>
+<circle cx="72" cy="24" r="24" fill="#ffffff"/>
+<rect x="14" y="36" width="92" height="14" rx="7" fill="#ffffff"/></svg>`;
+const nubesG=[];
+for(let i=0;i<14;i++){const el=document.createElement('div');
+el.className='nubeG';el.innerHTML=NUBE_SVG;capaBanderas.appendChild(el);
+nubesG.push({el,lat:-55+Math.random()*115,lon:-180+Math.random()*360,
+tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
+let cuadroNube=0;
+function dibujarNubesG(){
+if(MAPA.style.display!=='block'||viajando){
+requestAnimationFrame(dibujarNubesG);return}
+if(cuadroNube++%2){requestAnimationFrame(dibujarNubesG);return}
+const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
+const zoomN=escalaG/escalaGeneral();
+const verNubes=Math.max(0,Math.min(1,1-(zoomN-1.15)/1.1));
+for(const n of nubesG){n.lon+=n.deriva;if(n.lon>180)n.lon-=360;
+if(verNubes<=0){if(n.el.style.display!=='none')n.el.style.display='none';continue}
+const dist=d3.geoDistance([n.lon,n.lat],centro);
+if(dist>Math.PI/2){if(n.el.style.display!=='none')n.el.style.display='none';continue}
+const xy=proyeccion([n.lon,n.lat]),frente=Math.cos(dist);
+const esc=Math.sqrt(Math.max(0,frente));
+if(n.el.style.display!=='block')n.el.style.display='block';
+n.el.style.width=(n.tam*FACTOR_DECO)+'px';
+n.el.style.opacity=Math.min(0.97,frente*2.2)*verNubes;
+n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
+requestAnimationFrame(dibujarNubesG)}
+requestAnimationFrame(dibujarNubesG);
+function construirRuta(){
+const usados=new Set(CIUDADES.filter(Boolean).map(c=>c.codigo));
+let actual=CIUDADES[CIUDADES.length-1];
+while(CIUDADES.length-1<paisesG.length){
+let mejor=null,mejorDist=Infinity;
+for(const p of paisesG){
+if(usados.has(p.iso2))continue;
+const d=d3.geoDistance([actual.lon,actual.lat],[p.lon,p.lat]);
+if(d<mejorDist){mejorDist=d;mejor=p}}
+if(!mejor)break;
+usados.add(mejor.iso2);
+actual={nombre:mejor.capital||mejor.nombre,pais:mejor.nombre,
+codigo:mejor.iso2,lat:mejor.lat,lon:mejor.lon};
+CIUDADES.push(actual)}}
+function esTierra(lat,lon){
+return rasgosG.some(r=>d3.geoContains(r,[lon,lat]))}
+function tramosAutomaticos(a,b){
+const interp=d3.geoInterpolate([a.lon,a.lat],[b.lon,b.lat]);
+const N=60,puntos=[];
+for(let i=0;i<=N;i++){const[lon,lat]=interp(i/N);
+puntos.push({lat,lon,tierra:esTierra(lat,lon)})}
+puntos[0].tierra=true;puntos[N].tierra=true;
+for(let i=1;i<N;i++)
+if(puntos[i].tierra!==puntos[i-1].tierra&&puntos[i].tierra!==puntos[i+1].tierra)
+puntos[i].tierra=puntos[i-1].tierra;
+const grupos=[];
+for(const p of puntos){
+const modo=p.tierra?'tierra':'agua';
+if(grupos.length&&grupos[grupos.length-1].modo===modo)
+grupos[grupos.length-1].pts.push(p);
+else grupos.push({modo,pts:[p]})}
+return grupos.map(g=>{
+let modo=g.modo;
+if(modo==='agua'){
+const d=d3.geoDistance([g.pts[0].lon,g.pts[0].lat],
+[g.pts[g.pts.length-1].lon,g.pts[g.pts.length-1].lat]);
+if(d>0.45)modo='barco'}
+const medio=g.pts.slice(1,-1)
+.filter((_,i)=>i%3===0).map(p=>[p.lat,p.lon]);
+return[modo,medio]})}
+const poligonos=r=>r.geometry.type==='Polygon'
+?[r.geometry.coordinates]:r.geometry.coordinates;
+/* Arma el territorio gris: todos los países completados,
+   completos y con sus fronteras exactas, en un solo dibujo */
+function actualizarGrises(){
+if(nivelGris===level)return;
+nivelGris=level;
+const coords=[];
+for(let idx=1;idx<CIUDADES.length&&idx<=level;idx++){
+const r=rasgoPorCodigo[CIUDADES[idx].codigo];
+if(r)coords.push(...poligonos(r))}
+geoGrises=coords.length?{type:'MultiPolygon',coordinates:coords}:null}
+const globoListo=(async()=>{
+const[mundo,datos]=await Promise.all([
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'),
+d3.json('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')]);
+const rasgos=topojson.feature(mundo,mundo.objects.countries).features;
+rasgosG=rasgos;
+mallaFronteras=topojson.mesh(mundo,mundo.objects.countries,(a,b)=>a!==b);
+paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
+&&p.capital&&p.capital.length&&p.latlng)
+.map(p=>({nombre:(p.translations&&p.translations.spa&&p.translations.spa.common)||p.name.common,
+capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
+lat:p.latlng[0],lon:p.latlng[1]}));
+/* Cada país con su territorio, para pintarlo gris al completarlo */
+const rasgoPorNum={};
+rasgos.forEach(r=>{rasgoPorNum[String(r.id).padStart(3,'0')]=r});
+paisesG.forEach(p=>{if(p.isoNum&&rasgoPorNum[p.isoNum])
+rasgoPorCodigo[p.iso2]=rasgoPorNum[p.isoNum]});
+construirRuta();
+geoTierra={type:'MultiPolygon',
+coordinates:rasgos.flatMap(poligonos)};
+geoRosas=ROSAS.map((_,k)=>({type:'MultiPolygon',
+coordinates:rasgos.filter((r,i)=>i%ROSAS.length===k).flatMap(poligonos)}));
+geoRios={type:'MultiLineString',coordinates:RIOS};
+crearNumeros(false);dibujarGlobo()})();
+function crearNumeros(mostrarDestino){
+numerosG.forEach(n=>n.el.remove());numerosG=[];
+const hasta=mostrarDestino?level+1:level;
+for(let idx=1;idx<CIUDADES.length&&idx<=hasta;idx++){
+const c=CIUDADES[idx];
+const el=document.createElement('div');
+el.className='numeroG'+(idx<=level?' completado':' actual');
+el.innerHTML='<span class="circulo">'+idx+'</span>';
+capaBanderas.appendChild(el);
+numerosG.push({el,lat:c.lat,lon:c.lon,visible:null})}}
+let cuadroG=false,anchoAnt=0,altoAnt=0,escalaAnt=0;
+function dibujarGlobo(){
+if(cuadroG)return;cuadroG=true;
+requestAnimationFrame(()=>{cuadroG=false;
+anchoG=innerWidth;altoG=innerHeight;
+escalaG=Math.max(escalaMinG(),Math.min(escalaMaxima(),escalaG));
+if(anchoG!==anchoAnt||altoG!==altoAnt){
+anchoAnt=anchoG;altoAnt=altoG;
+svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`)}
+if(escalaG!==escalaAnt){
+escalaAnt=escalaG;
+gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
+gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG)}
+proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
+gOceano.attr('d',caminoG({type:'Sphere'}));
+if(geoTierra){
+pCosta.attr('d',caminoG(geoTierra));
+pRelieve.attr('d',caminoG(geoTierra));
+pPlayas.attr('d',caminoG(geoTierra));
+for(let k=0;k<ROSAS.length;k++)
+pPaises[k].attr('d',caminoG(geoRosas[k]));
+actualizarGrises();
+pGrises.attr('d',geoGrises?caminoG(geoGrises):null);
+pRios.attr('d',caminoG(geoRios))}
+if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
+pRutaHecha.attr('d',rutasHechas.length?
+caminoG({type:'MultiLineString',coordinates:rutasHechas}):null);
+const dRuta=rutaEnCurso&&rutaEnCurso.length>1?
+caminoG({type:'LineString',coordinates:rutaEnCurso}):null;
+pRutaBorde.attr('d',dRuta);
+pRutaActual.attr('d',dRuta);
+const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
+for(const n of numerosG){
+const ver=d3.geoDistance([n.lon,n.lat],centro)<=Math.PI/2-0.02;
+if(ver!==n.visible){n.visible=ver;n.el.style.display=ver?'block':'none'}
+if(!ver)continue;
+const xy=proyeccion([n.lon,n.lat]);
+n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px)`}})}
+window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
+let punteros=new Map(),pinchDist=0,arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null;
+MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
+try{MAPA.setPointerCapture(e.pointerId)}catch(_){}
+punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});arrastro=false;
+if(punteros.size===1){rotInicio=proyeccion.rotate();posInicio={x:e.clientX,y:e.clientY}}
+if(punteros.size===2){let p=[...punteros.values()];
+pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
+MAPA.addEventListener('pointermove',e=>{
+if(!punteros.has(e.pointerId))return;e.preventDefault();
+punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(punteros.size===2){let p=[...punteros.values()];
+let d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+if(pinchDist>0){escalaG*=d/pinchDist;dibujarGlobo()}
+pinchDist=d;arrastro=true}
+else if(punteros.size===1&&rotInicio){
+let k=90/escalaG;
+let lambda=rotInicio[0]+(e.clientX-posInicio.x)*k;
+let phi=Math.max(-85,Math.min(85,rotInicio[1]-(e.clientY-posInicio.y)*k));
+if(Math.abs(e.clientX-posInicio.x)+Math.abs(e.clientY-posInicio.y)>6)arrastro=true;
+proyeccion.rotate([lambda,phi]);dibujarGlobo()}});
+const soltarPuntero=e=>{punteros.delete(e.pointerId);pinchDist=0;rotInicio=null;
+if(arrastro)ultimoArrastre=Date.now()};
+MAPA.addEventListener('pointerup',soltarPuntero);
+MAPA.addEventListener('pointercancel',soltarPuntero);
+MAPA.addEventListener('wheel',e=>{e.preventDefault();
+escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
+function dibujarRuta(a,b){return new Promise(res=>{
+const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
+let pts=[{lat:a.lat,lon:a.lon}];
+for(const t of tramos)for(const p of t[1])pts.push({lat:p[0],lon:p[1]});
+pts.push({lat:b.lat,lon:b.lon});
+const N=90,linea=[];
+let dist=0;
+for(let i=1;i<pts.length;i++)
+dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
+for(let i=0;i<=N;i++){
+const f=i/N*(pts.length-1),k=Math.min(Math.floor(f),pts.length-2),u=f-k;
+const interp=d3.geoInterpolate(
+[pts[k].lon,pts[k].lat],[pts[k+1].lon,pts[k+1].lat]);
+linea.push(interp(u))}
+const dur=Math.max(1400,dist*380);
+let t0=null;
+function frame(t){if(!t0)t0=t;
+let p=Math.min((t-t0)/dur,1);
+let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const hasta=Math.max(2,Math.round(e*N));
+rutaEnCurso=linea.slice(0,hasta);
+const punta=linea[hasta-1];
+proyeccion.rotate([-punta[0],-punta[1]]);
+dibujarGlobo();
+if(p<1)requestAnimationFrame(frame);
+else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
+requestAnimationFrame(frame)})}
+async function cartelNivel(){
+const W=document.getElementById('win'),K=document.getElementById('black'),M=MAPA;
+await globoListo;
+if(CIUDADES[level]){completados.add(CIUDADES[level].codigo);
+localStorage.setItem('paisesCompletados',JSON.stringify([...completados]))}
+const num=document.getElementById('winNum');num.textContent=level;
+num.style.color=COLORES_NUM[(level-1)%COLORES_NUM.length];
+num.className=level>=100?'tres':level>=10?'dos':'';
+const inner=document.getElementById('winInner');
+inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
+W.style.display='flex';lluviaConfeti();buzz([80,60,80,60,180]);
+await new Promise(r=>{let listo=false;
+const fin=()=>{if(!listo){listo=true;r()}};
+W.onclick=fin;setTimeout(fin,4500)});
+K.style.opacity='1';await wait(700);W.style.display='none';
+if(CIUDADES[level]&&CIUDADES[level+1]){
+crearNumeros(false);
+escalaG=escalaMaxima();
+proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
+punteros.clear();
+M.style.display='block';dibujarGlobo();
+await wait(200);K.style.opacity='0';await wait(700);
+viajando=true;
+await dibujarRuta(CIUDADES[level],CIUDADES[level+1]);
+viajando=false;
+crearNumeros(true);dibujarGlobo();
+buzz([80,60,180]);
+await wait(900);
+const toca=document.getElementById('toca');toca.style.display='block';
+await new Promise(r=>{M.onclick=()=>{
+if(Date.now()-ultimoArrastre<350)return;
+M.onclick=null;r()}});
+toca.style.display='none';K.style.opacity='1';await wait(700);
+M.style.display='none'}
+level++;init();await wait(350);K.style.opacity='0'}
+function cartelPerdiste(){
+document.getElementById('loseSub').textContent='Nivel '+level+' no superado';
+document.getElementById('losePuntos').textContent=
+'Hiciste '+score.toLocaleString('es')+' de '+cfg.meta.toLocaleString('es');
+const inner=document.getElementById('loseInner');
+inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
+document.getElementById('lose').style.display='flex';buzz([120,80,120,80,250])}
+function reintentar(){document.getElementById('lose').style.display='none';init()}
+function empezarDeNuevo(){document.getElementById('lose').style.display='none';
+completados.clear();localStorage.removeItem('paisesCompletados');
+level=1;rutasHechas=[];nivelGris=-1;init()}
+function init(){
+cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
+if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
+shape=SHAPES[(level-1)%SHAPES.length];
+do{board=Array.from({length:COLS*ROWS},(_,i)=>on(i)?rnd():-1)}while(matches().size);
+score=0;moves=cfg.mov;busy=false;drag=null;draw()}
+function crearCeldas(){B.innerHTML='';cells=[];
+for(let i=0;i<COLS*ROWS;i++){let d=document.createElement('div');
+d.onpointerdown=e=>{if(busy||drag||moves<=0||!on(i))return;e.preventDefault();
+try{d.setPointerCapture(e.pointerId)}catch(_){}
+drag={i,x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0,target:-1,prog:0}};
+cells.push(d);B.appendChild(d)}}
+function draw(){if(cells.length!==COLS*ROWS)crearCeldas();
+board.forEach((g,i)=>{let d=cells[i];
+d.className='cell'+(on(i)?'':' off');
+d.style.transform='';d.style.opacity='';d.style.transition='';d.style.zIndex='';
+if(d.firstChild)d.innerHTML='';
+if(on(i))d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%'});
+document.getElementById('level').textContent=level;
+document.getElementById('score').textContent=score.toLocaleString('es');
+document.getElementById('moves').textContent=moves;
+let c=CIUDADES[level];
+document.getElementById('pais').innerHTML=c?
+`<img src="https://flagcdn.com/w80/${c.codigo}.png" alt=""> ${c.pais}`:'🌍'}
+function pintarArrastre(){let a=drag.i,i=drag.target,s=step(),p=drag.prog;
+cells[a].style.transition='none';cells[i].style.transition='none';
+cells[a].style.zIndex=6;cells[i].style.zIndex=5;
+cells[a].style.transform=`translate(${drag.dx*s*p}px,${drag.dy*s*p}px)`;
+cells[i].style.transform=`translate(${-drag.dx*s*p}px,${-drag.dy*s*p}px)`}
+window.addEventListener('pointermove',e=>{
+if(MAPA.style.display==='block'||!drag||busy||e.pointerId!==drag.id)return;
+e.preventDefault();
+let mx=e.clientX-drag.x,my=e.clientY-drag.y;
+if(drag.target<0){
+if(Math.max(Math.abs(mx),Math.abs(my))<8)return;
+let a=drag.i;
+if(Math.abs(mx)>Math.abs(my)){drag.dx=mx>0?1:-1;drag.dy=0;
+if((drag.dx>0&&a%COLS>=COLS-1)||(drag.dx<0&&a%COLS<=0))return;
+drag.target=a+drag.dx}
+else{drag.dy=my>0?1:-1;drag.dx=0;
+if((drag.dy>0&&a>=COLS*(ROWS-1))||(drag.dy<0&&a<COLS))return;
+drag.target=a+drag.dy*COLS}
+if(!on(drag.target)){drag.target=-1;drag.dx=0;drag.dy=0;return}
+buzz(10)}
+drag.prog=Math.max(0,Math.min(1,(drag.dx?mx*drag.dx:my*drag.dy)/step()));
+pintarArrastre()},{passive:false});
+async function soltar(cancelado){if(!drag)return;
+let d=drag;drag=null;if(d.target<0||busy)return;busy=true;
+let a=d.i,i=d.target,s=step();
+let volver=async()=>{
+cells[a].style.transition='transform .38s cubic-bezier(.34,1.56,.64,1)';
+cells[i].style.transition='transform .38s cubic-bezier(.34,1.56,.64,1)';
+cells[a].style.transform='';cells[i].style.transform='';
+await wait(390);
+cells[a].style.transition='';cells[i].style.transition='';
+cells[a].style.zIndex='';cells[i].style.zIndex=''};
+if(cancelado||d.prog<.25){await volver();busy=false;return}
+cells[a].style.transition='transform .16s ease-out';
+cells[i].style.transition='transform .16s ease-out';
+cells[a].style.transform=`translate(${d.dx*s}px,${d.dy*s}px)`;
+cells[i].style.transform=`translate(${-d.dx*s}px,${-d.dy*s}px)`;
+await wait(170);[board[a],board[i]]=[board[i],board[a]];
+if(!matches().size){[board[a],board[i]]=[board[i],board[a]];
+buzz([35,50,35]);await volver();busy=false;return}
+moves--;draw();await resolve();
+if(score>=cfg.meta){await cartelNivel();return}
+busy=false;if(moves<=0){await wait(500);cartelPerdiste()}}
+window.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)soltar(false)});
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)soltar(true)});
+function matches(){let m=new Set();
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){let i=r*COLS+c;
+if(board[i]>=0&&board[i]===board[i+1]&&board[i]===board[i+2]){m.add(i);m.add(i+1);m.add(i+2)}}
+for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){let i=r*COLS+c;
+if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m.add(i+COLS);m.add(i+2*COLS)}}
+return m}
+async function resolve(){let m=matches(),combo=1;
+while(m.size){score+=m.size*50*combo;luces(combo);buzz(45+combo*25);combo++;draw();
+m.forEach(i=>{let d=cells[i];d.classList.add('boom');
+for(let k=0;k<8;k++){let s=document.createElement('span');s.className='spark';
+let col=COLORS[Math.floor(Math.random()*COLORS.length)];
+s.style.background=col;s.style.boxShadow='0 0 12px '+col;
+s.style.setProperty('--x',(Math.random()*130-65)+'px');
+s.style.setProperty('--y',(Math.random()*130-65)+'px');d.appendChild(s)}
+for(let k=0;k<4;k++){let r=document.createElement('span');r.className='ray';
+r.style.setProperty('--a',(k*90+Math.random()*40)+'deg');
+r.style.transform='rotate(var(--a))';d.appendChild(r)}});
+await wait(430);let fall={};
+for(let c=0;c<COLS;c++){let surv=[];
+for(let r=ROWS-1;r>=0;r--){let i=r*COLS+c;
+if(on(i)&&!m.has(i))surv.push({g:board[i],from:r})}
+let rows=[];for(let r=0;r<ROWS;r++)if(shape[r][c]==='#')rows.push(r);
+let news=rows.length-surv.length;
+for(let k=rows.length-1;k>=0;k--){let r=rows[k],i=r*COLS+c;
+if(k>=news){let s=surv[rows.length-1-k];board[i]=s.g;
+if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}
+else{board[i]=rnd();fall[i]={d:news-k,nuevo:true}}}}
+draw();
+Object.entries(fall).forEach(([i,f])=>{let d=cells[i];
+d.style.transition='none';d.style.transform=`translateY(${-f.d*step()}px)`;
+if(f.nuevo)d.style.opacity='0'});
+void B.offsetHeight;
+Object.keys(fall).forEach(i=>{let d=cells[i];
+d.style.transition='';d.style.transform='';d.style.opacity='1'});
+await wait(360);m=matches()}}
+init();
+</script>
+</body>
+</html>
