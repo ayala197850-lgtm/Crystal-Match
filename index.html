@@ -96,16 +96,16 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 .nubeG svg{width:100%;height:auto;display:block;overflow:visible}
 .estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
-/* NOMBRE DEL PAÍS: formato grabado, arqueado arriba,
-   cada nombre con los colores de su bandera */
+/* NOMBRE DEL PAÍS: arqueado arriba, colores de su bandera,
+   y BORDE GRIS OSCURO para todas las letras */
 #nombrePais{position:absolute;left:50%;top:7%;z-index:720;display:none;
 transform:translateX(-50%);pointer-events:none;text-align:center;
 font-family:'Fredoka',sans-serif;font-weight:700;
 font-size:clamp(46px,12vw,100px);line-height:1;white-space:nowrap;
 animation:nombreEntra .7s cubic-bezier(.2,1.6,.4,1)}
 #nombrePais span{display:inline-block;
-filter:drop-shadow(3px 3px 0 #ffffff) drop-shadow(-3px 3px 0 #ffffff)
-drop-shadow(3px -3px 0 #ffffff) drop-shadow(-3px -3px 0 #ffffff)
+filter:drop-shadow(3px 3px 0 #424242) drop-shadow(-3px 3px 0 #424242)
+drop-shadow(3px -3px 0 #424242) drop-shadow(-3px -3px 0 #424242)
 drop-shadow(0 8px 14px #00000055)}
 @keyframes nombreEntra{
 0%{transform:translateX(-50%) scale(.3);opacity:0}
@@ -185,7 +185,6 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
-/* Colores de la bandera de cada país, para su nombre arqueado */
 const COLORES_BANDERA={
 es:['#c60b1e','#ffc400','#c60b1e'],pt:['#046a38','#da291c'],
 fr:['#0055a4','#ffffff','#ef4135'],gb:['#012169','#ffffff','#c8102e'],
@@ -233,7 +232,7 @@ ng:['#008751','#ffffff','#008751'],bj:['#008751','#fcd116','#e8112d'],
 tg:['#006a4e','#ffce00','#d21034'],gh:['#ce1126','#fcd116','#006b3f'],
 ci:['#f77f00','#ffffff','#009e60'],lr:['#bf0a30','#ffffff','#002868'],
 sl:['#1eb53a','#ffffff','#0072c6'],mr:['#006233','#ffd700','#d21034'],
-eg2:['#ce1126','#ffffff','#000000'],sa:['#165d31','#ffffff','#165d31'],
+sa:['#165d31','#ffffff','#165d31'],
 ye:['#ce1126','#ffffff','#000000'],om:['#ef3340','#ffffff','#009639'],
 ae:['#00732f','#ffffff','#000000','#ff0000'],qa:['#8a1538','#ffffff'],
 kw:['#007a3d','#ffffff','#ce1126','#000000'],bh:['#ce1126','#ffffff'],
@@ -244,7 +243,7 @@ bt:['#ffd520','#ff4e12','#ffffff'],bd:['#006a4e','#f42a41'],
 lk:['#8d153a','#eb7400','#00534e','#ffbe29'],mv:['#d21034','#007e3a','#ffffff'],
 cn:['#de2910','#ffde00'],mn:['#c4272f','#0066b3','#c4272f'],
 jp:['#ffffff','#bc002d','#ffffff'],kr:['#ffffff','#cd2e3a','#0047a0'],
-kp:['#024fa2','#ffffff','#ed1c27'],tw:['#fe0000','#000095','#ffffff'],
+kp:['#024fa2','#ffffff','#ed1c27'],
 vn:['#da251d','#ffde00'],th:['#a51931','#ffffff','#2d2a4a'],
 la:['#ce1126','#002868','#ffffff'],kh:['#032ea1','#e00025','#032ea1'],
 mm:['#fecb00','#34b233','#ea2839'],my:['#010066','#cc0001','#ffcc00','#ffffff'],
@@ -281,7 +280,7 @@ uz:['#1eb53a','#ffffff','#0099b5'],tm:['#00843d','#ffffff','#d22630'],
 kg:['#e8112d','#ffef00'],tj:['#cc0000','#ffffff','#006600'],
 sy:['#ce1126','#ffffff','#000000'],lb:['#ed1c24','#ffffff','#00a651'],
 jo:['#000000','#ffffff','#007a3d','#ce1126'],il:['#0038b8','#ffffff','#0038b8'],
-ps:['#000000','#ffffff','#007a3d','#ee1c25'],cy2:['#d57800','#ffffff']};
+ps:['#000000','#ffffff','#007a3d','#ee1c25']};
 const TRAMOS={
 1:[['tierra',[[39.5,-6.5]]]],
 2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
@@ -582,9 +581,6 @@ dibujarGlobo();
 if(p<1)requestAnimationFrame(frame);
 else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
 requestAnimationFrame(frame)})}
-/* Nombre arqueado arriba, con los colores de su bandera:
-   FRANCIA azul blanco rojo, ALEMANIA negro rojo amarillo,
-   ITALIA verde blanco rojo, PORTUGAL verde rojo... */
 function mostrarNombrePais(nombre,codigo){
 const NOMBRE=document.getElementById('nombrePais');
 const colores=COLORES_BANDERA[codigo]||['#ffc107'];
@@ -594,7 +590,6 @@ NOMBRE.innerHTML=letras.map((letra,i)=>{
 const d=i-centro;
 const giro=d*4.5;
 const sube=Math.abs(d)*Math.abs(d)*1.6;
-/* Los colores de la bandera se reparten entre las letras */
 const color=colores[Math.min(colores.length-1,
 Math.floor(i/letras.length*colores.length))];
 return `<span style="color:${color};transform:translateY(${sube}px) rotate(${giro}deg)">${letra===' '?'&nbsp;':letra}</span>`}).join('');
@@ -629,8 +624,6 @@ viajando=true;
 await dibujarRuta(CIUDADES[level],CIUDADES[level+1]);
 viajando=false;
 crearNumeros(true);dibujarGlobo();
-/* Llegó la línea, apareció el número y arriba el nombre
-   arqueado con los colores de su bandera */
 mostrarNombrePais(CIUDADES[level+1].pais,CIUDADES[level+1].codigo);
 buzz([80,60,180]);
 await wait(900);
