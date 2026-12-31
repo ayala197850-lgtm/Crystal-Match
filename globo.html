@@ -49,16 +49,11 @@ box-shadow:0 1px 3px #0008}
 .bandera img{position:absolute;left:1.5px;bottom:16px;width:26px;height:18px;
 object-fit:cover;border-radius:3px;border:1.5px solid #fff;
 box-shadow:0 3px 6px #0009}
-/* Nubes SOLO sobre el planeta: el contenedor es el círculo del globo
-   y recorta todo lo que salga. En el espacio no hay nubes. */
-#nubes{position:fixed;z-index:600;pointer-events:none;
-border-radius:50%;overflow:hidden}
-.nube{position:absolute;background:#fff;border-radius:999px;opacity:.96;
-filter:drop-shadow(0 6px 8px #0004);animation:flota linear infinite}
-.nube::before,.nube::after{content:'';position:absolute;background:#fff;border-radius:50%}
-.nube::before{width:55%;height:170%;left:16%;top:-95%}
-.nube::after{width:38%;height:120%;right:14%;top:-60%}
-@keyframes flota{from{transform:translateX(-30%)}to{transform:translateX(130%)}}
+/* Nubes pegadas al planeta: viajan con él, nunca cortadas */
+.nube{position:absolute;left:0;top:0;pointer-events:none;z-index:600;
+will-change:transform,opacity}
+.nube svg{width:100%;height:auto;display:block;overflow:visible;
+filter:drop-shadow(0 8px 8px #0004)}
 .estrella{position:fixed;z-index:1;pointer-events:none;color:#fff;
 animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
@@ -91,7 +86,6 @@ background:radial-gradient(ellipse at 50% 40%,#14467e,#03122a)}
 <body>
 <div id="escena"></div>
 <div id="banderas"></div>
-<div id="nubes"></div>
 <div id="ayuda">🌍 Arrastrá para girar · Pellizcá o rueda para acercar</div>
 <button id="listaBtn">📋 Países</button>
 <div id="info"><span>✨ Tocá un país para ver su nombre y su capital ✨</span></div>
@@ -99,17 +93,6 @@ background:radial-gradient(ellipse at 50% 40%,#14467e,#03122a)}
 <div id="cargando">🌍 Cargando el planeta…</div>
 
 <script>
-const capaNubes = document.getElementById('nubes');
-for (let i = 0; i < 8; i++) {
-  const n = document.createElement('div');
-  n.className = 'nube';
-  const w = 90 + Math.random() * 110;
-  n.style.width = w + 'px'; n.style.height = (w * 0.30) + 'px';
-  n.style.top = (8 + Math.random() * 78) + '%'; n.style.left = '0';
-  n.style.animationDuration = (40 + Math.random() * 40) + 's';
-  n.style.animationDelay = (-Math.random() * 60) + 's';
-  capaNubes.appendChild(n);
-}
 for (let i = 0; i < 46; i++) {
   const s = document.createElement('div');
   s.className = 'estrella'; s.textContent = '✦';
@@ -132,6 +115,50 @@ const proyeccion = d3.geoOrthographic()
   .scale(escala).translate([ancho/2, alto/2])
   .rotate([60, -20]).clipAngle(90).precision(0.1);
 const camino = d3.geoPath(proyeccion);
+
+/* Nubes con coordenadas propias: giran CON el planeta */
+const NUBE_SVG = `<svg viewBox="0 0 120 56">
+  <ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
+  <ellipse cx="82" cy="42" rx="32" ry="13" fill="#eef6fb"/>
+  <circle cx="42" cy="30" r="20" fill="#ffffff"/>
+  <circle cx="72" cy="24" r="24" fill="#ffffff"/>
+  <circle cx="94" cy="34" r="16" fill="#ffffff"/>
+  <rect x="14" y="36" width="92" height="14" rx="7" fill="#ffffff"/></svg>`;
+const nubes = [];
+for (let i = 0; i < 14; i++) {
+  const el = document.createElement('div');
+  el.className = 'nube';
+  el.innerHTML = NUBE_SVG;
+  capaBanderas.appendChild(el);
+  nubes.push({
+    el,
+    lat: -55 + Math.random() * 115,
+    lon: -180 + Math.random() * 360,
+    tam: 90 + Math.random() * 90,
+    deriva: 0.008 + Math.random() * 0.012
+  });
+}
+function dibujarNubes() {
+  const rot = proyeccion.rotate();
+  const centro = [-rot[0], -rot[1]];
+  const tamBase = Math.max(0.55, Math.min(1.5, escala / (Math.min(ancho,alto)*0.46)));
+  for (const n of nubes) {
+    n.lon += n.deriva;
+    if (n.lon > 180) n.lon -= 360;
+    const dist = d3.geoDistance([n.lon, n.lat], centro);
+    if (dist > Math.PI/2) { n.el.style.display = 'none'; continue; }
+    const xy = proyeccion([n.lon, n.lat]);
+    const frente = Math.cos(dist);           /* 1 de frente, 0 en el borde */
+    const esc = Math.sqrt(Math.max(0, frente));
+    n.el.style.display = 'block';
+    n.el.style.width = (n.tam * tamBase) + 'px';
+    n.el.style.opacity = Math.min(0.97, frente * 2.2);
+    n.el.style.transform =
+      `translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55 + 0.45*esc})`;
+  }
+  requestAnimationFrame(dibujarNubes);
+}
+requestAnimationFrame(dibujarNubes);
 
 const svg = d3.select(escena).append('svg').attr('viewBox', `0 0 ${ancho} ${alto}`);
 const defs = svg.append('defs');
@@ -231,18 +258,19 @@ const RIOS = [
 ];
 
 const DIBUJOS = {
+  /* Relieve MARRÓN: roca tostada, cara al sol y cara en sombra */
   montana: `<svg viewBox="0 0 130 76">
     <ellipse cx="65" cy="70" rx="62" ry="7" fill="#00000033"/>
     <path d="M0,70 Q20,58 38,64 Q58,54 78,62 Q100,55 130,70 L130,74 L0,74 Z" fill="#3f9c2e"/>
-    <polygon points="2,70 24,26 38,46 58,8 74,38 90,18 108,44 128,70" fill="#a7b2c2"/>
-    <polygon points="58,8 74,38 90,18 108,44 128,70 58,70" fill="#71809a"/>
-    <polygon points="24,26 38,46 30,70 2,70" fill="#8b99ad"/>
-    <polygon points="58,8 68,24 61,20 56,28 50,20" fill="#ffffff"/>
-    <polygon points="90,18 98,30 92,26 87,32 83,26" fill="#ffffff"/>
-    <polygon points="24,26 31,36 25,33 20,38 16,33" fill="#ffffff"/>
-    <path d="M58,28 L52,52 M90,32 L85,54 M38,46 L33,64 M74,38 L70,58"
-      stroke="#55657c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <path d="M58,8 L46,44 M24,26 L16,52" stroke="#c7d2e0" stroke-width="2.2" fill="none"/></svg>`,
+    <polygon points="2,70 24,26 38,46 58,8 74,38 90,18 108,44 128,70" fill="#c08a4e"/>
+    <polygon points="58,8 74,38 90,18 108,44 128,70 58,70" fill="#8a5a2e"/>
+    <polygon points="24,26 38,46 30,70 2,70" fill="#a5713d"/>
+    <polygon points="58,8 66,20 60,17 56,24 51,17" fill="#ffffff"/>
+    <polygon points="90,18 97,28 92,25 88,30 84,25" fill="#ffffff"/>
+    <polygon points="24,26 30,34 25,32 21,36 17,32" fill="#ffffff"/>
+    <path d="M58,24 L52,50 M90,30 L85,54 M38,46 L33,64 M74,38 L70,58"
+      stroke="#6b4214" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M58,8 L46,44 M24,26 L16,52" stroke="#e3b878" stroke-width="2.2" fill="none"/></svg>`,
   cerro: `<svg viewBox="0 0 60 36"><ellipse cx="30" cy="33" rx="27" ry="4" fill="#0000002b"/>
     <path d="M2,34 Q18,6 32,14 Q46,4 58,34 Z" fill="#4caf2e"/>
     <path d="M32,14 Q46,4 58,34 L32,34 Z" fill="#378f24"/></svg>`,
@@ -282,8 +310,8 @@ const DIBUJOS = {
   ola: `<svg viewBox="0 0 64 26"><g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".55">
     <path d="M4,10 Q14,3 24,10 T44,10"/><path d="M20,20 Q29,14 38,20 T56,20"/></g></svg>`,
   volcan: `<svg viewBox="0 0 80 52"><ellipse cx="40" cy="50" rx="36" ry="4" fill="#0000002b"/>
-    <polygon points="32,10 48,10 78,50 2,50" fill="#7d6a5c"/>
-    <polygon points="40,10 48,10 78,50 40,50" fill="#65544a"/>
+    <polygon points="32,10 48,10 78,50 2,50" fill="#8a6a4a"/>
+    <polygon points="40,10 48,10 78,50 40,50" fill="#6b4a2e"/>
     <ellipse cx="40" cy="10" rx="9" ry="3.4" fill="#ff6b35"/>
     <path d="M37,14 Q34,28 31,38" stroke="#ff8c42" stroke-width="4.4" fill="none" stroke-linecap="round"/></svg>`
 };
@@ -388,11 +416,6 @@ async function cargar() {
     }))
     .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
 
-  const codigos = paises.map(p => p.iso2);
-  console.log('Países con bandera:', paises.length,
-    '| Duplicados:', codigos.length - new Set(codigos).size,
-    '| Faltantes:', [...PAISES_195].filter(c => !codigos.includes(c)));
-
   paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
 
   gCosta1.selectAll('path').data(rasgos).join('path')
@@ -473,11 +496,6 @@ function dibujar() {
     proyeccion.scale(escala).translate([ancho/2, alto/2]);
     gAtmosfera.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala + 4);
     gLuz.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala);
-    /* El contenedor de nubes sigue exactamente al círculo del planeta */
-    capaNubes.style.left = (ancho/2 - escala) + 'px';
-    capaNubes.style.top = (alto/2 - escala) + 'px';
-    capaNubes.style.width = (escala * 2) + 'px';
-    capaNubes.style.height = (escala * 2) + 'px';
     gOceano.attr('d', camino({type:'Sphere'}));
     gCosta1.selectAll('path').attr('d', camino);
     gCosta2.selectAll('path').attr('d', camino);
@@ -493,13 +511,16 @@ function dibujar() {
     const centro = [-rot[0], -rot[1]];
     const tam = Math.max(0.55, Math.min(1.5, escala / (Math.min(ancho,alto)*0.46)));
     for (const d of decoraciones) {
-      const visible = d3.geoDistance([d.lon, d.lat], centro) < Math.PI/2 - 0.05;
-      if (!visible) { d.el.style.display = 'none'; continue; }
+      const dist = d3.geoDistance([d.lon, d.lat], centro);
+      if (dist > Math.PI/2 - 0.02) { d.el.style.display = 'none'; continue; }
       const xy = proyeccion([d.lon, d.lat]);
+      /* Al acercarse al borde, todo se angosta como en una esfera de verdad */
+      const angosto = 0.35 + 0.65 * Math.cos(dist);
       d.el.style.display = 'block';
       if (d.dibujo) d.el.style.width = (d.tam * tam) + 'px';
       else d.el.style.fontSize = (d.tam * tam) + 'px';
-      d.el.style.transform = `translate(${xy[0]}px,${xy[1]}px) translate(-50%,-85%)`;
+      d.el.style.transform =
+        `translate(${xy[0]}px,${xy[1]}px) translate(-50%,-85%) scaleX(${angosto})`;
     }
     for (const b of banderas) {
       const visible = d3.geoDistance([b.lon, b.lat], centro) < Math.PI/2 - 0.02;
