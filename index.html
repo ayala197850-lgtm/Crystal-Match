@@ -231,8 +231,8 @@ const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
 const MOVIL=window.matchMedia('(max-width:768px)').matches;
 const FACTOR_DECO=MOVIL?0.9:1;
-/* SIN ZOOM: escala fija, bien acercada desde el inicio */
-const escalaFija=()=>Math.min(anchoG,altoG)*1.9;
+/* SIN ZOOM: escala fija, 25% más grande que antes (1.9 x 1.25) */
+const escalaFija=()=>Math.min(anchoG,altoG)*2.375;
 let escalaG=escalaFija();
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
@@ -428,8 +428,6 @@ if(!ver)continue;
 const xy=proyeccion([n.lon,n.lat]);
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px)`}})}
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
-/* SIN ZOOM: no hay gesto con los dedos ni rueda del ratón.
-   Solo se puede girar el mapa arrastrando con un dedo. */
 let arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null,punteroId=null;
 MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
 if(punteroId!==null)return;
@@ -448,7 +446,6 @@ punteroId=null;rotInicio=null;
 if(arrastro)ultimoArrastre=Date.now()};
 MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
-/* La línea se dibuja con el mapa FIJO, sin mover la cámara */
 function dibujarRuta(a,b){return new Promise(res=>{
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let pts=[{lat:a.lat,lon:a.lon}];
@@ -509,8 +506,6 @@ K.style.opacity='1';await wait(700);W.style.display='none';
 if(CIUDADES[level]&&CIUDADES[level+1]){
 crearNumeros(false);
 NOMBRE.style.display='none';
-/* Mapa fijo y centrado entre los dos países,
-   para que ninguno quede fuera de la pantalla */
 const medio=d3.geoInterpolate(
 [CIUDADES[level].lon,CIUDADES[level].lat],
 [CIUDADES[level+1].lon,CIUDADES[level+1].lat])(0.5);
