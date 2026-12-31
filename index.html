@@ -80,8 +80,6 @@ stroke-dasharray:14 10;stroke-linecap:butt}
 .rutaBorde{fill:none;stroke:#ffffff;stroke-width:7.5;
 stroke-dasharray:14 10;stroke-linecap:butt;opacity:.9}
 #banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-/* Números al DOBLE de tamaño y en ROJO,
-   los que aparecen y los ya completados */
 .numeroG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
 .numeroG .circulo{position:absolute;left:-22px;top:-22px;width:44px;height:44px;
 border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -98,12 +96,28 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 .nubeG svg{width:100%;height:auto;display:block;overflow:visible}
 .estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+/* NOMBRE DEL PAÍS: formato grabado, arqueado arriba,
+   cada nombre con los colores de su bandera */
+#nombrePais{position:absolute;left:50%;top:7%;z-index:720;display:none;
+transform:translateX(-50%);pointer-events:none;text-align:center;
+font-family:'Fredoka',sans-serif;font-weight:700;
+font-size:clamp(46px,12vw,100px);line-height:1;white-space:nowrap;
+animation:nombreEntra .7s cubic-bezier(.2,1.6,.4,1)}
+#nombrePais span{display:inline-block;
+filter:drop-shadow(3px 3px 0 #ffffff) drop-shadow(-3px 3px 0 #ffffff)
+drop-shadow(3px -3px 0 #ffffff) drop-shadow(-3px -3px 0 #ffffff)
+drop-shadow(0 8px 14px #00000055)}
+@keyframes nombreEntra{
+0%{transform:translateX(-50%) scale(.3);opacity:0}
+60%{transform:translateX(-50%) scale(1.12);opacity:1}
+100%{transform:translateX(-50%) scale(1);opacity:1}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
 @media (max-width:768px){
 #toca{font-size:17px;padding:9px 20px;bottom:24px}
 .numeroG .circulo{width:38px;height:38px;left:-19px;top:-19px;font-size:20px;border-width:3px}
 .numeroG.actual .circulo{width:48px;height:48px;left:-24px;top:-24px;font-size:24px}
+#nombrePais{top:6%}
 }
 </style>
 </head>
@@ -145,6 +159,7 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 <div id="mapa">
 <div id="escenaGlobo"></div>
 <div id="banderasGlobo"></div>
+<div id="nombrePais"></div>
 <div id="toca">👆 Tocá para seguir</div>
 </div>
 <div id="confetti"></div><div id="black"></div>
@@ -170,6 +185,103 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
+/* Colores de la bandera de cada país, para su nombre arqueado */
+const COLORES_BANDERA={
+es:['#c60b1e','#ffc400','#c60b1e'],pt:['#046a38','#da291c'],
+fr:['#0055a4','#ffffff','#ef4135'],gb:['#012169','#ffffff','#c8102e'],
+de:['#000000','#dd0000','#ffcc00'],it:['#009246','#ffffff','#ce2b37'],
+gr:['#0d5eaf','#ffffff','#0d5eaf'],tr:['#e30a17','#ffffff','#e30a17'],
+eg:['#ce1126','#ffffff','#000000'],ru:['#ffffff','#0039a6','#d52b1e'],
+nl:['#ae1c28','#ffffff','#21468b'],be:['#000000','#fdda24','#ef3340'],
+ch:['#da291c','#ffffff','#da291c'],at:['#ed2939','#ffffff','#ed2939'],
+pl:['#ffffff','#dc143c'],cz:['#11457e','#ffffff','#d7141a'],
+sk:['#ffffff','#0b4ea2','#ee1c25'],hu:['#ce2939','#ffffff','#477050'],
+hr:['#ff0000','#ffffff','#171796'],si:['#ffffff','#005da4','#ed1c24'],
+ba:['#002395','#fecb00','#ffffff'],rs:['#c6363c','#0c4076','#ffffff'],
+me:['#c40308','#d3ae3b','#c40308'],mk:['#d20000','#ffe600','#d20000'],
+al:['#e41e20','#000000','#e41e20'],bg:['#ffffff','#00966e','#d62612'],
+ro:['#002b7f','#fcd116','#ce1126'],md:['#003da5','#ffd100','#c8102e'],
+ua:['#005bbb','#ffd500'],by:['#d22730','#007c30'],
+lt:['#fdb913','#006a44','#c1272d'],lv:['#9e3039','#ffffff','#9e3039'],
+ee:['#0072ce','#000000','#ffffff'],fi:['#002f6c','#ffffff','#002f6c'],
+se:['#006aa7','#fecc00','#006aa7'],no:['#ba0c2f','#ffffff','#00205b'],
+dk:['#c8102e','#ffffff','#c8102e'],is:['#02529c','#ffffff','#dc1e35'],
+ie:['#169b62','#ffffff','#ff883e'],lu:['#ef3340','#ffffff','#00a2e1'],
+mt:['#ffffff','#cf142b'],cy:['#d57800','#ffffff','#4e5b31'],
+ad:['#10069f','#fedd00','#d50032'],mc:['#ce1126','#ffffff'],
+li:['#002b7f','#ce1126'],sm:['#5eb6e4','#ffffff','#5eb6e4'],
+va:['#ffffff','#ffe000'],ma:['#c1272d','#006233'],
+dz:['#006233','#ffffff','#d21034'],tn:['#e70013','#ffffff','#e70013'],
+ly:['#e70013','#000000','#239e46'],sd:['#d21034','#ffffff','#000000','#007229'],
+et:['#078930','#fcdd09','#da121a'],ke:['#000000','#bb0000','#006600'],
+tz:['#1eb53a','#fcd116','#00a3dd'],ug:['#000000','#fcdc04','#d90000'],
+rw:['#00a1de','#fad201','#20603d'],bi:['#ce1126','#ffffff','#1eb53a'],
+so:['#4189dd','#ffffff','#4189dd'],dj:['#6ab2e7','#12ad2b','#ffffff'],
+er:['#ea0437','#4189dd','#12ad2b'],ss:['#000000','#da121a','#078930'],
+ao:['#cc092f','#000000','#f7d116'],zm:['#198a00','#de2010','#ef7d00'],
+zw:['#319208','#ffd200','#de2010','#000000'],mz:['#009a44','#000000','#ef3340'],
+mg:['#ffffff','#fc3d32','#007e3a'],za:['#007749','#ffb81c','#de3831','#001489'],
+na:['#003580','#d21034','#009543'],bw:['#75aadb','#ffffff','#000000'],
+sz:['#3e5eb9','#ffd900','#b10c0c'],ls:['#00209f','#ffffff','#009543'],
+mu:['#ea2839','#1a206d','#ffd500','#00a551'],sc:['#003f87','#fcd116','#d62828'],
+km:['#3a75c4','#ffc61e','#de2010','#007a3d'],cv:['#003893','#ffffff','#cf2027','#f7d116'],
+st:['#12ad2b','#ffd100','#d21034'],sn:['#00853f','#fdef42','#e31b23'],
+gm:['#ce1126','#0c1c8c','#3a7728'],gw:['#ce1126','#fcd116','#009e49'],
+gn:['#ce1126','#fcd116','#009460'],ml:['#14b53a','#fcd116','#ce1126'],
+bf:['#ef2b2d','#009e49','#fcd116'],ne:['#e05206','#ffffff','#0db02b'],
+ng:['#008751','#ffffff','#008751'],bj:['#008751','#fcd116','#e8112d'],
+tg:['#006a4e','#ffce00','#d21034'],gh:['#ce1126','#fcd116','#006b3f'],
+ci:['#f77f00','#ffffff','#009e60'],lr:['#bf0a30','#ffffff','#002868'],
+sl:['#1eb53a','#ffffff','#0072c6'],mr:['#006233','#ffd700','#d21034'],
+eg2:['#ce1126','#ffffff','#000000'],sa:['#165d31','#ffffff','#165d31'],
+ye:['#ce1126','#ffffff','#000000'],om:['#ef3340','#ffffff','#009639'],
+ae:['#00732f','#ffffff','#000000','#ff0000'],qa:['#8a1538','#ffffff'],
+kw:['#007a3d','#ffffff','#ce1126','#000000'],bh:['#ce1126','#ffffff'],
+iq:['#ce1126','#ffffff','#000000'],ir:['#239f40','#ffffff','#da0000'],
+af:['#000000','#d32011','#007a36'],pk:['#01411c','#ffffff','#01411c'],
+in:['#ff9933','#ffffff','#138808'],np:['#dc143c','#003893','#ffffff'],
+bt:['#ffd520','#ff4e12','#ffffff'],bd:['#006a4e','#f42a41'],
+lk:['#8d153a','#eb7400','#00534e','#ffbe29'],mv:['#d21034','#007e3a','#ffffff'],
+cn:['#de2910','#ffde00'],mn:['#c4272f','#0066b3','#c4272f'],
+jp:['#ffffff','#bc002d','#ffffff'],kr:['#ffffff','#cd2e3a','#0047a0'],
+kp:['#024fa2','#ffffff','#ed1c27'],tw:['#fe0000','#000095','#ffffff'],
+vn:['#da251d','#ffde00'],th:['#a51931','#ffffff','#2d2a4a'],
+la:['#ce1126','#002868','#ffffff'],kh:['#032ea1','#e00025','#032ea1'],
+mm:['#fecb00','#34b233','#ea2839'],my:['#010066','#cc0001','#ffcc00','#ffffff'],
+sg:['#ef3340','#ffffff'],id:['#e70011','#ffffff'],
+ph:['#0038a8','#ce1126','#fcd116'],bn:['#f7e017','#000000','#ffffff','#cf1126'],
+tl:['#dc241f','#ffc726','#000000'],au:['#00247d','#ffffff','#e4002b'],
+nz:['#00247d','#cc142b','#ffffff'],pg:['#000000','#ce1126','#fcd116'],
+fj:['#68bfe5','#ffffff','#ce1126'],sb:['#0051ba','#fcd116','#215b33'],
+vu:['#d21034','#009543','#000000','#fcd116'],ws:['#ce1126','#002b7f','#ffffff'],
+to:['#c10000','#ffffff'],ki:['#ce1126','#fcd116','#003f87'],
+fm:['#75b2dd','#ffffff','#75b2dd'],mh:['#003893','#ffffff','#dd7500'],
+pw:['#4aadd6','#ffde00','#4aadd6'],nr:['#002b7f','#ffc61e','#ffffff'],
+tv:['#009bdb','#ffce00','#009bdb'],us:['#b22234','#ffffff','#3c3b6e'],
+ca:['#ff0000','#ffffff','#ff0000'],mx:['#006847','#ffffff','#ce1126'],
+gt:['#4997d0','#ffffff','#4997d0'],bz:['#003f87','#ce1126','#ffffff'],
+hn:['#0073cf','#ffffff','#0073cf'],sv:['#0f47af','#ffffff','#0f47af'],
+ni:['#0067c6','#ffffff','#0067c6'],cr:['#002b7f','#ffffff','#ce1126'],
+pa:['#ffffff','#005293','#d21034'],cu:['#002a8f','#ffffff','#cf142b'],
+jm:['#009b3a','#fed100','#000000'],ht:['#00209f','#d21034'],
+do:['#002d62','#ffffff','#ce1126'],tt:['#da1a35','#ffffff','#000000'],
+bb:['#00267f','#ffc726','#00267f'],lc:['#65cfff','#fcd116','#000000'],
+vc:['#0072c6','#fcd116','#009e60'],gd:['#ce1126','#fcd116','#007a5e'],
+dm:['#006b3f','#fcd116','#000000','#ffffff'],ag:['#000000','#0072c6','#ffffff','#ce1126','#fcd116'],
+kn:['#009e49','#ce1126','#000000','#fcd116'],bs:['#00778b','#ffc72c','#000000'],
+co:['#fcd116','#003893','#ce1126'],ve:['#ffcc00','#00247d','#cf142b'],
+ec:['#ffdd00','#034ea2','#ed1c24'],pe:['#d91023','#ffffff','#d91023'],
+br:['#009c3b','#ffdf00','#002776'],bo:['#d52b1e','#f9e300','#007934'],
+py:['#d52b1e','#ffffff','#0038a8'],uy:['#ffffff','#0038a8','#fcd116'],
+ar:['#74acdf','#ffffff','#74acdf'],cl:['#0039a6','#ffffff','#d52b1e'],
+gy:['#009e49','#fcd116','#ce1126','#000000'],sr:['#377e3f','#ffffff','#b40a2d'],
+ge:['#ffffff','#ff0000','#ffffff'],am:['#d90012','#0033a0','#f2a800'],
+az:['#00b5e2','#ef3340','#509e2f'],kz:['#00afca','#fec50c'],
+uz:['#1eb53a','#ffffff','#0099b5'],tm:['#00843d','#ffffff','#d22630'],
+kg:['#e8112d','#ffef00'],tj:['#cc0000','#ffffff','#006600'],
+sy:['#ce1126','#ffffff','#000000'],lb:['#ed1c24','#ffffff','#00a651'],
+jo:['#000000','#ffffff','#007a3d','#ce1126'],il:['#0038b8','#ffffff','#0038b8'],
+ps:['#000000','#ffffff','#007a3d','#ee1c25'],cy2:['#d57800','#ffffff']};
 const TRAMOS={
 1:[['tierra',[[39.5,-6.5]]]],
 2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
@@ -248,7 +360,6 @@ const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
 const pPaises=ROSAS.map(c=>svgG.append('path')
 .attr('class','paisG').attr('fill',c));
 const pGrises=svgG.append('path').attr('class','paisGris');
-/* Sin ríos: las líneas azules fueron eliminadas */
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const pRutaHecha=svgG.append('path').attr('class','rutaHecha');
 const pRutaBorde=svgG.append('path').attr('class','rutaBorde');
@@ -471,8 +582,28 @@ dibujarGlobo();
 if(p<1)requestAnimationFrame(frame);
 else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
 requestAnimationFrame(frame)})}
+/* Nombre arqueado arriba, con los colores de su bandera:
+   FRANCIA azul blanco rojo, ALEMANIA negro rojo amarillo,
+   ITALIA verde blanco rojo, PORTUGAL verde rojo... */
+function mostrarNombrePais(nombre,codigo){
+const NOMBRE=document.getElementById('nombrePais');
+const colores=COLORES_BANDERA[codigo]||['#ffc107'];
+const letras=nombre.toUpperCase().split('');
+const centro=(letras.length-1)/2;
+NOMBRE.innerHTML=letras.map((letra,i)=>{
+const d=i-centro;
+const giro=d*4.5;
+const sube=Math.abs(d)*Math.abs(d)*1.6;
+/* Los colores de la bandera se reparten entre las letras */
+const color=colores[Math.min(colores.length-1,
+Math.floor(i/letras.length*colores.length))];
+return `<span style="color:${color};transform:translateY(${sube}px) rotate(${giro}deg)">${letra===' '?'&nbsp;':letra}</span>`}).join('');
+NOMBRE.style.animation='none';void NOMBRE.offsetWidth;
+NOMBRE.style.animation='';
+NOMBRE.style.display='block'}
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),M=MAPA;
+const NOMBRE=document.getElementById('nombrePais');
 await globoListo;
 if(CIUDADES[level]){completados.add(CIUDADES[level].codigo);
 localStorage.setItem('paisesCompletados',JSON.stringify([...completados]))}
@@ -488,6 +619,7 @@ W.onclick=fin;setTimeout(fin,4500)});
 K.style.opacity='1';await wait(700);W.style.display='none';
 if(CIUDADES[level]&&CIUDADES[level+1]){
 crearNumeros(false);
+NOMBRE.style.display='none';
 escalaG=escalaMaxima();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
@@ -497,13 +629,17 @@ viajando=true;
 await dibujarRuta(CIUDADES[level],CIUDADES[level+1]);
 viajando=false;
 crearNumeros(true);dibujarGlobo();
+/* Llegó la línea, apareció el número y arriba el nombre
+   arqueado con los colores de su bandera */
+mostrarNombrePais(CIUDADES[level+1].pais,CIUDADES[level+1].codigo);
 buzz([80,60,180]);
 await wait(900);
 const toca=document.getElementById('toca');toca.style.display='block';
 await new Promise(r=>{M.onclick=()=>{
 if(Date.now()-ultimoArrastre<350)return;
 M.onclick=null;r()}});
-toca.style.display='none';K.style.opacity='1';await wait(700);
+toca.style.display='none';NOMBRE.style.display='none';
+K.style.opacity='1';await wait(700);
 M.style.display='none'}
 level++;init();await wait(350);K.style.opacity='0'}
 function cartelPerdiste(){
