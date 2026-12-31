@@ -92,7 +92,7 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;transition:opacity .3s;pointer-events:none;will-change:left,top,transform,background-position}
+#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;transition:opacity .3s;pointer-events:none;will-change:transform,background-position;transform:translateZ(0)}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
 .huella{position:absolute;left:0;top:0;z-index:640;font-size:13px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
@@ -191,7 +191,7 @@ const TRAMOS={
 9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
-let caminanteURL='';
+let caminanteURL='',viajando=false;
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
 const VIAJERO=document.getElementById('viajero');
@@ -241,23 +241,25 @@ gradLuzG.append('stop').attr('offset','100%').attr('stop-color','#02182e').attr(
 const gAtmosfera=svgG.append('circle').attr('fill','none')
 .attr('stroke','#8fe3ff').attr('stroke-width','10').attr('opacity','0.35');
 const gOceano=svgG.append('path').attr('class','oceano');
-const gCosta=svgG.append('g');
-const gRelieve=svgG.append('g').attr('transform','translate(0,7)');
-const gPlayas=svgG.append('g');
-const gPaisesG=svgG.append('g');
-const gRios=svgG.append('g');
+/* Cada capa es UN SOLO dibujo, no uno por país:
+   de casi 900 dibujos por cuadro a unos 11 */
+const pCosta=svgG.append('path').attr('class','costa')
+.attr('stroke-width','7').attr('opacity','0.55');
+const pRelieve=svgG.append('path').attr('class','relieve')
+.attr('fill','#e8a0bf').attr('transform','translate(0,7)');
+const pPlayas=svgG.append('path').attr('class','playa');
+const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
+const pPaises=ROSAS.map(c=>svgG.append('path')
+.attr('class','paisG').attr('fill',c));
+const pRios=svgG.append('path').attr('class','rio');
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
-let selCosta,selRelieve,selPlayas,selPaises,selRios;
+let geoTierra=null,geoRosas=null,geoRios=null;
 for(let i=0;i<46;i++){const s=document.createElement('div');
 s.className='estrellaG';s.textContent='✦';
 s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
 s.style.fontSize=(8+Math.random()*12)+'px';
 s.style.animationDelay=(Math.random()*2.4)+'s';MAPA.appendChild(s)}
-/* TODA la tierra en rosa pastel, sin verdes.
-   Tonos rosas suaves para distinguir países vecinos. */
-const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
-function colorPaisG(rasgo,i){return ROSAS[i%ROSAS.length]}
 const PAISES_195=new Set((
 'DZ AO BJ BW BF BI CV KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW '+
 'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE '+
@@ -289,7 +291,10 @@ nubesG.push({el,lat:-55+Math.random()*115,lon:-180+Math.random()*360,
 tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
 let cuadroNube=0;
 function dibujarNubesG(){
-if(MAPA.style.display!=='block'){requestAnimationFrame(dibujarNubesG);return}
+/* Durante el viaje las nubes se pausan: todo el
+   rendimiento va para el niño y el mapa */
+if(MAPA.style.display!=='block'||viajando){
+requestAnimationFrame(dibujarNubesG);return}
 if(cuadroNube++%2){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoomN=escalaG/escalaGeneral();
@@ -359,16 +364,14 @@ paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
 lat:p.latlng[0],lon:p.latlng[1]}));
 construirRuta();
-selCosta=gCosta.selectAll('path').data(rasgos).join('path')
-.attr('class','costa').attr('stroke-width','7').attr('opacity','0.55');
-selRelieve=gRelieve.selectAll('path').data(rasgos).join('path')
-.attr('class','relieve').attr('fill','#e8a0bf');
-selPlayas=gPlayas.selectAll('path').data(rasgos).join('path').attr('class','playa');
-selPaises=gPaisesG.selectAll('path').data(rasgos).join('path')
-.attr('class','paisG').attr('fill',(d,i)=>colorPaisG(d,i));
-selRios=gRios.selectAll('path').data(RIOS).join('path')
-.attr('class','rio').datum(d=>({type:'LineString',coordinates:d}));
-/* Sin decoraciones: mapa simplificado y liviano */
+/* Toda la tierra junta en un solo dibujo por capa */
+const poligonos=r=>r.geometry.type==='Polygon'
+?[r.geometry.coordinates]:r.geometry.coordinates;
+geoTierra={type:'MultiPolygon',
+coordinates:rasgos.flatMap(poligonos)};
+geoRosas=ROSAS.map((_,k)=>({type:'MultiPolygon',
+coordinates:rasgos.filter((r,i)=>i%ROSAS.length===k).flatMap(poligonos)}));
+geoRios={type:'MultiLineString',coordinates:RIOS};
 crearNumeros();dibujarGlobo()})();
 function crearNumeros(){
 numerosG.forEach(n=>n.el.remove());numerosG=[];
@@ -379,22 +382,29 @@ el.className='numeroG'+(idx<=level?' completado':' actual');
 el.innerHTML='<span class="circulo">'+idx+'</span>';
 capaBanderas.appendChild(el);
 numerosG.push({el,lat:c.lat,lon:c.lon,visible:null})}}
-let cuadroG=false;
+let cuadroG=false,anchoAnt=0,altoAnt=0,escalaAnt=0;
 function dibujarGlobo(){
 if(cuadroG)return;cuadroG=true;
 requestAnimationFrame(()=>{cuadroG=false;
 anchoG=innerWidth;altoG=innerHeight;
-svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`);
 escalaG=Math.max(escalaMinG(),Math.min(escalaMaxima(),escalaG));
-proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
+/* Solo se toca lo que cambió */
+if(anchoG!==anchoAnt||altoG!==altoAnt){
+anchoAnt=anchoG;altoAnt=altoG;
+svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`)}
+if(escalaG!==escalaAnt||anchoG!==anchoAnt){
+escalaAnt=escalaG;
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
-gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG);
+gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG)}
+proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
 gOceano.attr('d',caminoG({type:'Sphere'}));
-if(selCosta)selCosta.attr('d',caminoG);
-if(selRelieve)selRelieve.attr('d',caminoG);
-if(selPlayas)selPlayas.attr('d',caminoG);
-if(selPaises)selPaises.attr('d',caminoG);
-if(selRios)selRios.attr('d',caminoG);
+if(geoTierra){
+pCosta.attr('d',caminoG(geoTierra));
+pRelieve.attr('d',caminoG(geoTierra));
+pPlayas.attr('d',caminoG(geoTierra));
+for(let k=0;k<ROSAS.length;k++)
+pPaises[k].attr('d',caminoG(geoRosas[k]));
+pRios.attr('d',caminoG(geoRios))}
 if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 for(const n of numerosG){
@@ -432,14 +442,12 @@ MAPA.addEventListener('wheel',e=>{e.preventDefault();
 escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
 let posViajero=null;
 function posicionarViajero(){
-if(!posViajero)return;
+if(!posViajero||viajando)return;
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 if(d3.geoDistance([posViajero.lon,posViajero.lat],centro)>Math.PI/2){
 VIAJERO.style.visibility='hidden';return}
 const xy=proyeccion([posViajero.lon,posViajero.lat]);
 VIAJERO.style.left=xy[0]+'px';VIAJERO.style.top=xy[1]+'px'}
-/* SIN LANCHA: el niño camina siempre, también sobre el agua.
-   Las rutas y los viajes no cambian, solo se va el efecto. */
 function ponerModo(modo){
 VIAJERO.classList.add('caminando');
 VIAJERO.style.transform='translate(-50%,-92%)';
@@ -457,6 +465,10 @@ const dur=Math.max(1600,dist*420);
 const velocidad=dist/(dur/1000);
 const ciclo=Math.max(0.32,Math.min(0.85,1.6/(velocidad+0.6)));
 VIAJERO.style.animationDuration=ciclo+'s';
+/* Durante el viaje el niño está siempre en el centro:
+   no se recalcula su posición, solo se mueve el mapa
+   y el balanceo del cuerpo con la placa gráfica */
+VIAJERO.style.left='50%';VIAJERO.style.top='50%';
 let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false;
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
@@ -468,17 +480,16 @@ const paso=(t-t0)/1000*7.5;
 const sube=Math.abs(Math.sin(paso))*-3.2;
 const balanceo=Math.sin(paso)*2.4;
 VIAJERO.style.transform=
-`translate(calc(-50% + ${balanceo}px),calc(-92% + ${sube}px)) `+
+`translate3d(calc(-50% + ${balanceo}px),calc(-92% + ${sube}px),0) `+
 `rotate(${Math.sin(paso)*2.2}deg)`+(volteado?' scaleX(-1)':'');
 antes=pos;
 proyeccion.rotate([-pos.lon,-pos.lat]);
-dibujarGlobo();posicionarViajero();
+dibujarGlobo();
 VIAJERO.style.visibility='visible';
-if(t-ultima>300&&p<1){ultima=t;lado=-lado;
-let xy=proyeccion([pos.lon,pos.lat]);
+if(t-ultima>450&&p<1){ultima=t;lado=-lado;
 let h=document.createElement('div');h.className='huella';
 h.textContent='👣';
-h.style.left=(xy[0]+lado*10)+'px';h.style.top=xy[1]+'px';
+h.style.left='calc(50% + '+(lado*10)+'px)';h.style.top='50%';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);else res()}
 requestAnimationFrame(frame)})}
@@ -486,15 +497,18 @@ async function caminar(a,b){
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let actual={lat:a.lat,lon:a.lon};
 ponerModo('tierra');
+viajando=true;
 for(let i=0;i<tramos.length;i++){
 let pts=[actual,...tramos[i][1].map(p=>({lat:p[0],lon:p[1]}))];
 if(i===tramos.length-1)pts.push({lat:b.lat,lon:b.lon});
 if(pts.length>1)await recorrer(pts,tramos[i][0]);
 actual=pts[pts.length-1]}
+viajando=false;
 VIAJERO.classList.remove('caminando');
 VIAJERO.style.animationDuration='';
 if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')';
-VIAJERO.style.transform='translate(-50%,-92%)'}
+VIAJERO.style.transform='translate(-50%,-92%)';
+posicionarViajero()}
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=MAPA,V=VIAJERO;
@@ -517,12 +531,13 @@ document.getElementById('huellas').innerHTML='';
 posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
 V.classList.remove('caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
+V.style.left='50%';V.style.top='50%';
 if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
 escalaG=escalaMaxima();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
 M.style.display='block';dibujarGlobo();
-V.style.visibility='visible';posicionarViajero();
+V.style.visibility='visible';
 await wait(200);K.style.opacity='0';await wait(700);
 await caminar(CIUDADES[level],CIUDADES[level+1]);
 buzz([80,60,180]);
