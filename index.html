@@ -73,9 +73,10 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 .paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .paisGris{fill:#90a4ae;stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.rutaHecha{fill:none;stroke:#90a4ae;stroke-width:3.5;
+/* LÍNEA PUNTEADA EN NEGRO */
+.rutaHecha{fill:none;stroke:#000000;stroke-width:3.5;
 stroke-dasharray:14 10;stroke-linecap:butt;opacity:.85}
-.rutaActual{fill:none;stroke:#90a4ae;stroke-width:4.5;
+.rutaActual{fill:none;stroke:#000000;stroke-width:4.5;
 stroke-dasharray:14 10;stroke-linecap:butt}
 .rutaBorde{fill:none;stroke:#ffffff;stroke-width:7.5;
 stroke-dasharray:14 10;stroke-linecap:butt;opacity:.9}
@@ -96,8 +97,6 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 .nubeG svg{width:100%;height:auto;display:block;overflow:visible}
 .estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
-/* NOMBRE DEL PAÍS: el formato de la imagen, así como está,
-   para todos los países. Dorado arqueado, borde blanco. */
 #nombrePais{position:absolute;left:50%;top:7%;z-index:720;display:none;
 transform:translateX(-50%);pointer-events:none;text-align:center;
 font-family:'Fredoka',sans-serif;font-weight:700;
@@ -487,7 +486,6 @@ dibujarGlobo();
 if(p<1)requestAnimationFrame(frame);
 else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
 requestAnimationFrame(frame)})}
-/* Nombre arqueado arriba, el formato de la imagen para todos */
 function mostrarNombrePais(nombre){
 const NOMBRE=document.getElementById('nombrePais');
 const letras=nombre.toUpperCase().split('');
