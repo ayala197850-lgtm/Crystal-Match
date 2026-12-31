@@ -242,7 +242,7 @@ de:[48,23],ch:[47,27],li:[47.5,27.5],at:[49.3,27],it:[48,33],
 sm:[48.5,30],va:[48,31.5],mt:[48,36.5],dk:[46.5,20],no:[46.5,15],
 se:[49.5,16],fi:[52.5,15],ee:[52,18],lv:[52,19.5],lt:[51.5,20.5],
 pl:[50.5,22],cz:[49.5,24.5],sk:[51,25.5],hu:[51,27],si:[49.8,28.5],
-hr:[50.8,29.5],ba:[51.3,30.5],rs:[51.8,29],me:[51.3,31.5],al:[51.5,32.5],
+hr:[51.7,27.4],ba:[51.3,30.5],rs:[51.8,29],me:[51.3,31.5],al:[51.5,32.5],
 mk:[52,31.5],gr:[52,34],bg:[53,30],ro:[52.5,27.5],md:[53.5,26],
 ua:[54.5,23],by:[53.5,20],ru:[68,15],tr:[54,32],
 cy:[53.5,35],sy:[55.5,37],lb:[54.8,38],il:[54.5,39.5],ps:[54.3,40.5],
@@ -267,6 +267,8 @@ mw:[51,70],
 au:[88,77],nz:[96.5,87],pg:[85,63],sb:[89,66],vu:[90.5,70],fj:[93,71],
 ws:[94.5,69],to:[94,76],ki:[92,62],nr:[89,63],tv:[93,67],pw:[82,59],
 fm:[85,60],mh:[89,60]};
+// Una sola fuente de coordenadas: las banderas y el viajero usan POS.
+CIUDADES.forEach(c=>{if(c&&POS[c.codigo]){c.x=POS[c.codigo][0];c.y=POS[c.codigo][1]}});
 function posPais(p){let q=POS[p.codigo]||[50,50];return{x:q[0],y:q[1]}}
 function crearBandera(codigo,x,y,clase,nombre,estrellas,animada){
 let b=document.createElement('div');b.className='bandera '+clase;
@@ -281,17 +283,23 @@ b.innerHTML='<div class="mastil"></div>'+trapo+
 (estrellas?'<div class="estrellas">⭐⭐⭐</div>':'');
 return b}
 function dibujarMapa(desde,hasta){
-const band=document.getElementById('banderas');band.innerHTML='';
-let frag=document.createDocumentFragment();
+const band=document.getElementById('banderas');
+band.innerHTML='';
+const frag=document.createDocumentFragment();
 PAISES.forEach(p=>{
-let idx=CIUDADES.findIndex(c=>c&&c.codigo===p.codigo);
-let esRuta=idx>0&&idx<=hasta+1;
-let pos=esRuta?CIUDADES[idx]:posPais(p);
-let superada=completados.has(p.codigo)||(idx>0&&idx<desde);
-frag.appendChild(crearBandera(p.codigo,pos.x,pos.y,
-(esRuta?'':'mini ')+(idx===hasta?'destino ':'')+(superada?'superada':''),
-esRuta?CIUDADES[idx].pais:'',superada&&esRuta,esRuta))});
-band.appendChild(frag)}
+const idx=CIUDADES.findIndex(c=>c&&c.codigo===p.codigo);
+const esRuta=idx>0&&idx<=hasta+1;
+// No se desplaza una bandera por pertenecer a la ruta: siempre cae en POS.
+const pos=posPais(p);
+const superada=completados.has(p.codigo)||(idx>0&&idx<desde);
+const clase=(esRuta?'':'mini ')+(idx===hasta?'destino ':'')+(superada?'superada':'');
+frag.appendChild(crearBandera(
+p.codigo,pos.x,pos.y,clase,
+esRuta?CIUDADES[idx].pais:'',superada&&esRuta,esRuta
+));
+});
+band.appendChild(frag);
+}
 function ponerModo(modo){const V=document.getElementById('viajero');
 if(modo==='agua'&&lanchaSprites){V.classList.remove('caminando');
 V.classList.add('lancha');V.style.transform='translate(-50%,-50%)';
@@ -470,6 +478,7 @@ function matches(){let m=new Set();
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){let i=r*COLS+c;
 if(board[i]>=0&&board[i]===board[i+1]&&board[i]===board[i+2]){m.add(i);m.add(i+1);m.add(i+2)}}
 for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){let i=r*COLS+c;
+
 if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m.add(i+COLS);m.add(i+2*COLS)}}
 return m}
 async function resolve(){let m=matches(),combo=1;
