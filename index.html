@@ -96,8 +96,6 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 .nubeG svg{width:100%;height:auto;display:block;overflow:visible}
 .estrellaG{position:absolute;z-index:1;pointer-events:none;color:#fff;animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
-/* NOMBRE DEL PAÍS: dorado arqueado arriba, letras SEPARADAS,
-   ninguna toca ni tapa a la otra, también en el móvil */
 #nombrePais{position:absolute;left:50%;top:7%;z-index:720;display:none;
 transform:translateX(-50%);pointer-events:none;text-align:center;
 font-family:'Fredoka',sans-serif;font-weight:700;
@@ -232,12 +230,10 @@ const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
 const MOVIL=window.matchMedia('(max-width:768px)').matches;
-const FACTOR_MAPA=MOVIL?1.18:1;
 const FACTOR_DECO=MOVIL?0.9:1;
-const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*FACTOR_MAPA;
-const escalaMaxima=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
-let escalaG=escalaMaxima();
-const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
+/* SIN ZOOM: escala fija, bien acercada desde el inicio */
+const escalaFija=()=>Math.min(anchoG,altoG)*1.9;
+let escalaG=escalaFija();
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
 .precision(MOVIL?0.5:0.3);
@@ -303,17 +299,14 @@ if(MAPA.style.display!=='block'||viajando){
 requestAnimationFrame(dibujarNubesG);return}
 if(cuadroNube++%2){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
-const zoomN=escalaG/escalaGeneral();
-const verNubes=Math.max(0,Math.min(1,1-(zoomN-1.15)/1.1));
 for(const n of nubesG){n.lon+=n.deriva;if(n.lon>180)n.lon-=360;
-if(verNubes<=0){if(n.el.style.display!=='none')n.el.style.display='none';continue}
 const dist=d3.geoDistance([n.lon,n.lat],centro);
 if(dist>Math.PI/2){if(n.el.style.display!=='none')n.el.style.display='none';continue}
 const xy=proyeccion([n.lon,n.lat]),frente=Math.cos(dist);
 const esc=Math.sqrt(Math.max(0,frente));
 if(n.el.style.display!=='block')n.el.style.display='block';
 n.el.style.width=(n.tam*FACTOR_DECO)+'px';
-n.el.style.opacity=Math.min(0.97,frente*2.2)*verNubes;
+n.el.style.opacity=Math.min(0.97,frente*2.2);
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
 requestAnimationFrame(dibujarNubesG)}
 requestAnimationFrame(dibujarNubesG);
@@ -399,17 +392,15 @@ el.className='numeroG'+(idx<=level?' completado':' actual');
 el.innerHTML='<span class="circulo">'+idx+'</span>';
 capaBanderas.appendChild(el);
 numerosG.push({el,lat:c.lat,lon:c.lon,visible:null})}}
-let cuadroG=false,anchoAnt=0,altoAnt=0,escalaAnt=0;
+let cuadroG=false,anchoAnt=0,altoAnt=0;
 function dibujarGlobo(){
 if(cuadroG)return;cuadroG=true;
 requestAnimationFrame(()=>{cuadroG=false;
 anchoG=innerWidth;altoG=innerHeight;
-escalaG=Math.max(escalaMinG(),Math.min(escalaMaxima(),escalaG));
+escalaG=escalaFija();
 if(anchoG!==anchoAnt||altoG!==altoAnt){
 anchoAnt=anchoG;altoAnt=altoG;
-svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`)}
-if(escalaG!==escalaAnt){
-escalaAnt=escalaG;
+svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`);
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
 gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG)}
 proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
@@ -437,32 +428,27 @@ if(!ver)continue;
 const xy=proyeccion([n.lon,n.lat]);
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px)`}})}
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
-let punteros=new Map(),pinchDist=0,arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null;
+/* SIN ZOOM: no hay gesto con los dedos ni rueda del ratón.
+   Solo se puede girar el mapa arrastrando con un dedo. */
+let arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null,punteroId=null;
 MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
+if(punteroId!==null)return;
 try{MAPA.setPointerCapture(e.pointerId)}catch(_){}
-punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});arrastro=false;
-if(punteros.size===1){rotInicio=proyeccion.rotate();posInicio={x:e.clientX,y:e.clientY}}
-if(punteros.size===2){let p=[...punteros.values()];
-pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
+punteroId=e.pointerId;arrastro=false;
+rotInicio=proyeccion.rotate();posInicio={x:e.clientX,y:e.clientY}});
 MAPA.addEventListener('pointermove',e=>{
-if(!punteros.has(e.pointerId))return;e.preventDefault();
-punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
-if(punteros.size===2){let p=[...punteros.values()];
-let d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-if(pinchDist>0){escalaG*=d/pinchDist;dibujarGlobo()}
-pinchDist=d;arrastro=true}
-else if(punteros.size===1&&rotInicio){
+if(e.pointerId!==punteroId||!rotInicio)return;e.preventDefault();
 let k=90/escalaG;
 let lambda=rotInicio[0]+(e.clientX-posInicio.x)*k;
 let phi=Math.max(-85,Math.min(85,rotInicio[1]-(e.clientY-posInicio.y)*k));
 if(Math.abs(e.clientX-posInicio.x)+Math.abs(e.clientY-posInicio.y)>6)arrastro=true;
-proyeccion.rotate([lambda,phi]);dibujarGlobo()}});
-const soltarPuntero=e=>{punteros.delete(e.pointerId);pinchDist=0;rotInicio=null;
+proyeccion.rotate([lambda,phi]);dibujarGlobo()});
+const soltarPuntero=e=>{if(e.pointerId!==punteroId)return;
+punteroId=null;rotInicio=null;
 if(arrastro)ultimoArrastre=Date.now()};
 MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
-MAPA.addEventListener('wheel',e=>{e.preventDefault();
-escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
+/* La línea se dibuja con el mapa FIJO, sin mover la cámara */
 function dibujarRuta(a,b){return new Promise(res=>{
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let pts=[{lat:a.lat,lon:a.lon}];
@@ -484,13 +470,10 @@ let p=Math.min((t-t0)/dur,1);
 const f=p*N,k=Math.min(Math.floor(f),N-1),u=f-k;
 const punta=d3.geoInterpolate(linea[k],linea[k+1])(u);
 rutaEnCurso=linea.slice(0,k+1).concat([punta]);
-proyeccion.rotate([-punta[0],-punta[1]]);
 dibujarGlobo();
 if(p<1)requestAnimationFrame(frame);
 else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
 requestAnimationFrame(frame)})}
-/* Nombre arqueado, letras separadas, ninguna tapa a la otra.
-   Si el nombre es largo, la letra se achica sola para el móvil. */
 function mostrarNombrePais(nombre){
 const NOMBRE=document.getElementById('nombrePais');
 const letras=nombre.toUpperCase().split('');
@@ -526,9 +509,13 @@ K.style.opacity='1';await wait(700);W.style.display='none';
 if(CIUDADES[level]&&CIUDADES[level+1]){
 crearNumeros(false);
 NOMBRE.style.display='none';
-escalaG=escalaMaxima();
-proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
-punteros.clear();
+/* Mapa fijo y centrado entre los dos países,
+   para que ninguno quede fuera de la pantalla */
+const medio=d3.geoInterpolate(
+[CIUDADES[level].lon,CIUDADES[level].lat],
+[CIUDADES[level+1].lon,CIUDADES[level+1].lat])(0.5);
+proyeccion.rotate([-medio[0],-medio[1]]);
+punteroId=null;
 M.style.display='block';dibujarGlobo();
 await wait(200);K.style.opacity='0';await wait(700);
 viajando=true;
