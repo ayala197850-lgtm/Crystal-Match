@@ -64,16 +64,17 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:10;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
 #mundoInner{position:absolute;left:0;top:0;transform-origin:0 0;background:url('mundo.webp') center/100% 100% no-repeat;will-change:transform}
-.bandera{position:absolute;z-index:2;width:74px;transform:translate(-2px,-100%);pointer-events:none}
-.bandera.mini{transform:translate(-2px,-100%) scale(.5);transform-origin:0 100%;z-index:1}
-.bandera .mastil{position:absolute;left:0;top:-5px;width:5px;height:122px;background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;box-shadow:1px 1px 3px #0006}
-.bandera .trapo{width:68px;height:45px;display:block;position:relative;margin-left:5px;filter:drop-shadow(0 2px 3px #0007)}
-.bandera .trapo img{width:68px;height:45px;display:block;object-fit:cover;border-radius:2px}
-.bandera .tira{position:absolute;top:0;width:12.5%;height:100%;background-size:68px 45px;background-repeat:no-repeat;border-right:1px solid rgba(255,255,255,.28);animation:ondea .85s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.09s)}
-@keyframes ondea{from{transform:translateY(-2.5px) skewY(-4deg)}to{transform:translateY(2.5px) skewY(4deg)}}
-.bandera .pais{margin-top:72px;margin-left:5px;text-align:center;font-size:20px;font-weight:bold;color:#fff;text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
+/* La base del mástil queda exactamente en el punto del país */
+.bandera{position:absolute;z-index:2;width:0;height:0;pointer-events:none}
+.bandera.mini{transform:scale(.62);transform-origin:0 0;z-index:1}
+.bandera .mastil{position:absolute;left:-2px;bottom:0;width:4px;height:72px;background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;box-shadow:1px 1px 3px #0006}
+.bandera .trapo{position:absolute;left:2px;bottom:38px;width:52px;height:35px;display:block;filter:drop-shadow(0 2px 3px #0007)}
+.bandera .trapo img{width:52px;height:35px;display:block;object-fit:cover;border-radius:2px}
+.bandera .tira{position:absolute;top:0;width:12.5%;height:100%;background-size:52px 35px;background-repeat:no-repeat;border-right:1px solid rgba(255,255,255,.28);animation:ondea .85s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.09s)}
+@keyframes ondea{from{transform:translateY(-2px) skewY(-4deg)}to{transform:translateY(2px) skewY(4deg)}}
+.bandera .pais{position:absolute;top:4px;left:-45px;width:96px;text-align:center;font-size:19px;font-weight:bold;color:#fff;text-shadow:1px 1px 3px #000,0 0 8px #0009;white-space:nowrap}
 .bandera.mini .pais{display:none}
-.bandera .estrellas{margin-left:5px;text-align:center;font-size:15px;text-shadow:1px 1px 2px #000}
+.bandera .estrellas{position:absolute;top:28px;left:-45px;width:96px;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
 .bandera.destino .trapo{filter:drop-shadow(0 0 12px #ffd700)}
 .bandera.superada{filter:grayscale(1);opacity:.6}
 #viajero{position:absolute;z-index:4;width:56px;height:107px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s}
@@ -135,28 +136,27 @@ Array(10).fill("#######"),
 ["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
 ["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
 const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
-/* Ciudades medidas sobre la imagen mundo.webp */
 const CIUDADES=[null,
-{nombre:'Madrid',pais:'España',codigo:'es',x:44,y:30},
-{nombre:'Lisboa',pais:'Portugal',codigo:'pt',x:42.3,y:31},
-{nombre:'París',pais:'Francia',codigo:'fr',x:45.5,y:26},
-{nombre:'Londres',pais:'Reino Unido',codigo:'gb',x:44,y:22},
-{nombre:'Berlín',pais:'Alemania',codigo:'de',x:48.5,y:23},
-{nombre:'Roma',pais:'Italia',codigo:'it',x:49.5,y:31},
-{nombre:'Atenas',pais:'Grecia',codigo:'gr',x:53,y:33},
-{nombre:'Ankara',pais:'Turquía',codigo:'tr',x:55,y:32},
-{nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:52,y:42},
-{nombre:'Moscú',pais:'Rusia',codigo:'ru',x:57,y:18}];
+{nombre:'Madrid',pais:'España',codigo:'es',x:37.5,y:35},
+{nombre:'Lisboa',pais:'Portugal',codigo:'pt',x:35.5,y:35.5},
+{nombre:'París',pais:'Francia',codigo:'fr',x:44.5,y:26},
+{nombre:'Londres',pais:'Reino Unido',codigo:'gb',x:41,y:22},
+{nombre:'Berlín',pais:'Alemania',codigo:'de',x:48,y:23},
+{nombre:'Roma',pais:'Italia',codigo:'it',x:48,y:33},
+{nombre:'Atenas',pais:'Grecia',codigo:'gr',x:52,y:34},
+{nombre:'Ankara',pais:'Turquía',codigo:'tr',x:54,y:32},
+{nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:51,y:42},
+{nombre:'Moscú',pais:'Rusia',codigo:'ru',x:62,y:16}];
 const TRAMOS={
-1:[['tierra',[[43,30.5]]]],
-2:[['tierra',[[43,29],[44,28],[44.8,27]]]],
-3:[['tierra',[[44.8,24.5]]],['agua',[[44.3,23.3]]],['tierra',[]]],
-4:[['tierra',[[44.5,23.5]]],['agua',[[44.8,24.8]]],['tierra',[[45.5,26],[47,24.5]]]],
-5:[['tierra',[[49,26],[49.3,28.5]]]],
-6:[['tierra',[[50.3,33]]],['agua',[[51.3,34.5],[52.3,34]]],['tierra',[]]],
-7:[['tierra',[[53.5,32]]],['agua',[[54,31]]],['tierra',[]]],
-8:[['tierra',[[55.5,34.5]]],['agua',[[54.5,37.5],[53,40]]],['tierra',[]]],
-9:[['tierra',[[53,40]]],['agua',[[54.5,37.5],[55.5,34.5]]],['tierra',[[55,32],[55.5,27],[56.5,22]]]]};
+1:[['tierra',[[36.5,35.3]]]],
+2:[['tierra',[[37,33]]],['agua',[[39.5,30.5]]],['tierra',[[42,27.5]]]],
+3:[['tierra',[[43.5,24]]],['agua',[[42.5,23]]],['tierra',[]]],
+4:[['tierra',[[42,23.5]]],['agua',[[43,24.5]]],['tierra',[[44.5,26],[46.5,24.5]]]],
+5:[['tierra',[[48.5,26],[48.3,29]]]],
+6:[['tierra',[[49.5,34]]],['agua',[[50.5,35.5],[51.5,34.5]]],['tierra',[]]],
+7:[['tierra',[[52.5,33]]],['agua',[[53.5,32]]],['tierra',[]]],
+8:[['tierra',[[54.5,34.5]]],['agua',[[53.5,38],[52,40.5]]],['tierra',[]]],
+9:[['tierra',[[52,40.5]]],['agua',[[53.5,38],[54.5,34.5]]],['tierra',[[54,32],[56,25],[59,20]]]]};
 const PAISES=("ca,us,mx,gt,bz,hn,sv,ni,cr,pa,cu,jm,ht,do,bs,tt,bb,lc,gd,dm,kn,ag,vc,co,ve,gy,sr,ec,pe,br,bo,py,cl,ar,uy,is,ie,gb,pt,es,ad,fr,mc,be,nl,lu,de,ch,li,at,it,sm,va,mt,dk,no,se,fi,ee,lv,lt,pl,cz,sk,hu,si,hr,ba,rs,me,al,mk,gr,bg,ro,md,ua,by,ru,tr,cy,sy,lb,il,ps,jo,iq,ir,sa,ye,om,ae,qa,bh,kw,eg,ly,tn,dz,ma,mr,ml,bf,ne,td,sd,ss,er,dj,et,so,ke,tz,ug,rw,bi,ng,bj,tg,gh,ci,lr,sl,gn,gw,sn,gm,cv,cm,gq,ga,cg,cd,ao,zm,zw,mz,mg,mu,km,sc,za,na,bw,ls,sz,mw,af,pk,in,np,bt,bd,lk,mv,mm,th,vn,kh,la,my,sg,id,tl,bn,ph,cn,tw,jp,kr,kp,mn,kz,uz,tm,kg,tj,ge,am,az,au,nz,pg,sb,vu,fj,ws,to,ki,nr,tv,pw,fm,mh").split(',').map(codigo=>({codigo}));
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let mundoURL='mundo.webp';
@@ -229,54 +229,51 @@ MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 zoomEn(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block'){tamanoMundo();aplicarCamara()}});
-/* Posiciones medidas directamente sobre la imagen mundo.webp,
-   en porcentaje del ancho y alto de la imagen.
-   El mástil se clava en ese punto, dentro de cada territorio. */
 const POS={
-ca:[24,16],us:[23,33],mx:[19,44],gt:[20,48],bz:[21,47],hn:[21.5,49],
-sv:[20.5,50],ni:[21.5,51],cr:[22,53],pa:[23,54],cu:[25,47],jm:[25,49],
-ht:[27,48],do:[28,48],bs:[27,45],tt:[29.5,53],bb:[30,51],lc:[29.5,50],
-gd:[29.5,52],dm:[29.5,49.5],kn:[29,48.5],ag:[29.5,48],vc:[29.5,51],
-co:[10,49],ve:[14,48],gy:[16.5,50],sr:[17.5,50],ec:[7.5,54],pe:[10,60],
-br:[15,60],bo:[12,67],py:[13.5,71],cl:[8,76],ar:[11,79],uy:[14,74],
-is:[37.5,21],ie:[41.5,22],gb:[44,22],pt:[42.3,31],es:[44,30],ad:[45,28.5],
-fr:[45.5,26],mc:[47,29],be:[46.8,23.5],nl:[47.2,22.5],lu:[47,24.5],
-de:[48.5,23],ch:[47.5,27],li:[48,27.5],at:[49.8,27],it:[49.5,31],
-sm:[49.8,29.5],va:[49.3,30.5],mt:[49.5,36],dk:[47.5,20],no:[47.5,15],
-se:[50.5,16],fi:[53.5,15],ee:[53,18],lv:[53,19.5],lt:[52.5,20.5],
-pl:[51.5,22],cz:[50,24.5],sk:[51.5,25.5],hu:[51.5,27],si:[50.3,28.5],
-hr:[51.3,29.5],ba:[51.8,30.5],rs:[52.3,29],me:[51.8,31.5],al:[52,32.5],
-mk:[52.5,31.5],gr:[53,33],bg:[53.5,30],ro:[53,27.5],md:[54,26],
-ua:[55,23],by:[54,20],ru:[68,15],tr:[55,32],
-cy:[54.5,35],sy:[56.5,37],lb:[55.8,38],il:[55.5,39.5],ps:[55.3,40.5],
-jo:[56.3,40],iq:[58,39],ir:[61,40],sa:[58,45],ye:[59,51],om:[61,48],
-ae:[60,45],qa:[59.3,44],bh:[59,43],kw:[58.3,42],af:[64.5,37],pk:[65,44],
-in:[67.5,49],np:[68,43],bt:[69.5,43.5],bd:[70,46],lk:[67.5,57],mv:[65,58],
-mm:[71,49],th:[72,54],vn:[74,52],kh:[73,55],la:[73,50],my:[73,61],
-sg:[73.5,63],id:[78,65],tl:[81,68],bn:[76,60],ph:[77,54],cn:[73,36],
-tw:[76.5,46],jp:[81.5,33],kr:[78,37],kp:[77.5,34],mn:[72,26],
-kz:[64,26],uz:[61.5,31],tm:[60,34],kg:[66,31],tj:[64,33],ge:[57.5,30],
-am:[57.8,32],az:[58.5,32],
-eg:[52,42],ly:[47.5,39],tn:[44.8,36.5],dz:[42,40],ma:[38,38],
-mr:[37.5,45],ml:[40,47],bf:[40.5,51],ne:[43.5,48],td:[47,48],
-sd:[51.5,50],ss:[52,55],er:[54.5,50],dj:[55.5,52],et:[55,55],so:[57,58],
-ke:[54.5,61],tz:[52.5,67],ug:[52.5,60],rw:[51.5,62],bi:[51.5,64],
-ng:[43,54],bj:[41.8,53],tg:[41.3,54],gh:[40.5,55],ci:[39,54],lr:[37.5,55],
-sl:[37,53.5],gn:[37.5,52],gw:[36.5,51.5],sn:[36,50],gm:[36,51],cv:[33,47],
-cm:[45,57],gq:[44.5,59],ga:[45,61],cg:[46,62],cd:[48,63],ao:[46.5,69],
-zm:[50,71],zw:[50.5,75],mz:[52.5,74],mg:[56.5,76],mu:[58.5,78],km:[55,69],
-sc:[57,64],za:[49.5,81],na:[46.8,76],bw:[49,76],ls:[50,80],sz:[51.5,78],
-mw:[52,70],
-au:[89,77],nz:[97.5,87],pg:[86,63],sb:[90,66],vu:[91.5,70],fj:[94,71],
-ws:[95.5,69],to:[95,76],ki:[93,62],nr:[90,63],tv:[94,67],pw:[83,59],
-fm:[86,60],mh:[90,60]};
+ca:[24,16],us:[23,30],mx:[19,42],gt:[20,45],bz:[21,44],hn:[21,46],
+sv:[20,47],ni:[21,47],cr:[22,48],pa:[23,49],cu:[25,45],jm:[25,47],
+ht:[27,46],do:[28,46],bs:[27,43],tt:[30,50],bb:[30.5,48.5],lc:[30,48],
+gd:[30,49.5],dm:[30,47.5],kn:[29.5,46.5],ag:[30,46],vc:[30,49],
+co:[8,48],ve:[12,47],gy:[14,49],sr:[15,49],ec:[6,53],pe:[8,59],
+br:[13,59],bo:[10,66],py:[11,70],cl:[6,76],ar:[9,78],uy:[12,73],
+is:[34,18],ie:[39,21],gb:[41,22],pt:[35.5,35.5],es:[37.5,35],ad:[40,31],
+fr:[44.5,26],mc:[46,29],be:[45.8,23.5],nl:[46.2,22.5],lu:[46,24.5],
+de:[48,23],ch:[47,27],li:[47.5,27.5],at:[49.3,27],it:[48,33],
+sm:[48.5,30],va:[48,31.5],mt:[48,36.5],dk:[46.5,20],no:[46.5,15],
+se:[49.5,16],fi:[52.5,15],ee:[52,18],lv:[52,19.5],lt:[51.5,20.5],
+pl:[50.5,22],cz:[49.5,24.5],sk:[51,25.5],hu:[51,27],si:[49.8,28.5],
+hr:[50.8,29.5],ba:[51.3,30.5],rs:[51.8,29],me:[51.3,31.5],al:[51.5,32.5],
+mk:[52,31.5],gr:[52,34],bg:[53,30],ro:[52.5,27.5],md:[53.5,26],
+ua:[54.5,23],by:[53.5,20],ru:[68,15],tr:[54,32],
+cy:[53.5,35],sy:[55.5,37],lb:[54.8,38],il:[54.5,39.5],ps:[54.3,40.5],
+jo:[55.3,40],iq:[57,39],ir:[60,40],sa:[57,45],ye:[58,51],om:[60,48],
+ae:[59,45],qa:[58.3,44],bh:[58,43],kw:[57.3,42],af:[63.5,37],pk:[64,44],
+in:[66.5,49],np:[67,43],bt:[68.5,43.5],bd:[69,46],lk:[66.5,57],mv:[64,58],
+mm:[70,49],th:[71,54],vn:[73,52],kh:[72,55],la:[72,50],my:[72,61],
+sg:[72.5,63],id:[77,65],tl:[80,68],bn:[75,60],ph:[76,54],cn:[72,36],
+tw:[75.5,46],jp:[80.5,33],kr:[77,37],kp:[76.5,34],mn:[71,26],
+kz:[63,26],uz:[60.5,31],tm:[59,34],kg:[65,31],tj:[63,33],ge:[56.5,30],
+am:[56.8,32],az:[57.5,32],
+eg:[51,42],ly:[46.5,39],tn:[43.8,36.5],dz:[41,40],ma:[37,38],
+mr:[36.5,45],ml:[39,47],bf:[39.5,51],ne:[42.5,48],td:[46,48],
+sd:[50.5,50],ss:[51,55],er:[53.5,50],dj:[54.5,52],et:[54,55],so:[56,58],
+ke:[53.5,61],tz:[51.5,67],ug:[51.5,60],rw:[50.5,62],bi:[50.5,64],
+ng:[42,54],bj:[40.8,53],tg:[40.3,54],gh:[39.5,55],ci:[38,54],lr:[36.5,55],
+sl:[36,53.5],gn:[36.5,52],gw:[35.5,51.5],sn:[35,50],gm:[35,51],cv:[32,47],
+cm:[44,57],gq:[43.5,59],ga:[44,61],cg:[45,62],cd:[47,63],ao:[45.5,69],
+zm:[49,71],zw:[49.5,75],mz:[51.5,74],mg:[55.5,76],mu:[57.5,78],km:[54,69],
+sc:[56,64],za:[48.5,81],na:[45.8,76],bw:[48,76],ls:[49,80],sz:[50.5,78],
+mw:[51,70],
+au:[88,77],nz:[96.5,87],pg:[85,63],sb:[89,66],vu:[90.5,70],fj:[93,71],
+ws:[94.5,69],to:[94,76],ki:[92,62],nr:[89,63],tv:[93,67],pw:[82,59],
+fm:[85,60],mh:[89,60]};
 function posPais(p){let q=POS[p.codigo]||[50,50];return{x:q[0],y:q[1]}}
 function crearBandera(codigo,x,y,clase,nombre,estrellas,animada){
 let b=document.createElement('div');b.className='bandera '+clase;
 b.style.left=x+'%';b.style.top=y+'%';
 let trapo;
 if(animada){let tiras='';
-for(let k=0;k<8;k++)tiras+=`<span class="tira" style="--i:${k};left:${k*12.5}%;background-image:url(https://flagcdn.com/w160/${codigo}.png);background-position:-${k*8.5}px 0"></span>`;
+for(let k=0;k<8;k++)tiras+=`<span class="tira" style="--i:${k};left:${k*12.5}%;background-image:url(https://flagcdn.com/w160/${codigo}.png);background-position:-${k*6.5}px 0"></span>`;
 trapo='<span class="trapo">'+tiras+'</span>'}
 else trapo=`<span class="trapo"><img src="https://flagcdn.com/w160/${codigo}.png" alt="" loading="lazy" draggable="false"></span>`;
 b.innerHTML='<div class="mastil"></div>'+trapo+
