@@ -116,17 +116,15 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-#viajero{position:absolute;left:0;top:0;z-index:650;width:56px;height:107px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s;pointer-events:none;will-change:left,top,transform}
+/* Niño pequeño y proporcionado, en computadora y en móvil */
+#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;filter:drop-shadow(0 4px 3px #0006);transition:opacity .3s;pointer-events:none;will-change:left,top,transform}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
-#viajero.lancha{width:78px;height:78px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
-#viajero.barco{width:130px;height:130px}
+#viajero.lancha{width:56px;height:56px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
+#viajero.barco{width:95px;height:95px}
 @keyframes balanceo{from{margin-top:-2px}to{margin-top:2px}}
-.huella{position:absolute;left:0;top:0;z-index:640;font-size:16px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
+.huella{position:absolute;left:0;top:0;z-index:640;font-size:13px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
-/* ===== SOLO MÓVIL (max-width:768px) =====
-   Niño mucho más chico y proporcionado al mapa.
-   En computadora no cambia absolutamente nada. */
 @media (max-width:768px){
 .banderaG .nombrePais{font-size:13px}
 .banderaG .estrellas{font-size:10px;top:21px}
@@ -247,31 +245,22 @@ C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
-/* ===== SOLO MÓVIL (max-width:768px), calculado UNA sola vez.
-   En computadora todos los factores valen 1: queda exactamente igual. ===== */
 const MOVIL=window.matchMedia('(max-width:768px)').matches;
-const FACTOR_MAPA=MOVIL?1.18:1;      /* mapa más grande, más zoom */
+const FACTOR_MAPA=MOVIL?1.18:1;
 const FACTOR_BANDERA=MOVIL?0.75:1;
 const FACTOR_DECO=MOVIL?0.9:1;
+/* Zoom: el mapa SIEMPRE arranca en el máximo.
+   El jugador puede alejar hasta ver el planeta y volver al máximo. */
 const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46*FACTOR_MAPA;
-const escalaCercana=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
-let escalaG=escalaGeneral();
+const escalaMaxima=()=>Math.min(anchoG,altoG)*3.0*FACTOR_MAPA;
+const escalaCercana=escalaMaxima;
+let escalaG=escalaMaxima();
 const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
-const escalaMaxG=()=>Math.min(anchoG,altoG)*3.8;
+const escalaMaxG=escalaMaxima;
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90)
 .precision(MOVIL?0.5:0.1);
 const caminoG=d3.geoPath(proyeccion);
-function animarZoom(hasta,duracion){
-return new Promise(res=>{
-const desde=escalaG,t0=performance.now();
-function paso(t){
-let p=Math.min((t-t0)/duracion,1);
-let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-escalaG=desde+(hasta-desde)*e;
-dibujarGlobo();posicionarViajero();
-if(p<1)requestAnimationFrame(paso);else res()}
-requestAnimationFrame(paso)})}
 const svgG=d3.select('#escenaGlobo').append('svg');
 const defsG=svgG.append('defs');
 const gradG=defsG.append('radialGradient').attr('id','gradOceano')
@@ -307,8 +296,6 @@ const gRios=svgG.append('g');
 const gFronterasSombra=svgG.append('path').attr('class','fronterasSombra');
 const gFronteras=svgG.append('path').attr('class','fronteras');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
-/* En móvil, las capas más pesadas se apagan: son las que congelaban
-   el movimiento. No se pierde ningún país, río ni montaña. */
 if(MOVIL){gTextura.style('display','none');gCosta1.style('display','none');
 gRelieves.forEach((g,i)=>{if(i%2===1)g.style('display','none')});
 gFronterasSombra.style('display','none');gRiosBorde.style('display','none')}
@@ -420,7 +407,6 @@ tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
 let cuadroNube=0;
 function dibujarNubesG(){
 if(MAPA.style.display!=='block'){requestAnimationFrame(dibujarNubesG);return}
-/* En móvil las nubes se actualizan cada 2 cuadros: la mitad de trabajo */
 if(MOVIL&&(cuadroNube++%2)){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 const zoomN=escalaG/escalaGeneral();
@@ -551,8 +537,6 @@ proyeccion.scale(escalaG).translate([anchoG/2,altoG/2]);
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
 gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG);
 gOceano.attr('d',caminoG({type:'Sphere'}));
-/* En móvil no se redibujan las capas apagadas: esa era la causa
-   de los congelamientos */
 if(!MOVIL)gCosta1.selectAll('path').attr('d',caminoG);
 gCosta2.selectAll('path').attr('d',caminoG);
 gRelieves.forEach((g,i)=>{
@@ -586,6 +570,8 @@ const xy=proyeccion([b.lon,b.lat]);
 b.el.style.display='block';
 b.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) scale(${tamBandera})`}})}
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block')dibujarGlobo()});
+/* Zoom 100% manual del jugador: dedos en móvil, rueda en computadora.
+   El juego nunca acerca ni aleja solo. */
 let punteros=new Map(),pinchDist=0,arrastro=false,ultimoArrastre=0,rotInicio=null,posInicio=null;
 MAPA.addEventListener('pointerdown',e=>{e.preventDefault();
 try{MAPA.setPointerCapture(e.pointerId)}catch(_){}
@@ -713,15 +699,14 @@ posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
 V.classList.remove('lancha','barco','caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
 if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
-escalaG=escalaGeneral();
+/* DIRECTO EN MÁXIMO ZOOM: sin planeta completo,
+   sin animación de acercamiento */
+escalaG=escalaMaxima();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
-M.style.display='block';dibujarGlobo();posicionarViajero();
-V.style.visibility='hidden';
-await wait(200);K.style.opacity='0';await wait(900);
+M.style.display='block';dibujarGlobo();
 V.style.visibility='visible';posicionarViajero();
-await animarZoom(escalaCercana(),1800);
-await wait(350);
+await wait(200);K.style.opacity='0';await wait(700);
 await caminar(CIUDADES[level],CIUDADES[level+1]);
 buzz([80,60,180]);
 await wait(900);
