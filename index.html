@@ -182,7 +182,7 @@ let s=6+Math.random()*8;p.style.width=s+'px';p.style.height=s*.6+'px';
 p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];
 p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';
 C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
-/* ---------- Cámara optimizada: un solo transform por cuadro ---------- */
+/* ---------- Cámara optimizada ---------- */
 let escala=1,camX=0,camY=0,explorando=false,mundoW=0,mundoH=0,cuadroPedido=false;
 const INNER=document.getElementById('mundoInner'),MAPA=document.getElementById('mapa');
 function tamanoMundo(){mundoH=window.innerHeight*4.6;mundoW=mundoH*2.1;
@@ -229,9 +229,37 @@ MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 zoomEn(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block'){tamanoMundo();aplicarCamara()}});
-/* ---------- Banderas ---------- */
-function posPais(p){return{x:42+p.lon*(p.lon<0?.30:.34),
-y:p.lat>=0?74.8-p.lat*1.03:74.8-p.lat*.75}}
+/* ---------- Banderas ubicadas a mano sobre el mapa ilustrado ---------- */
+const POS_MANUAL={
+ca:[21,16],us:[22,29],mx:[19,41],gt:[17,45],bz:[18,45],hn:[18,46],
+sv:[17,47],ni:[18,48],cr:[18,50],pa:[19,51],cu:[21,43],jm:[20,45],
+ht:[22,45],do:[23,45],bs:[23,42],tt:[24,52],bb:[25,50],lc:[24,49],
+gd:[24,51],dm:[24,48],kn:[24,47],ag:[25,47],vc:[24,50],
+co:[17,52],ve:[20,51],gy:[22,53],sr:[23,53],ec:[15,56],pe:[15,61],
+br:[20,61],bo:[17,66],py:[18,70],cl:[14,76],ar:[16,79],uy:[19,74],
+ma:[40,39],dz:[43,41],tn:[46,39],ly:[48,41],mr:[41,46],ml:[43,48],
+ne:[46,48],td:[49,49],sd:[52,49],sn:[41,50],gm:[41,51],gw:[41,52],
+gn:[42,53],sl:[42,54],lr:[42,55],ci:[43,55],bf:[44,52],gh:[44,56],
+tg:[45,56],bj:[45,55],ng:[46,55],cm:[47,58],gq:[46,60],ga:[47,61],
+cg:[48,62],cd:[49,62],ao:[48,68],zm:[50,70],zw:[51,74],mz:[53,72],
+za:[50,79],na:[48,75],bw:[50,75],ls:[51,78],sz:[52,76],mw:[52,69],
+mg:[56,75],mu:[58,76],km:[55,69],sc:[57,64],ke:[54,60],tz:[53,65],
+et:[55,54],so:[57,57],ug:[52,60],rw:[51,62],bi:[51,63],ss:[52,56],
+er:[55,50],dj:[56,52],cv:[38,48],st:[45,60],
+cy:[52,39],sy:[55,40],lb:[54,41],il:[54,42],ps:[54,43],jo:[55,43],
+iq:[57,44],ir:[61,46],sa:[58,48],ye:[58,52],om:[60,49],ae:[59,47],
+qa:[59,46],bh:[59,45],kw:[58,45],af:[64,47],pk:[66,50],in:[69,55],
+np:[69,50],bt:[70,51],bd:[71,53],lk:[68,62],mv:[66,64],mm:[71,55],
+th:[73,58],vn:[75,57],kh:[74,59],la:[74,56],my:[74,63],sg:[74,65],
+id:[79,68],tl:[81,70],bn:[77,62],ph:[80,58],
+au:[86,80],nz:[93,88],pg:[88,70],sb:[92,72],vu:[93,75],fj:[95,76],
+ws:[96,74],to:[95,79],ki:[94,66],nr:[91,67],tv:[95,71],pw:[85,62],
+fm:[88,63],mh:[92,63]};
+function posPais(p){
+if(POS_MANUAL[p.codigo])
+return{x:POS_MANUAL[p.codigo][0],y:POS_MANUAL[p.codigo][1]};
+return{x:42+p.lon*(p.lon<0?.30:.34),
+y:p.lat>=0?74.8-p.lat*1.03:74.8-p.lat*.55}}
 function crearBandera(codigo,x,y,clase,nombre,estrellas,animada){
 let b=document.createElement('div');b.className='bandera '+clase;
 b.style.left=x+'%';b.style.top=y+'%';
