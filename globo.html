@@ -20,6 +20,9 @@ svg{width:100%;height:100%;display:block}
 .pais.elegido{stroke:#ffd700;stroke-width:2}
 #banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.bandera .isla{position:absolute;left:-17px;bottom:-7px;width:36px;height:14px;
+border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#b5d66b 0%,#7ec850 55%,#4e9a3d 100%);
+box-shadow:0 3px 5px #0006,inset 0 -3px 4px #2e5d3388}
 .bandera .mastil{position:absolute;left:-1px;bottom:0;width:2px;height:26px;
 background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:1px}
 .bandera img{position:absolute;left:1px;bottom:14px;width:22px;height:15px;
@@ -122,10 +125,15 @@ async function cargar() {
     .attr('fill', (d,i) => COLORES[i % COLORES.length])
     .on('click', (evento, d) => elegirPais(d, evento.currentTarget));
 
+  const ISLAS = new Set(['cv','sh','fk','gs','st','mu','sc','km','mv','sg',
+    'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
+    'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','tw','lk','mt','cy','is','ie','gb','nz','au','mg']);
+
   banderas = paises.map(p => {
     const el = document.createElement('div');
     el.className = 'bandera';
-    el.innerHTML = `<span class="mastil"></span>` +
+    el.innerHTML = (ISLAS.has(p.iso2) ? '<span class="isla"></span>' : '') +
+      `<span class="mastil"></span>` +
       `<img src="https://flagcdn.com/w40/${p.iso2}.png" alt="" draggable="false">`;
     capaBanderas.appendChild(el);
     return { el, lon: p.lon, lat: p.lat };
