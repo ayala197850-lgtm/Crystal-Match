@@ -42,7 +42,7 @@ overflow:auto;padding:64px 16px 20px;color:#174a6b}
 #lista td,#lista th{padding:6px 4px;border-bottom:1px solid #dbe9f3;text-align:left}
 #lista img{width:26px;border-radius:2px;vertical-align:-5px}
 #cargando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-color:#fff;font-size:20px;z-index:8;background:#071a33}
+color:#fff;font-size:20px;z-index:8;background:#071a33;text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -89,32 +89,28 @@ const gPaises = svg.append('g');
 
 const COLORES = ['#7ec850','#a8d95e','#5cb85c','#c9d95e','#8fd14f','#6fbf73','#b5d66b'];
 
-let paises = [];        // datos reales: nombre, ISO, capital, coordenadas
-let porCodigoNum = {};  // ccn3 -> país
-let banderas = [];      // {el, lon, lat}
-let rasgos = null;
+let paises = [];
+let porCodigoNum = {};
+let banderas = [];
 
 async function cargar() {
   const [mundo, datos] = await Promise.all([
     d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'),
-    d3.json('https://restcountries.com/v3.1/all?fields=name,cca2,ccn3,capital,capitalInfo,translations,latlng')
+    d3.json('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')
   ]);
 
-  rasgos = topojson.feature(mundo, mundo.objects.countries).features;
+  const rasgos = topojson.feature(mundo, mundo.objects.countries).features;
 
   paises = datos
-    .filter(p => p.cca2 && p.capital && p.capital.length)
-    .map(p => {
-      const cap = (p.capitalInfo && p.capitalInfo.latlng) || p.latlng;
-      return {
-        nombre: (p.translations && p.translations.spa && p.translations.spa.common) || p.name.common,
-        iso2: p.cca2.toLowerCase(),
-        isoNum: p.ccn3,
-        capital: p.capital[0],
-        lat: cap[0],
-        lon: cap[1]
-      };
-    })
+    .filter(p => p.cca2 && p.capital && p.capital.length && p.latlng)
+    .map(p => ({
+      nombre: (p.translations && p.translations.spa && p.translations.spa.common) || p.name.common,
+      iso2: p.cca2.toLowerCase(),
+      isoNum: p.ccn3,
+      capital: p.capital[0],
+      lat: p.latlng[0],
+      lon: p.latlng[1]
+    }))
     .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
@@ -126,7 +122,6 @@ async function cargar() {
     .attr('fill', (d,i) => COLORES[i % COLORES.length])
     .on('click', (evento, d) => elegirPais(d, evento.currentTarget));
 
-  // Una bandera por país, en las coordenadas reales de su capital
   banderas = paises.map(p => {
     const el = document.createElement('div');
     el.className = 'bandera';
@@ -195,7 +190,6 @@ function dibujar() {
   });
 }
 
-/* Girar con un dedo o ratón, zoom con dos dedos o rueda */
 const punteros = new Map();
 let pinchDist = 0, rotInicio = null, posInicio = null;
 
@@ -248,9 +242,9 @@ addEventListener('resize', () => {
   dibujar();
 });
 
-cargar().catch(() => {
+cargar().catch(err => {
   document.getElementById('cargando').textContent =
-    'No se pudieron cargar los datos geográficos. Revisá la conexión y recargá.';
+    'No se pudieron cargar los datos geográficos: ' + err.message;
 });
 </script>
 </body>
