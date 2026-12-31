@@ -25,6 +25,9 @@ h1,#goal{display:none}
 #board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:100%;background:#ffffff66;padding:4px;border-radius:14px;position:relative;touch-action:none}
 .cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;background-color:#ffffff88;border-radius:18%;box-shadow:inset 0 2px 5px #0b6fa433,0 2px 3px #0b6fa455;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;transition:transform .34s cubic-bezier(.25,.9,.35,1.15),opacity .34s}
 .cell.off{visibility:hidden;pointer-events:none}
+/* Las tres gemas ya juntas, agrupadas, antes de explotar */
+.cell.juntas{transform:scale(1.18);z-index:5;
+transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
 .cell.boom{transform:scale(1.8) rotate(25deg);opacity:0;z-index:5}
 .spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;animation:fly .65s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}}
@@ -231,7 +234,6 @@ const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
 const MOVIL=window.matchMedia('(max-width:768px)').matches;
 const FACTOR_DECO=MOVIL?0.9:1;
-/* SIN ZOOM: escala fija, 25% más grande que antes (1.9 x 1.25) */
 const escalaFija=()=>Math.min(anchoG,altoG)*2.375;
 let escalaG=escalaFija();
 const proyeccion=d3.geoOrthographic().scale(escalaG)
@@ -588,22 +590,25 @@ pintarArrastre()},{passive:false});
 async function soltar(cancelado){if(!drag)return;
 let d=drag;drag=null;if(d.target<0||busy)return;busy=true;
 let a=d.i,i=d.target,s=step();
+/* REBOTE: vuelve, se pasa un poco, rebota y se estabiliza */
 let volver=async()=>{
-cells[a].style.transition='transform .38s cubic-bezier(.34,1.56,.64,1)';
-cells[i].style.transition='transform .38s cubic-bezier(.34,1.56,.64,1)';
+cells[a].style.transition='transform .62s cubic-bezier(.34,1.9,.64,1)';
+cells[i].style.transition='transform .62s cubic-bezier(.34,1.9,.64,1)';
 cells[a].style.transform='';cells[i].style.transform='';
-await wait(390);
+await wait(640);
 cells[a].style.transition='';cells[i].style.transition='';
 cells[a].style.zIndex='';cells[i].style.zIndex=''};
 if(cancelado||d.prog<.25){await volver();busy=false;return}
-cells[a].style.transition='transform .16s ease-out';
-cells[i].style.transition='transform .16s ease-out';
+cells[a].style.transition='transform .2s ease-out';
+cells[i].style.transition='transform .2s ease-out';
 cells[a].style.transform=`translate(${d.dx*s}px,${d.dy*s}px)`;
 cells[i].style.transform=`translate(${-d.dx*s}px,${-d.dy*s}px)`;
-await wait(170);[board[a],board[i]]=[board[i],board[a]];
+await wait(210);[board[a],board[i]]=[board[i],board[a]];
 if(!matches().size){[board[a],board[i]]=[board[i],board[a]];
 buzz([35,50,35]);await volver();busy=false;return}
-moves--;draw();await resolve();
+/* Primero se ven las tres juntas en su lugar */
+moves--;draw();await wait(240);
+await resolve();
 if(score>=cfg.meta){await cartelNivel();return}
 busy=false;if(moves<=0){await wait(500);cartelPerdiste()}}
 window.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)soltar(false)});
@@ -615,8 +620,14 @@ for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){let i=r*COLS+c;
 if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m.add(i+COLS);m.add(i+2*COLS)}}
 return m}
 async function resolve(){let m=matches(),combo=1;
-while(m.size){score+=m.size*50*combo;luces(combo);buzz(45+combo*25);combo++;draw();
-m.forEach(i=>{let d=cells[i];d.classList.add('boom');
+while(m.size){score+=m.size*50*combo;luces(combo);combo++;draw();
+/* 1) Las gemas se juntan y quedan agrupadas */
+m.forEach(i=>cells[i].classList.add('juntas'));
+await wait(300);
+/* 2) Recién ahora explotan, todas juntas */
+buzz(45+combo*25);
+m.forEach(i=>{let d=cells[i];d.classList.remove('juntas');
+d.classList.add('boom');
 for(let k=0;k<8;k++){let s=document.createElement('span');s.className='spark';
 let col=COLORS[Math.floor(Math.random()*COLORS.length)];
 s.style.background=col;s.style.boxShadow='0 0 12px '+col;
