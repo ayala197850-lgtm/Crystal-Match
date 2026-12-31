@@ -120,6 +120,7 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 #viajero.caminando{animation:frames .55s steps(4) infinite}
 @keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
 #viajero.lancha{width:78px;height:78px;transform:translate(-50%,-50%);background-size:contain;background-position:center;animation:balanceo .8s ease-in-out infinite alternate}
+#viajero.barco{width:130px;height:130px}
 @keyframes balanceo{from{margin-top:-2px}to{margin-top:2px}}
 .huella{position:absolute;left:0;top:0;z-index:640;font-size:16px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
 @keyframes huella{to{opacity:0}}
@@ -179,6 +180,8 @@ Array(10).fill("#######"),
 ["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
 ["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
 const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
+/* Primeros 10 países del recorrido. Al cargar el globo, esta lista se
+   completa sola hasta los 195 (ver construirRuta). */
 const CIUDADES=[null,
 {nombre:'Madrid',pais:'España',codigo:'es',lat:40.42,lon:-3.70},
 {nombre:'Lisboa',pais:'Portugal',codigo:'pt',lat:38.72,lon:-9.14},
@@ -190,6 +193,8 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
+/* Rutas hechas a mano para los primeros viajes.
+   Los demás viajes se calculan solos (ver tramosAutomaticos). */
 const TRAMOS={
 1:[['tierra',[[39.5,-6.5]]]],
 2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
@@ -378,7 +383,7 @@ relleno(10,-25,20,-160,-115,['ola'],34);
 relleno(10,-20,20,-42,-18,['ola'],34);
 DECO.push(['lago',47,-88,52],['lago',-1,33,40],
 ['🏰',48.5,1,20],['🗼',48.85,2.35,19],['▲',29.98,31.13,24],['🗽',40.7,-74,19]);
-let paisesG=[],banderasG=[],decoracionesG=[],mallaFronteras=null;
+let paisesG=[],banderasG=[],decoracionesG=[],mallaFronteras=null,rasgosG=[];
 let destinoCodigo=null;
 const NUBE_SVG=`<svg viewBox="0 0 120 56">
 <ellipse cx="38" cy="42" rx="34" ry="13" fill="#eef6fb"/>
@@ -393,8 +398,6 @@ tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
 function dibujarNubesG(){
 if(MAPA.style.display!=='block'){requestAnimationFrame(dibujarNubesG);return}
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
-/* La cámara traspasa la nube: al hacer zoom, la nube se desvanece
-   y desaparece. Al alejar, vuelve a aparecer. */
 const zoomN=escalaG/escalaGeneral();
 const verNubes=Math.max(0,Math.min(1,1-(zoomN-1.15)/1.1));
 for(const n of nubesG){n.lon+=n.deriva;if(n.lon>180)n.lon-=360;
@@ -404,22 +407,75 @@ if(dist>Math.PI/2){n.el.style.display='none';continue}
 const xy=proyeccion([n.lon,n.lat]),frente=Math.cos(dist);
 const esc=Math.sqrt(Math.max(0,frente));
 n.el.style.display='block';
-/* La nube NO crece con el zoom: queda de su tamaño */
 n.el.style.width=n.tam+'px';
 n.el.style.opacity=Math.min(0.97,frente*2.2)*verNubes;
 n.el.style.transform=`translate(${xy[0]}px,${xy[1]}px) translate(-50%,-60%) scale(${esc},${0.55+0.45*esc})`}
 requestAnimationFrame(dibujarNubesG)}
 requestAnimationFrame(dibujarNubesG);
+/* ===== RUTA COMPLETA DE LOS 195 PAÍSES =====
+   Completa CIUDADES hasta los 195: después de los 10 primeros,
+   siempre va al país no visitado más cercano. Así ningún nivel
+   se queda sin país siguiente y el recorrido nunca se salta. */
+function construirRuta(){
+const usados=new Set(CIUDADES.filter(Boolean).map(c=>c.codigo));
+let actual=CIUDADES[CIUDADES.length-1];
+while(CIUDADES.length-1<paisesG.length){
+let mejor=null,mejorDist=Infinity;
+for(const p of paisesG){
+if(usados.has(p.iso2))continue;
+const d=d3.geoDistance([actual.lon,actual.lat],[p.lon,p.lat]);
+if(d<mejorDist){mejorDist=d;mejor=p}}
+if(!mejor)break;
+usados.add(mejor.iso2);
+actual={nombre:mejor.capital||mejor.nombre,pais:mejor.nombre,
+codigo:mejor.iso2,lat:mejor.lat,lon:mejor.lon};
+CIUDADES.push(actual)}}
+/* ¿Hay tierra en este punto? Se revisa contra el mapa real */
+function esTierra(lat,lon){
+return rasgosG.some(r=>d3.geoContains(r,[lon,lat]))}
+/* Ruta automática entre dos países cualesquiera:
+   camina sobre lo verde, lancha sobre lo celeste,
+   y barco grande si el cruce de agua es muy largo. */
+function tramosAutomaticos(a,b){
+const interp=d3.geoInterpolate([a.lon,a.lat],[b.lon,b.lat]);
+const N=60,puntos=[];
+for(let i=0;i<=N;i++){const[lon,lat]=interp(i/N);
+puntos.push({lat,lon,tierra:esTierra(lat,lon)})}
+puntos[0].tierra=true;puntos[N].tierra=true;
+/* Suavizar: borrar cambios de un solo punto (islas o lagos chiquitos) */
+for(let i=1;i<N;i++)
+if(puntos[i].tierra!==puntos[i-1].tierra&&puntos[i].tierra!==puntos[i+1].tierra)
+puntos[i].tierra=puntos[i-1].tierra;
+const grupos=[];
+for(const p of puntos){
+const modo=p.tierra?'tierra':'agua';
+if(grupos.length&&grupos[grupos.length-1].modo===modo)
+grupos[grupos.length-1].pts.push(p);
+else grupos.push({modo,pts:[p]})}
+return grupos.map(g=>{
+let modo=g.modo;
+if(modo==='agua'){
+const d=d3.geoDistance([g.pts[0].lon,g.pts[0].lat],
+[g.pts[g.pts.length-1].lon,g.pts[g.pts.length-1].lat]);
+if(d>0.45)modo='barco'}
+/* Puntos intermedios, sin repetir el primero ni el último */
+const medio=g.pts.slice(1,-1)
+.filter((_,i)=>i%3===0).map(p=>[p.lat,p.lon]);
+return[modo,medio]})}
 const globoListo=(async()=>{
 const[mundo,datos]=await Promise.all([
 d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'),
 d3.json('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')]);
 const rasgos=topojson.feature(mundo,mundo.objects.countries).features;
+rasgosG=rasgos;
 mallaFronteras=topojson.mesh(mundo,mundo.objects.countries,(a,b)=>a!==b);
 paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 &&p.capital&&p.capital.length&&p.latlng)
-.map(p=>({iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,lat:p.latlng[0],lon:p.latlng[1]}));
+.map(p=>({nombre:(p.translations&&p.translations.spa&&p.translations.spa.common)||p.name.common,
+capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
+lat:p.latlng[0],lon:p.latlng[1]}));
 paisesG.forEach(p=>{if(p.isoNum)porCodigoNum[p.isoNum]=p});
+construirRuta();
 gCosta1.selectAll('path').data(rasgos).join('path')
 .attr('class','costa').attr('stroke-width','15').attr('opacity','0.30');
 gCosta2.selectAll('path').data(rasgos).join('path')
@@ -547,10 +603,13 @@ V.style.visibility='hidden';return}
 const xy=proyeccion([posViajero.lon,posViajero.lat]);
 V.style.left=xy[0]+'px';V.style.top=xy[1]+'px'}
 function ponerModo(modo){const V=document.getElementById('viajero');
-if(modo==='agua'&&lanchaSprites){V.classList.remove('caminando');
-V.classList.add('lancha');V.style.transform='translate(-50%,-50%)';
+if((modo==='agua'||modo==='barco')&&lanchaSprites){
+V.classList.remove('caminando');
+V.classList.add('lancha');
+V.classList.toggle('barco',modo==='barco');
+V.style.transform='translate(-50%,-50%)';
 V.style.backgroundImage='url('+lanchaSprites.derecha+')'}
-else{V.classList.remove('lancha');V.classList.add('caminando');
+else{V.classList.remove('lancha','barco');V.classList.add('caminando');
 V.style.transform='translate(-50%,-92%)';
 if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')'}}
 async function cambiarTransporte(modo){const V=document.getElementById('viajero');
@@ -573,7 +632,7 @@ let p=Math.min((t-t0)/dur,1);
 let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 let pos=curva(e);posViajero=pos;
 let dx=pos.lon-antes.lon,dy=pos.lat-antes.lat;
-if(modo==='agua'&&lanchaSprites){
+if((modo==='agua'||modo==='barco')&&lanchaSprites){
 if(Math.abs(dx)>.0005||Math.abs(dy)>.0005){
 let dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'derecha':'izquierda'):(dy<0?'abajo':'arriba');
 if(dir!==dirActual){dirActual=dir;
@@ -589,13 +648,14 @@ V.style.visibility='visible';
 if(t-ultima>300&&p<1){ultima=t;lado=-lado;
 let xy=proyeccion([pos.lon,pos.lat]);
 let h=document.createElement('div');h.className='huella';
-h.textContent=modo==='agua'?'🌊':'👣';
+h.textContent=(modo==='agua'||modo==='barco')?'🌊':'👣';
 h.style.left=(xy[0]+lado*10)+'px';h.style.top=xy[1]+'px';
 H.appendChild(h);setTimeout(()=>h.remove(),2500)}
 if(p<1)requestAnimationFrame(frame);else res()}
 requestAnimationFrame(frame)})}
 async function caminar(a,b){
-const tramos=TRAMOS[level]||[['tierra',[]]];
+/* Ruta a mano si existe; si no, ruta automática tierra/agua/barco */
+const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let actual={lat:a.lat,lon:a.lon},modoAnterior=null;
 for(let i=0;i<tramos.length;i++){
 let modo=tramos[i][0];
@@ -607,10 +667,16 @@ else await cambiarTransporte(modo);
 modoAnterior=modo}
 if(pts.length>1)await recorrer(pts,modo);
 actual=pts[pts.length-1]}
-document.getElementById('viajero').classList.remove('caminando')}
+const V=document.getElementById('viajero');
+V.classList.remove('caminando','lancha','barco');
+if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
+V.style.transform='translate(-50%,-92%)'}
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=MAPA,V=document.getElementById('viajero');
+/* Esperar a que el globo y la ruta de 195 países estén listos
+   ANTES de decidir: así el recorrido nunca se salta */
+await globoListo;
 if(CIUDADES[level]){completados.add(CIUDADES[level].codigo);
 localStorage.setItem('paisesCompletados',JSON.stringify([...completados]))}
 const num=document.getElementById('winNum');num.textContent=level;
@@ -623,14 +689,17 @@ await new Promise(r=>{let listo=false;
 const fin=()=>{if(!listo){listo=true;r()}};
 W.onclick=fin;setTimeout(fin,4500)});
 K.style.opacity='1';await wait(700);W.style.display='none';
+/* REGLA OBLIGATORIA: superar un nivel SIEMPRE activa el recorrido
+   al siguiente país. Solo no hay recorrido después del país 195,
+   porque ya no queda ningún país. */
 if(CIUDADES[level]&&CIUDADES[level+1]){
-await globoListo;
 destinoCodigo=CIUDADES[level+1].codigo;
 crearBanderasGlobo();
 document.getElementById('huellas').innerHTML='';
 posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
-V.classList.remove('lancha','caminando');
+V.classList.remove('lancha','barco','caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
+if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
 escalaG=escalaGeneral();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
