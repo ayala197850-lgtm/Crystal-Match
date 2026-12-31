@@ -64,21 +64,19 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #loseBotones button{font-size:19px;padding:14px 26px}
 #btnReintentar{background:linear-gradient(#a5d6a7,#43a047);border-color:#2e7d32;color:#fff}
 #traga{position:fixed;inset:0;z-index:70;display:none;background:#2a0a4a;align-items:center;justify-content:center;touch-action:none}
-#tragaInner{position:relative;width:min(100vw,100dvh);aspect-ratio:1}
+/* Imagen más pequeña: se ve la máquina entera */
+#tragaInner{position:relative;width:min(92vw,92dvh);aspect-ratio:1}
 #tragaInner.festejo{animation:festejo .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes festejo{0%{transform:scale(.4) rotate(-5deg);opacity:0}60%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:scale(1)}}
 #tragaInner>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-/* Rodillos llenando toda la ventana de la máquina */
-.rodillo{position:absolute;top:39.5%;width:20.5%;height:27%;background:linear-gradient(180deg,#e8e4f2,#ffffff 30%,#ffffff 70%,#d9d2ea);overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.rodillo{position:absolute;top:39.5%;width:20.5%;height:27%;background:#ffffff;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 #rod0{left:18%}#rod1{left:40%}#rod2{left:62%}
 .tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
-.simbolo{width:100%;height:100%;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center}
+/* multiply funde el blanco de la gema con el rodillo: sin cajita */
+.simbolo{width:100%;height:100%;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;mix-blend-mode:multiply}
 .simbolo img{width:88%;height:88%;object-fit:contain;pointer-events:none}
-/* Palanca: una sola, exactamente sobre la de la foto */
-#palancaZona{position:absolute;left:83%;top:31%;width:16%;height:36%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;z-index:4}
-#palanca{position:absolute;left:50%;top:4%;width:12%;height:62%;transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
-#palanca .barra{position:absolute;left:50%;bottom:0;width:42%;height:100%;transform:translateX(-50%);background:linear-gradient(90deg,#616161,#f5f5f5,#616161);border-radius:99px}
-#palanca .bola{position:absolute;left:50%;top:-14%;width:430%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935 55%,#8e0000);box-shadow:0 4px 10px #0007,inset 0 -4px 8px #0005}
+/* Sin palanca dibujada: zona invisible sobre la palanca original */
+#palancaZona{position:absolute;left:82%;top:30%;width:17%;height:38%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;z-index:4}
 #tragaMsg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:8px 24px;font-size:clamp(18px,5vw,28px);font-weight:700;color:#7b1fa2;white-space:nowrap;box-shadow:0 6px 18px #0006;display:none;pointer-events:none;z-index:5}
 #confetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
@@ -157,7 +155,7 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 <div class="rodillo" id="rod0"><div class="tira"></div></div>
 <div class="rodillo" id="rod1"><div class="tira"></div></div>
 <div class="rodillo" id="rod2"><div class="tira"></div></div>
-<div id="palancaZona"><div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
+<div id="palancaZona"></div>
 <div id="tragaMsg"></div>
 </div></div>
 <div id="mapa"><div id="escenaGlobo"></div><div id="banderasGlobo"></div><div id="nombrePais"></div><div id="toca">👆 Tocá para seguir</div></div>
@@ -209,7 +207,6 @@ lluviaConfeti();buzz([100,60,100,60,100,60,250]);
 const msg=document.getElementById('tragaMsg');
 msg.textContent='🎰 ¡777! Tenés 3 tiros, tirá de la palanca';
 msg.style.display='block'}
-/* Vuelve sola al juego, sin botón */
 async function volverAlJuego(){
 document.getElementById('traga').style.display='none';
 const eraBonus=modoBonus;modoBonus=false;
@@ -250,18 +247,21 @@ texto+=` · Te quedan ${tirosBonus} tiro${tirosBonus>1?'s':''}`;
 else if(!modoBonus&&!premio)texto='🍀 Tirá de la palanca otra vez';
 const msg=document.getElementById('tragaMsg');msg.textContent=texto;msg.style.display='block';
 if(modoBonus&&tirosBonus<=0)setTimeout(volverAlJuego,2200)}
-(function(){const zona=document.getElementById('palancaZona'),pal=document.getElementById('palanca');
+/* La palanca original: se agarra y se baja, la máquina se inclina con el tirón */
+(function(){const zona=document.getElementById('palancaZona'),
+inner=document.getElementById('tragaInner');
 let id=null,y0=0,recorrido=0,disparo=false;
-const poner=f=>{pal.style.transform=`translateX(-50%) translateY(${f*70}%) scaleY(${1-f*.3})`};
 zona.addEventListener('pointerdown',e=>{if(jugando||id!==null)return;e.preventDefault();
 try{zona.setPointerCapture(e.pointerId)}catch(_){}
 id=e.pointerId;y0=e.clientY;recorrido=zona.clientHeight*.5;disparo=false;
-pal.style.transition='none';buzz(15)});
+inner.style.transition='none';buzz(15)});
 zona.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.preventDefault();
-const f=Math.max(0,Math.min(1,(e.clientY-y0)/recorrido));poner(f);
+const f=Math.max(0,Math.min(1,(e.clientY-y0)/recorrido));
+inner.style.transform=`rotate(${f*2.5}deg) translateY(${f*8}px)`;
 if(f>=.92&&!disparo){disparo=true;buzz([60,40,90]);girar()}});
 const soltar=e=>{if(e.pointerId!==id)return;id=null;
-pal.style.transition='transform .45s cubic-bezier(.2,1.6,.4,1)';poner(0)};
+inner.style.transition='transform .45s cubic-bezier(.2,1.6,.4,1)';
+inner.style.transform=''};
 zona.addEventListener('pointerup',soltar);zona.addEventListener('pointercancel',soltar)})();
 function luces(combo){F.classList.add('glow');setTimeout(()=>F.classList.remove('glow'),280);if(combo>=2){let t=document.createElement('div');t.className='poptext';t.textContent=combo===2?'💥 ¡Combo x2!':combo===3?'🔥 ¡Combo x3!':'🌟 ¡Increíble!';B.appendChild(t);setTimeout(()=>t.remove(),1000)}}
 function lluviaConfeti(){const C=document.getElementById('confetti');C.innerHTML='';C.style.display='block';const col=['#ffd700','#ff4dff','#4dd2ff','#7dff4d','#ff7043','#fff','#b14cff'];for(let k=0;k<380;k++){let p=document.createElement('div');p.className='papelito';let s=6+Math.random()*8;p.style.width=s+'px';p.style.height=s*.6+'px';p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
