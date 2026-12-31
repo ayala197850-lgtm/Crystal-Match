@@ -71,8 +71,6 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 .relieve{stroke:#d97ba6;stroke-width:.6;stroke-linejoin:round}
 .playa{fill:none;stroke:#ffd6e8;stroke-width:2.4;stroke-linejoin:round}
 .paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
-/* País completado: TODO el territorio en el mismo gris
-   de las líneas punteadas y los círculos */
 .paisGris{fill:#90a4ae;stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
@@ -248,7 +246,6 @@ const pPlayas=svgG.append('path').attr('class','playa');
 const ROSAS=['#f8c8dc','#f6b8d0','#fad0e2','#f4a9c6','#fbd7e6','#f7c1d6'];
 const pPaises=ROSAS.map(c=>svgG.append('path')
 .attr('class','paisG').attr('fill',c));
-/* Territorios completados en gris, encima del rosa */
 const pGrises=svgG.append('path').attr('class','paisGris');
 const pRios=svgG.append('path').attr('class','rio');
 const gFronteras=svgG.append('path').attr('class','fronteras');
@@ -354,8 +351,6 @@ const medio=g.pts.slice(1,-1)
 return[modo,medio]})}
 const poligonos=r=>r.geometry.type==='Polygon'
 ?[r.geometry.coordinates]:r.geometry.coordinates;
-/* Arma el territorio gris: todos los países completados,
-   completos y con sus fronteras exactas, en un solo dibujo */
 function actualizarGrises(){
 if(nivelGris===level)return;
 nivelGris=level;
@@ -376,7 +371,6 @@ paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 .map(p=>({nombre:(p.translations&&p.translations.spa&&p.translations.spa.common)||p.name.common,
 capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
 lat:p.latlng[0],lon:p.latlng[1]}));
-/* Cada país con su territorio, para pintarlo gris al completarlo */
 const rasgoPorNum={};
 rasgos.forEach(r=>{rasgoPorNum[String(r.id).padStart(3,'0')]=r});
 paisesG.forEach(p=>{if(p.isoNum&&rasgoPorNum[p.isoNum])
@@ -463,12 +457,16 @@ MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
+/* LÍNEA CONTINUA, SIN TAC TAC:
+   velocidad constante, sin aceleración ni frenada,
+   y la punta en su posición exacta en cada cuadro,
+   sin redondear de punto en punto. */
 function dibujarRuta(a,b){return new Promise(res=>{
 const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
 let pts=[{lat:a.lat,lon:a.lon}];
 for(const t of tramos)for(const p of t[1])pts.push({lat:p[0],lon:p[1]});
 pts.push({lat:b.lat,lon:b.lon});
-const N=90,linea=[];
+const N=300,linea=[];
 let dist=0;
 for(let i=1;i<pts.length;i++)
 dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
@@ -480,11 +478,12 @@ linea.push(interp(u))}
 const dur=Math.max(1400,dist*380);
 let t0=null;
 function frame(t){if(!t0)t0=t;
+/* Avance lineal: siempre la misma velocidad */
 let p=Math.min((t-t0)/dur,1);
-let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-const hasta=Math.max(2,Math.round(e*N));
-rutaEnCurso=linea.slice(0,hasta);
-const punta=linea[hasta-1];
+/* Punta exacta, entre punto y punto, sin saltos */
+const f=p*N,k=Math.min(Math.floor(f),N-1),u=f-k;
+const punta=d3.geoInterpolate(linea[k],linea[k+1])(u);
+rutaEnCurso=linea.slice(0,k+1).concat([punta]);
 proyeccion.rotate([-punta[0],-punta[1]]);
 dibujarGlobo();
 if(p<1)requestAnimationFrame(frame);
