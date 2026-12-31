@@ -49,13 +49,16 @@ box-shadow:0 1px 3px #0008}
 .bandera img{position:absolute;left:1.5px;bottom:16px;width:26px;height:18px;
 object-fit:cover;border-radius:3px;border:1.5px solid #fff;
 box-shadow:0 3px 6px #0009}
-.nube{position:fixed;z-index:600;pointer-events:none;background:#fff;
-border-radius:999px;opacity:.96;filter:drop-shadow(0 6px 8px #0004);
-animation:flota linear infinite}
+/* Nubes SOLO sobre el planeta: el contenedor es el círculo del globo
+   y recorta todo lo que salga. En el espacio no hay nubes. */
+#nubes{position:fixed;z-index:600;pointer-events:none;
+border-radius:50%;overflow:hidden}
+.nube{position:absolute;background:#fff;border-radius:999px;opacity:.96;
+filter:drop-shadow(0 6px 8px #0004);animation:flota linear infinite}
 .nube::before,.nube::after{content:'';position:absolute;background:#fff;border-radius:50%}
 .nube::before{width:55%;height:170%;left:16%;top:-95%}
 .nube::after{width:38%;height:120%;right:14%;top:-60%}
-@keyframes flota{from{transform:translateX(-22vw)}to{transform:translateX(122vw)}}
+@keyframes flota{from{transform:translateX(-30%)}to{transform:translateX(130%)}}
 .estrella{position:fixed;z-index:1;pointer-events:none;color:#fff;
 animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
@@ -88,6 +91,7 @@ background:radial-gradient(ellipse at 50% 40%,#14467e,#03122a)}
 <body>
 <div id="escena"></div>
 <div id="banderas"></div>
+<div id="nubes"></div>
 <div id="ayuda">🌍 Arrastrá para girar · Pellizcá o rueda para acercar</div>
 <button id="listaBtn">📋 Países</button>
 <div id="info"><span>✨ Tocá un país para ver su nombre y su capital ✨</span></div>
@@ -95,15 +99,16 @@ background:radial-gradient(ellipse at 50% 40%,#14467e,#03122a)}
 <div id="cargando">🌍 Cargando el planeta…</div>
 
 <script>
+const capaNubes = document.getElementById('nubes');
 for (let i = 0; i < 8; i++) {
   const n = document.createElement('div');
   n.className = 'nube';
   const w = 90 + Math.random() * 110;
   n.style.width = w + 'px'; n.style.height = (w * 0.30) + 'px';
-  n.style.top = (4 + Math.random() * 82) + 'vh'; n.style.left = '0';
-  n.style.animationDuration = (55 + Math.random() * 55) + 's';
-  n.style.animationDelay = (-Math.random() * 80) + 's';
-  document.body.appendChild(n);
+  n.style.top = (8 + Math.random() * 78) + '%'; n.style.left = '0';
+  n.style.animationDuration = (40 + Math.random() * 40) + 's';
+  n.style.animationDelay = (-Math.random() * 60) + 's';
+  capaNubes.appendChild(n);
 }
 for (let i = 0; i < 46; i++) {
   const s = document.createElement('div');
@@ -183,9 +188,6 @@ function colorPais(rasgo, i) {
   return VERDES[i % VERDES.length];
 }
 
-/* LOS 195 PAÍSES: 193 de la ONU + Vaticano + Palestina.
-   Todo lo que no esté en esta lista es territorio dependiente
-   y NO lleva bandera. Una sola bandera por país. */
 const PAISES_195 = new Set((
   'DZ AO BJ BW BF BI CV KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW ' +
   'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE ' +
@@ -376,7 +378,6 @@ async function cargar() {
   mallaFronteras = topojson.mesh(mundo, mundo.objects.countries,
     (a, b) => a !== b);
 
-  /* SOLO los 195 países. Sin territorios, sin duplicadas. */
   paises = datos
     .filter(p => p.cca2 && PAISES_195.has(p.cca2.toLowerCase())
       && p.capital && p.capital.length && p.latlng)
@@ -387,7 +388,6 @@ async function cargar() {
     }))
     .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
 
-  /* Comprobación: ni duplicadas ni faltantes */
   const codigos = paises.map(p => p.iso2);
   console.log('Países con bandera:', paises.length,
     '| Duplicados:', codigos.length - new Set(codigos).size,
@@ -422,7 +422,6 @@ async function cargar() {
     return { el, lat, lon, tam, dibujo: !!DIBUJOS[tipo] };
   });
 
-  /* Isla solo para los países insulares de los 195 */
   const ISLAS = new Set(['cv','st','mu','sc','km','mv','sg',
     'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
     'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','lk','mt','cy','is','ie','gb','nz','au','mg']);
@@ -474,6 +473,11 @@ function dibujar() {
     proyeccion.scale(escala).translate([ancho/2, alto/2]);
     gAtmosfera.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala + 4);
     gLuz.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala);
+    /* El contenedor de nubes sigue exactamente al círculo del planeta */
+    capaNubes.style.left = (ancho/2 - escala) + 'px';
+    capaNubes.style.top = (alto/2 - escala) + 'px';
+    capaNubes.style.width = (escala * 2) + 'px';
+    capaNubes.style.height = (escala * 2) + 'px';
     gOceano.attr('d', camino({type:'Sphere'}));
     gCosta1.selectAll('path').attr('d', camino);
     gCosta2.selectAll('path').attr('d', camino);
