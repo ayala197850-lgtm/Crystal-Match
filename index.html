@@ -126,34 +126,3 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 </div></div>
 <div id="confetti"></div><div id="black"></div>
 <script>
-const PRUEBA=true,COLS=7,ROWS=10;
-const COLORS=['#2196f3','#f44336','#ffeb3b','#4caf50','#ce93d8','#9c27b0'];
-const SHAPES=[
-Array(10).fill("#######"),
-[".#####.",...Array(8).fill("#######"),".#####."],
-["###.###",...Array(8).fill("#######"),"###.###"],
-["#######",".#####.",".#####.","#######","#######","#######","#######",".#####.",".#####.","#######"],
-["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
-["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
-const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
-const CIUDADES=[null,
-{nombre:'Madrid',pais:'España',codigo:'es',x:37.5,y:35},
-{nombre:'Lisboa',pais:'Portugal',codigo:'pt',x:35.5,y:35.5},
-{nombre:'París',pais:'Francia',codigo:'fr',x:44.5,y:26},
-{nombre:'Londres',pais:'Reino Unido',codigo:'gb',x:41,y:22},
-{nombre:'Berlín',pais:'Alemania',codigo:'de',x:48,y:23},
-{nombre:'Roma',pais:'Italia',codigo:'it',x:48,y:33},
-{nombre:'Atenas',pais:'Grecia',codigo:'gr',x:52,y:34},
-{nombre:'Ankara',pais:'Turquía',codigo:'tr',x:54,y:32},
-{nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:51,y:42},
-{nombre:'Moscú',pais:'Rusia',codigo:'ru',x:62,y:16}];
-const TRAMOS={
-1:[['tierra',[[36.5,35.3]]]],
-2:[['tierra',[[37,33]]],['agua',[[39.5,30.5]]],['tierra',[[42,27.5]]]],
-3:[['tierra',[[43.5,24]]],['agua',[[42.5,23]]],['tierra',[]]],
-4:[['tierra',[[42,23.5]]],['agua',[[43,24.5]]],['tierra',[[44.5,26],[46.5,24.5]]]],
-5:[['tierra',[[48.5,26],[48.3,29]]]],
-6:[['tierra',[[49.5,34]]],['agua',[[50.5,35.5],[51.5,34.5]]],['tierra',[]]],
-7:[['tierra',[[52.5,33]]],['agua',[[53.5,32]]],['tierra',[]]],
-8:[['tierra',[[54.5,34.5]]],['agua',[[53.5,38],[52,40.5]]],['tierra',[]]],
-9:[['tierra',[[52,40.5]]],['agua',[[53.5,38],[54.5,34.5]]],['tierra',[[54,32],[56,25],[59,20]]]]};
