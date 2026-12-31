@@ -29,6 +29,8 @@ h1,#goal{display:none}
 .sieteFoto{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #00000055)}
 .cell.off{visibility:hidden;pointer-events:none}
 .cell.juntas{transform:scale(1.18);z-index:5;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.cell.titila{animation:titila .18s ease-in-out 6 alternate;z-index:6}
+@keyframes titila{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.3);filter:brightness(2.2) drop-shadow(0 0 18px #ffd700)}}
 .cell.boom{transform:scale(1.8) rotate(25deg);opacity:0;z-index:5}
 .spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;animation:fly .65s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}}
@@ -61,26 +63,23 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #loseBotones{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #loseBotones button{font-size:19px;padding:14px 26px}
 #btnReintentar{background:linear-gradient(#a5d6a7,#43a047);border-color:#2e7d32;color:#fff}
-#traga{position:fixed;inset:0;z-index:70;display:none;background:#2a0a4acc;align-items:center;justify-content:center;touch-action:none}
-#tragaInner{position:relative;height:100dvh;width:min(100vw,75dvh)}
+#traga{position:fixed;inset:0;z-index:70;display:none;background:#2a0a4a;align-items:center;justify-content:center;touch-action:none}
+#tragaInner{position:relative;width:min(100vw,100dvh);aspect-ratio:1}
 #tragaInner.festejo{animation:festejo .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes festejo{0%{transform:scale(.4) rotate(-5deg);opacity:0}60%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:scale(1)}}
-#superBonus{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:5;font-size:clamp(34px,10vw,72px);font-weight:700;white-space:nowrap;color:#ffc107;-webkit-text-stroke:2px #7b1fa2;text-shadow:0 4px 0 #7b1fa2,0 0 30px #ffd700;display:none;animation:superPulsa .6s ease-in-out infinite alternate;pointer-events:none}
-@keyframes superPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.1)}}
 #tragaInner>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.rodillo{position:absolute;top:40.5%;width:17%;height:15.5%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:inset 0 8px 14px #0004,inset 0 -8px 14px #0004;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
-#rod0{left:20%}#rod1{left:41.5%}#rod2{left:63%}
+/* Rodillos llenando toda la ventana de la máquina */
+.rodillo{position:absolute;top:39.5%;width:20.5%;height:27%;background:linear-gradient(180deg,#e8e4f2,#ffffff 30%,#ffffff 70%,#d9d2ea);overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#rod0{left:18%}#rod1{left:40%}#rod2{left:62%}
 .tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
 .simbolo{width:100%;height:100%;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center}
-.simbolo img{width:96%;height:96%;object-fit:contain;pointer-events:none}
-#palancaZona{position:absolute;left:82%;top:30%;width:17%;height:34%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
-#palanca{position:absolute;left:50%;top:6%;width:14%;height:58%;transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
-#palanca .barra{position:absolute;left:50%;bottom:0;width:34%;height:100%;transform:translateX(-50%);background:linear-gradient(90deg,#8d6e00,#ffd54f,#8d6e00);border-radius:99px}
-#palanca .bola{position:absolute;left:50%;top:-16%;width:340%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935 55%,#8e0000);box-shadow:0 4px 10px #0007,inset 0 -4px 8px #0005}
-#tragaMsg{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:8px 24px;font-size:clamp(18px,5vw,28px);font-weight:700;color:#7b1fa2;white-space:nowrap;box-shadow:0 6px 18px #0006;display:none;pointer-events:none}
-#tragaBotones{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;gap:12px}
-#tragaBotones button{font-size:20px;padding:13px 28px}
-#btnCerrarTraga{background:linear-gradient(#ce93d8,#7b1fa2);border-color:#ffc107;color:#fff}
+.simbolo img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+/* Palanca: una sola, exactamente sobre la de la foto */
+#palancaZona{position:absolute;left:83%;top:31%;width:16%;height:36%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;z-index:4}
+#palanca{position:absolute;left:50%;top:4%;width:12%;height:62%;transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
+#palanca .barra{position:absolute;left:50%;bottom:0;width:42%;height:100%;transform:translateX(-50%);background:linear-gradient(90deg,#616161,#f5f5f5,#616161);border-radius:99px}
+#palanca .bola{position:absolute;left:50%;top:-14%;width:430%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935 55%,#8e0000);box-shadow:0 4px 10px #0007,inset 0 -4px 8px #0005}
+#tragaMsg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:8px 24px;font-size:clamp(18px,5vw,28px);font-weight:700;color:#7b1fa2;white-space:nowrap;box-shadow:0 6px 18px #0006;display:none;pointer-events:none;z-index:5}
 #confetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
@@ -155,13 +154,11 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 </div></div></div>
 <div id="traga"><div id="tragaInner">
 <img src="tragaperra.jpg" alt="">
-<div id="superBonus">🎰 SUPERBONUS 🎰</div>
 <div class="rodillo" id="rod0"><div class="tira"></div></div>
 <div class="rodillo" id="rod1"><div class="tira"></div></div>
 <div class="rodillo" id="rod2"><div class="tira"></div></div>
 <div id="palancaZona"><div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
 <div id="tragaMsg"></div>
-<div id="tragaBotones"><button id="btnCerrarTraga" onclick="cerrarTraga()">Volver al juego</button></div>
 </div></div>
 <div id="mapa"><div id="escenaGlobo"></div><div id="banderasGlobo"></div><div id="nombrePais"></div><div id="toca">👆 Tocá para seguir</div></div>
 <div id="confetti"></div><div id="black"></div>
@@ -199,15 +196,12 @@ return rod});rodillos.forEach(pintarRodillo)}
 function pintarRodillo(rod){const h=rod.el.clientHeight||100,p=((rod.pos%7)+7)%7;
 rod.tira.style.transform=`translate3d(0,${-p*h}px,0)`}
 function abrirTraga(){modoBonus=false;
-document.getElementById('superBonus').style.display='none';
 document.getElementById('traga').style.display='flex';
 document.getElementById('tragaMsg').style.display='none';
 if(!rodillos.length)crearRodillos();else rodillos.forEach(pintarRodillo)}
-/* SUPERBONUS: tres sietes juntos, tragaperra gigante y 3 tiros */
 function abrirSuperBonus(){modoBonus=true;tirosBonus=3;
 const inner=document.getElementById('tragaInner');
 document.getElementById('traga').style.display='flex';
-document.getElementById('superBonus').style.display='block';
 inner.classList.remove('festejo');void inner.offsetWidth;
 inner.classList.add('festejo');
 if(!rodillos.length)crearRodillos();else rodillos.forEach(pintarRodillo);
@@ -215,10 +209,9 @@ lluviaConfeti();buzz([100,60,100,60,100,60,250]);
 const msg=document.getElementById('tragaMsg');
 msg.textContent='🎰 ¡777! Tenés 3 tiros, tirá de la palanca';
 msg.style.display='block'}
-async function cerrarTraga(){if(jugando)return;
-if(modoBonus&&tirosBonus>0)return;
+/* Vuelve sola al juego, sin botón */
+async function volverAlJuego(){
 document.getElementById('traga').style.display='none';
-document.getElementById('superBonus').style.display='none';
 const eraBonus=modoBonus;modoBonus=false;
 if(eraBonus&&coincidencias>=3){busy=true;await cartelNivel()}}
 function girar(){if(jugando)return;
@@ -252,17 +245,17 @@ else if(f[0]===f[1]&&f[1]===f[2]){premio=1000;texto='🎉 ¡Tres iguales! +1.000
 else if(f.filter(g=>g===SIETE).length===2){premio=500;texto='😱 ¡Casi! Dos sietes +500'}
 else texto='🍀 Sin premio';
 if(premio){score+=premio;draw();lluviaConfeti();buzz([80,60,80,60,200])}
-if(modoBonus){
-texto+=tirosBonus>0?` · Te quedan ${tirosBonus} tiro${tirosBonus>1?'s':''}`
-:' · Fin del SUPERBONUS, tocá Volver'}
-else if(!premio)texto='🍀 Tirá de la palanca otra vez';
-const msg=document.getElementById('tragaMsg');msg.textContent=texto;msg.style.display='block'}
+if(modoBonus&&tirosBonus>0)
+texto+=` · Te quedan ${tirosBonus} tiro${tirosBonus>1?'s':''}`;
+else if(!modoBonus&&!premio)texto='🍀 Tirá de la palanca otra vez';
+const msg=document.getElementById('tragaMsg');msg.textContent=texto;msg.style.display='block';
+if(modoBonus&&tirosBonus<=0)setTimeout(volverAlJuego,2200)}
 (function(){const zona=document.getElementById('palancaZona'),pal=document.getElementById('palanca');
 let id=null,y0=0,recorrido=0,disparo=false;
-const poner=f=>{pal.style.transform=`translateX(-50%) translateY(${f*55}%) scaleY(${1-f*.25})`};
+const poner=f=>{pal.style.transform=`translateX(-50%) translateY(${f*70}%) scaleY(${1-f*.3})`};
 zona.addEventListener('pointerdown',e=>{if(jugando||id!==null)return;e.preventDefault();
 try{zona.setPointerCapture(e.pointerId)}catch(_){}
-id=e.pointerId;y0=e.clientY;recorrido=zona.clientHeight*.55;disparo=false;
+id=e.pointerId;y0=e.clientY;recorrido=zona.clientHeight*.5;disparo=false;
 pal.style.transition='none';buzz(15)});
 zona.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.preventDefault();
 const f=Math.max(0,Math.min(1,(e.clientY-y0)/recorrido));poner(f);
@@ -327,14 +320,31 @@ function pintarArrastre(){if(pintando||!drag||drag.target<0)return;pintando=true
 window.addEventListener('pointermove',e=>{if(MAPA.style.display==='block'||!drag||busy||e.pointerId!==drag.id)return;e.preventDefault();let mx=e.clientX-drag.x,my=e.clientY-drag.y;if(drag.target<0){if(Math.max(Math.abs(mx),Math.abs(my))<6)return;let a=drag.i;if(Math.abs(mx)>Math.abs(my)){drag.dx=mx>0?1:-1;drag.dy=0;if((drag.dx>0&&a%COLS>=COLS-1)||(drag.dx<0&&a%COLS<=0))return;drag.target=a+drag.dx}else{drag.dy=my>0?1:-1;drag.dx=0;if((drag.dy>0&&a>=COLS*(ROWS-1))||(drag.dy<0&&a<COLS))return;drag.target=a+drag.dy*COLS}if(!on(drag.target)){drag.target=-1;drag.dx=0;drag.dy=0;return}cells[drag.i].style.transition='none';cells[drag.target].style.transition='none';cells[drag.i].style.zIndex=6;cells[drag.target].style.zIndex=5;buzz(10)}drag.prog=Math.max(0,Math.min(1,(drag.dx?mx*drag.dx:my*drag.dy)/step()));pintarArrastre()},{passive:false});
 async function soltar(cancelado){if(!drag)return;let d=drag;drag=null;if(d.target<0||busy)return;busy=true;let a=d.i,i=d.target,s=step();let volver=async()=>{const desde=d.prog,rebotes=[1,-0.38,0.22,-0.12,0.06,-0.03,0],tiempos=[0,0.34,0.52,0.68,0.81,0.91,1],animar=(el,signo)=>el.animate(rebotes.map((f,k)=>({transform:`translate3d(${signo*d.dx*s*desde*f}px,${signo*d.dy*s*desde*f}px,0)`,offset:tiempos[k],easing:k%2?'ease-out':'ease-in'})),{duration:720,fill:'forwards'});cells[a].style.transition='none';cells[i].style.transition='none';const anims=[animar(cells[a],1),animar(cells[i],-1)];await Promise.all(anims.map(an=>an.finished.catch(()=>{})));anims.forEach(an=>an.cancel());cells[a].style.transform='';cells[i].style.transform='';cells[a].style.transition='';cells[i].style.transition='';cells[a].style.zIndex='';cells[i].style.zIndex=''};if(cancelado||d.prog<.25){await volver();busy=false;return}cells[a].style.transition='transform .18s ease-out';cells[i].style.transition='transform .18s ease-out';cells[a].style.transform=`translate3d(${d.dx*s}px,${d.dy*s}px,0)`;cells[i].style.transform=`translate3d(${-d.dx*s}px,${-d.dy*s}px,0)`;await wait(190);[board[a],board[i]]=[board[i],board[a]];if(!matches().size){[board[a],board[i]]=[board[i],board[a]];d.prog=1;buzz([35,50,35]);await volver();busy=false;return}moves--;draw();await wait(240);await resolve();
 if(superBonusPendiente){superBonusPendiente=false;busy=false;
-await wait(400);abrirSuperBonus();return}
+await wait(300);abrirSuperBonus();return}
 if(coincidencias>=3){await cartelNivel();return}
 busy=false;if(moves<=0){await wait(500);cartelPerdiste()}}
 window.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)soltar(false)});window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)soltar(true)});
 function matches(){let m=new Set();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){let i=r*COLS+c;if(board[i]>=0&&board[i]===board[i+1]&&board[i]===board[i+2]){m.add(i);m.add(i+1);m.add(i+2)}}for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){let i=r*COLS+c;if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m.add(i+COLS);m.add(i+2*COLS)}}return m}
-async function resolve(){let m=matches(),combo=1;while(m.size){coincidencias++;
-if([...m].some(i=>board[i]===SIETE))superBonusPendiente=true;
-score+=m.size*50*combo;luces(combo);combo++;draw();m.forEach(i=>cells[i].classList.add('juntas'));await wait(300);buzz(45+combo*25);m.forEach(i=>{let d=cells[i];d.classList.remove('juntas');d.classList.add('boom');for(let k=0;k<8;k++){let s=document.createElement('span');s.className='spark';let col=COLORS[Math.floor(Math.random()*COLORS.length)];s.style.background=col;s.style.boxShadow='0 0 12px '+col;s.style.setProperty('--x',(Math.random()*130-65)+'px');s.style.setProperty('--y',(Math.random()*130-65)+'px');d.appendChild(s)}for(let k=0;k<4;k++){let r=document.createElement('span');r.className='ray';r.style.setProperty('--a',(k*90+Math.random()*40)+'deg');r.style.transform='rotate(var(--a))';d.appendChild(r)}});await wait(430);let fall={};for(let c=0;c<COLS;c++){let surv=[];for(let r=ROWS-1;r>=0;r--){let i=r*COLS+c;if(on(i)&&!m.has(i))surv.push({g:board[i],from:r})}let rows=[];for(let r=0;r<ROWS;r++)if(shape[r][c]==='#')rows.push(r);let news=rows.length-surv.length;for(let k=rows.length-1;k>=0;k--){let r=rows[k],i=r*COLS+c;if(k>=news){let s=surv[rows.length-1-k];board[i]=s.g;if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}else{board[i]=rnd();fall[i]={d:news-k,nuevo:true}}}}draw();Object.entries(fall).forEach(([i,f])=>{let d=cells[i];d.style.transition='none';d.style.transform=`translate3d(0,${-f.d*step()}px,0)`;if(f.nuevo)d.style.opacity='0'});void B.offsetHeight;Object.keys(fall).forEach(i=>{let d=cells[i];d.style.transition='';d.style.transform='';d.style.opacity='1'});await wait(360);m=matches()}}
+async function resolve(){let m=matches(),combo=1;
+while(m.size){coincidencias++;
+const haySietes=[...m].some(i=>board[i]===SIETE);
+if(haySietes)superBonusPendiente=true;
+score+=m.size*50*combo;luces(combo);combo++;draw();
+if(haySietes){m.forEach(i=>cells[i].classList.add('titila'));
+buzz([80,60,80,60,80]);await wait(1100)}
+else{m.forEach(i=>cells[i].classList.add('juntas'));await wait(300)}
+buzz(45+combo*25);
+m.forEach(i=>{let d=cells[i];d.classList.remove('juntas','titila');
+d.classList.add('boom');
+for(let k=0;k<8;k++){let s=document.createElement('span');s.className='spark';let col=COLORS[Math.floor(Math.random()*COLORS.length)];s.style.background=col;s.style.boxShadow='0 0 12px '+col;s.style.setProperty('--x',(Math.random()*130-65)+'px');s.style.setProperty('--y',(Math.random()*130-65)+'px');d.appendChild(s)}
+for(let k=0;k<4;k++){let r=document.createElement('span');r.className='ray';r.style.setProperty('--a',(k*90+Math.random()*40)+'deg');r.style.transform='rotate(var(--a))';d.appendChild(r)}});
+await wait(430);let fall={};
+for(let c=0;c<COLS;c++){let surv=[];for(let r=ROWS-1;r>=0;r--){let i=r*COLS+c;if(on(i)&&!m.has(i))surv.push({g:board[i],from:r})}let rows=[];for(let r=0;r<ROWS;r++)if(shape[r][c]==='#')rows.push(r);let news=rows.length-surv.length;for(let k=rows.length-1;k>=0;k--){let r=rows[k],i=r*COLS+c;if(k>=news){let s=surv[rows.length-1-k];board[i]=s.g;if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}else{board[i]=rnd();fall[i]={d:news-k,nuevo:true}}}}
+draw();Object.entries(fall).forEach(([i,f])=>{let d=cells[i];d.style.transition='none';d.style.transform=`translate3d(0,${-f.d*step()}px,0)`;if(f.nuevo)d.style.opacity='0'});
+void B.offsetHeight;Object.keys(fall).forEach(i=>{let d=cells[i];d.style.transition='';d.style.transform='';d.style.opacity='1'});
+await wait(360);
+if(haySietes)break;
+m=matches()}}
 init();
 </script>
 </body>
