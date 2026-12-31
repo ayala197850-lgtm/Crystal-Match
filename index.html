@@ -221,21 +221,18 @@ let s=6+Math.random()*8;p.style.width=s+'px';p.style.height=s*.6+'px';
 p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];
 p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';
 C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
-
-/* ================= EL GLOBO TERRÁQUEO ================= */
 const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
-/* Cámara: vista general = globo completo / vista cercana = personaje grande */
 const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46;
-const escalaCercana=()=>Math.min(anchoG,altoG)*1.45;
+/* Zoom cercano más fuerte, como pediste en el video */
+const escalaCercana=()=>Math.min(anchoG,altoG)*2.1;
 let escalaG=escalaGeneral();
 const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
 const escalaMaxG=()=>Math.min(anchoG,altoG)*3.4;
 const proyeccion=d3.geoOrthographic().scale(escalaG)
 .translate([anchoG/2,altoG/2]).rotate([3.7,-40.4]).clipAngle(90).precision(0.1);
 const caminoG=d3.geoPath(proyeccion);
-/* Zoom suave de cámara, sin saltos */
 function animarZoom(hasta,duracion){
 return new Promise(res=>{
 const desde=escalaG,t0=performance.now();
@@ -614,7 +611,6 @@ document.getElementById('huellas').innerHTML='';
 posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
 V.classList.remove('lancha','caminando');
 V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
-/* 1) Vista general: el globo completo */
 escalaG=escalaGeneral();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
@@ -622,15 +618,13 @@ M.style.display='block';dibujarGlobo();posicionarViajero();
 V.style.visibility='hidden';
 await wait(200);K.style.opacity='0';await wait(900);
 V.style.visibility='visible';posicionarViajero();
-/* 2) La cámara se acerca suave al personaje */
-await animarZoom(escalaCercana(),1600);
+/* Zoom más fuerte, suave */
+await animarZoom(escalaCercana(),1800);
 await wait(350);
-/* 3) Camina de cerca, cámara siguiéndolo */
 await caminar(CIUDADES[level],CIUDADES[level+1]);
 buzz([80,60,180]);
 await wait(900);
-/* 4) La cámara se aleja suave: globo completo otra vez */
-await animarZoom(escalaGeneral(),1700);
+/* Queda agrandado así: NO se achica de vuelta */
 const toca=document.getElementById('toca');toca.style.display='block';
 await new Promise(r=>{M.onclick=()=>{
 if(Date.now()-ultimoArrastre<350)return;
