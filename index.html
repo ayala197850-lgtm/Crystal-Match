@@ -73,6 +73,14 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 .paisG{stroke:#ffffff;stroke-width:1.15;stroke-linejoin:round}
 .fronteras{fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .rio{fill:none;stroke:#1fb6f5;stroke-width:2.9;stroke-linecap:round}
+/* RUTA: línea discontinua de segmentos alargados,
+   línea, espacio, línea, espacio. Sin puntos redondos. */
+.rutaHecha{fill:none;stroke:#90a4ae;stroke-width:3.5;
+stroke-dasharray:14 10;stroke-linecap:butt;opacity:.85}
+.rutaActual{fill:none;stroke:#ff5722;stroke-width:4.5;
+stroke-dasharray:14 10;stroke-linecap:butt}
+.rutaBorde{fill:none;stroke:#ffffff;stroke-width:7.5;
+stroke-dasharray:14 10;stroke-linecap:butt;opacity:.9}
 #banderasGlobo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .numeroG{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500;contain:layout style}
 .numeroG .circulo{position:absolute;left:-11px;top:-11px;width:22px;height:22px;
@@ -92,15 +100,8 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:700;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-#viajero{position:absolute;left:0;top:0;z-index:650;width:40px;height:76px;visibility:hidden;transform:translate(-50%,-92%);background-size:400% 100%;background-repeat:no-repeat;background-position:33.333% 0;transition:opacity .3s;pointer-events:none;will-change:transform,background-position;transform:translateZ(0)}
-#viajero.caminando{animation:frames .55s steps(4) infinite}
-@keyframes frames{from{background-position:0 0}to{background-position:133.333% 0}}
-.huella{position:absolute;left:0;top:0;z-index:640;font-size:13px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none;animation:huella 2.4s ease forwards}
-@keyframes huella{to{opacity:0}}
 @media (max-width:768px){
 #toca{font-size:17px;padding:9px 20px;bottom:24px}
-#viajero{width:34px;height:65px}
-.huella{font-size:11px}
 .numeroG .circulo{width:19px;height:19px;left:-9.5px;top:-9.5px;font-size:10px}
 .numeroG.actual .circulo{width:24px;height:24px;left:-12px;top:-12px;font-size:12px}
 }
@@ -126,7 +127,7 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 <button class="tool"><span class="cuenta">×5</span><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span></button>
 </div></div>
 <p id="msg"></p>
-<button id="btnReiniciar" onclick="completados.clear();localStorage.removeItem('paisesCompletados');level=1;init()">↻ Empezar de nuevo</button>
+<button id="btnReiniciar" onclick="completados.clear();localStorage.removeItem('paisesCompletados');level=1;rutasHechas=[];init()">↻ Empezar de nuevo</button>
 </div>
 <div id="win"><div id="winInner"><img src="plantilla.webp" alt=""><div id="winNum">1</div></div></div>
 <div id="lose">
@@ -144,8 +145,6 @@ animation:numeroPulsa 1s ease-in-out infinite alternate}
 <div id="mapa">
 <div id="escenaGlobo"></div>
 <div id="banderasGlobo"></div>
-<div id="huellas"></div>
-<div id="viajero"></div>
 <div id="toca">👆 Tocá para seguir</div>
 </div>
 <div id="confetti"></div><div id="black"></div>
@@ -191,10 +190,9 @@ const TRAMOS={
 9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
-let caminanteURL='',viajando=false;
+let viajando=false,rutasHechas=[],rutaEnCurso=null;
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
-const VIAJERO=document.getElementById('viajero');
 const step=()=>((B.clientWidth-20)/COLS)+2;
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -241,8 +239,6 @@ gradLuzG.append('stop').attr('offset','100%').attr('stop-color','#02182e').attr(
 const gAtmosfera=svgG.append('circle').attr('fill','none')
 .attr('stroke','#8fe3ff').attr('stroke-width','10').attr('opacity','0.35');
 const gOceano=svgG.append('path').attr('class','oceano');
-/* Cada capa es UN SOLO dibujo, no uno por país:
-   de casi 900 dibujos por cuadro a unos 11 */
 const pCosta=svgG.append('path').attr('class','costa')
 .attr('stroke-width','7').attr('opacity','0.55');
 const pRelieve=svgG.append('path').attr('class','relieve')
@@ -253,6 +249,10 @@ const pPaises=ROSAS.map(c=>svgG.append('path')
 .attr('class','paisG').attr('fill',c));
 const pRios=svgG.append('path').attr('class','rio');
 const gFronteras=svgG.append('path').attr('class','fronteras');
+/* Rutas discontinuas: las hechas en gris, la actual destacada */
+const pRutaHecha=svgG.append('path').attr('class','rutaHecha');
+const pRutaBorde=svgG.append('path').attr('class','rutaBorde');
+const pRutaActual=svgG.append('path').attr('class','rutaActual');
 const gLuz=svgG.append('circle').attr('fill','url(#gradLuz)').attr('pointer-events','none');
 let geoTierra=null,geoRosas=null,geoRios=null;
 for(let i=0;i<46;i++){const s=document.createElement('div');
@@ -291,8 +291,6 @@ nubesG.push({el,lat:-55+Math.random()*115,lon:-180+Math.random()*360,
 tam:90+Math.random()*90,deriva:0.008+Math.random()*0.012})}
 let cuadroNube=0;
 function dibujarNubesG(){
-/* Durante el viaje las nubes se pausan: todo el
-   rendimiento va para el niño y el mapa */
 if(MAPA.style.display!=='block'||viajando){
 requestAnimationFrame(dibujarNubesG);return}
 if(cuadroNube++%2){requestAnimationFrame(dibujarNubesG);return}
@@ -364,7 +362,6 @@ paisesG=datos.filter(p=>p.cca2&&PAISES_195.has(p.cca2.toLowerCase())
 capital:p.capital[0],iso2:p.cca2.toLowerCase(),isoNum:p.ccn3,
 lat:p.latlng[0],lon:p.latlng[1]}));
 construirRuta();
-/* Toda la tierra junta en un solo dibujo por capa */
 const poligonos=r=>r.geometry.type==='Polygon'
 ?[r.geometry.coordinates]:r.geometry.coordinates;
 geoTierra={type:'MultiPolygon',
@@ -372,10 +369,13 @@ coordinates:rasgos.flatMap(poligonos)};
 geoRosas=ROSAS.map((_,k)=>({type:'MultiPolygon',
 coordinates:rasgos.filter((r,i)=>i%ROSAS.length===k).flatMap(poligonos)}));
 geoRios={type:'MultiLineString',coordinates:RIOS};
-crearNumeros();dibujarGlobo()})();
-function crearNumeros(){
+crearNumeros(false);dibujarGlobo()})();
+/* Números: completados en gris permanente.
+   El destino solo aparece cuando la línea llega. */
+function crearNumeros(mostrarDestino){
 numerosG.forEach(n=>n.el.remove());numerosG=[];
-for(let idx=1;idx<CIUDADES.length&&idx<=level+1;idx++){
+const hasta=mostrarDestino?level+1:level;
+for(let idx=1;idx<CIUDADES.length&&idx<=hasta;idx++){
 const c=CIUDADES[idx];
 const el=document.createElement('div');
 el.className='numeroG'+(idx<=level?' completado':' actual');
@@ -388,11 +388,10 @@ if(cuadroG)return;cuadroG=true;
 requestAnimationFrame(()=>{cuadroG=false;
 anchoG=innerWidth;altoG=innerHeight;
 escalaG=Math.max(escalaMinG(),Math.min(escalaMaxima(),escalaG));
-/* Solo se toca lo que cambió */
 if(anchoG!==anchoAnt||altoG!==altoAnt){
 anchoAnt=anchoG;altoAnt=altoG;
 svgG.attr('viewBox',`0 0 ${anchoG} ${altoG}`)}
-if(escalaG!==escalaAnt||anchoG!==anchoAnt){
+if(escalaG!==escalaAnt){
 escalaAnt=escalaG;
 gAtmosfera.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG+4);
 gLuz.attr('cx',anchoG/2).attr('cy',altoG/2).attr('r',escalaG)}
@@ -406,6 +405,14 @@ for(let k=0;k<ROSAS.length;k++)
 pPaises[k].attr('d',caminoG(geoRosas[k]));
 pRios.attr('d',caminoG(geoRios))}
 if(mallaFronteras)gFronteras.attr('d',caminoG(mallaFronteras));
+/* Rutas discontinuas ya recorridas, en gris */
+pRutaHecha.attr('d',rutasHechas.length?
+caminoG({type:'MultiLineString',coordinates:rutasHechas}):null);
+/* Ruta que se está dibujando ahora */
+const dRuta=rutaEnCurso&&rutaEnCurso.length>1?
+caminoG({type:'LineString',coordinates:rutaEnCurso}):null;
+pRutaBorde.attr('d',dRuta);
+pRutaActual.attr('d',dRuta);
 const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
 for(const n of numerosG){
 const ver=d3.geoDistance([n.lon,n.lat],centro)<=Math.PI/2-0.02;
@@ -433,85 +440,46 @@ let k=90/escalaG;
 let lambda=rotInicio[0]+(e.clientX-posInicio.x)*k;
 let phi=Math.max(-85,Math.min(85,rotInicio[1]-(e.clientY-posInicio.y)*k));
 if(Math.abs(e.clientX-posInicio.x)+Math.abs(e.clientY-posInicio.y)>6)arrastro=true;
-proyeccion.rotate([lambda,phi]);dibujarGlobo();posicionarViajero()}});
+proyeccion.rotate([lambda,phi]);dibujarGlobo()}});
 const soltarPuntero=e=>{punteros.delete(e.pointerId);pinchDist=0;rotInicio=null;
 if(arrastro)ultimoArrastre=Date.now()};
 MAPA.addEventListener('pointerup',soltarPuntero);
 MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 escalaG*=Math.exp(-e.deltaY*.0015);dibujarGlobo()},{passive:false});
-let posViajero=null;
-function posicionarViajero(){
-if(!posViajero||viajando)return;
-const rot=proyeccion.rotate(),centro=[-rot[0],-rot[1]];
-if(d3.geoDistance([posViajero.lon,posViajero.lat],centro)>Math.PI/2){
-VIAJERO.style.visibility='hidden';return}
-const xy=proyeccion([posViajero.lon,posViajero.lat]);
-VIAJERO.style.left=xy[0]+'px';VIAJERO.style.top=xy[1]+'px'}
-function ponerModo(modo){
-VIAJERO.classList.add('caminando');
-VIAJERO.style.transform='translate(-50%,-92%)';
-if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')'}
-function recorrer(pts,modo){return new Promise(res=>{
-const H=document.getElementById('huellas');
-const curva=t=>{const n=pts.length-1;
-const f=Math.min(t*n,n-.0001),i=Math.floor(f),u=f-i;
-const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,n)];
-const cr=(A,B,C,D)=>.5*(2*B+(-A+C)*u+(2*A-5*B+4*C-D)*u*u+(-A+3*B-3*C+D)*u*u*u);
-return{lat:cr(p0.lat,p1.lat,p2.lat,p3.lat),lon:cr(p0.lon,p1.lon,p2.lon,p3.lon)}};
-let dist=0;for(let i=1;i<pts.length;i++)
+/* Dibuja progresivamente la línea discontinua
+   desde el país completado hasta el siguiente.
+   Sin hombrecito, sin vehículos, sin efectos. */
+function dibujarRuta(a,b){return new Promise(res=>{
+const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
+let pts=[{lat:a.lat,lon:a.lon}];
+for(const t of tramos)for(const p of t[1])pts.push({lat:p[0],lon:p[1]});
+pts.push({lat:b.lat,lon:b.lon});
+/* Puntos de la ruta, calculados una sola vez */
+const N=90,linea=[];
+let dist=0;
+for(let i=1;i<pts.length;i++)
 dist+=Math.hypot(pts[i].lon-pts[i-1].lon,pts[i].lat-pts[i-1].lat);
-const dur=Math.max(1600,dist*420);
-const velocidad=dist/(dur/1000);
-const ciclo=Math.max(0.32,Math.min(0.85,1.6/(velocidad+0.6)));
-VIAJERO.style.animationDuration=ciclo+'s';
-/* Durante el viaje el niño está siempre en el centro:
-   no se recalcula su posición, solo se mueve el mapa
-   y el balanceo del cuerpo con la placa gráfica */
-VIAJERO.style.left='50%';VIAJERO.style.top='50%';
-let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false;
+for(let i=0;i<=N;i++){
+const f=i/N*(pts.length-1),k=Math.min(Math.floor(f),pts.length-2),u=f-k;
+const interp=d3.geoInterpolate(
+[pts[k].lon,pts[k].lat],[pts[k+1].lon,pts[k+1].lat]);
+linea.push(interp(u))}
+const dur=Math.max(1400,dist*380);
+let t0=null;
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
 let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-let pos=curva(e);posViajero=pos;
-if(pos.lon>antes.lon+.001)volteado=true;
-if(pos.lon<antes.lon-.001)volteado=false;
-const paso=(t-t0)/1000*7.5;
-const sube=Math.abs(Math.sin(paso))*-3.2;
-const balanceo=Math.sin(paso)*2.4;
-VIAJERO.style.transform=
-`translate3d(calc(-50% + ${balanceo}px),calc(-92% + ${sube}px),0) `+
-`rotate(${Math.sin(paso)*2.2}deg)`+(volteado?' scaleX(-1)':'');
-antes=pos;
-proyeccion.rotate([-pos.lon,-pos.lat]);
+const hasta=Math.max(2,Math.round(e*N));
+rutaEnCurso=linea.slice(0,hasta);
+const punta=linea[hasta-1];
+proyeccion.rotate([-punta[0],-punta[1]]);
 dibujarGlobo();
-VIAJERO.style.visibility='visible';
-if(t-ultima>450&&p<1){ultima=t;lado=-lado;
-let h=document.createElement('div');h.className='huella';
-h.textContent='👣';
-h.style.left='calc(50% + '+(lado*10)+'px)';h.style.top='50%';
-H.appendChild(h);setTimeout(()=>h.remove(),2500)}
-if(p<1)requestAnimationFrame(frame);else res()}
+if(p<1)requestAnimationFrame(frame);
+else{rutasHechas.push(linea);rutaEnCurso=null;res()}}
 requestAnimationFrame(frame)})}
-async function caminar(a,b){
-const tramos=TRAMOS[level]||tramosAutomaticos(a,b);
-let actual={lat:a.lat,lon:a.lon};
-ponerModo('tierra');
-viajando=true;
-for(let i=0;i<tramos.length;i++){
-let pts=[actual,...tramos[i][1].map(p=>({lat:p[0],lon:p[1]}))];
-if(i===tramos.length-1)pts.push({lat:b.lat,lon:b.lon});
-if(pts.length>1)await recorrer(pts,tramos[i][0]);
-actual=pts[pts.length-1]}
-viajando=false;
-VIAJERO.classList.remove('caminando');
-VIAJERO.style.animationDuration='';
-if(caminanteURL)VIAJERO.style.backgroundImage='url('+caminanteURL+')';
-VIAJERO.style.transform='translate(-50%,-92%)';
-posicionarViajero()}
 async function cartelNivel(){
-const W=document.getElementById('win'),K=document.getElementById('black'),
-M=MAPA,V=VIAJERO;
+const W=document.getElementById('win'),K=document.getElementById('black'),M=MAPA;
 await globoListo;
 if(CIUDADES[level]){completados.add(CIUDADES[level].codigo);
 localStorage.setItem('paisesCompletados',JSON.stringify([...completados]))}
@@ -526,20 +494,19 @@ const fin=()=>{if(!listo){listo=true;r()}};
 W.onclick=fin;setTimeout(fin,4500)});
 K.style.opacity='1';await wait(700);W.style.display='none';
 if(CIUDADES[level]&&CIUDADES[level+1]){
-crearNumeros();
-document.getElementById('huellas').innerHTML='';
-posViajero={lat:CIUDADES[level].lat,lon:CIUDADES[level].lon};
-V.classList.remove('caminando');
-V.style.opacity='1';V.style.transform='translate(-50%,-92%)';
-V.style.left='50%';V.style.top='50%';
-if(caminanteURL)V.style.backgroundImage='url('+caminanteURL+')';
+/* Primero solo los completados en gris, incluido el recién hecho */
+crearNumeros(false);
 escalaG=escalaMaxima();
 proyeccion.rotate([-CIUDADES[level].lon,-CIUDADES[level].lat]);
 punteros.clear();
 M.style.display='block';dibujarGlobo();
-V.style.visibility='visible';
 await wait(200);K.style.opacity='0';await wait(700);
-await caminar(CIUDADES[level],CIUDADES[level+1]);
+/* Se dibuja la línea discontinua hasta el siguiente país */
+viajando=true;
+await dibujarRuta(CIUDADES[level],CIUDADES[level+1]);
+viajando=false;
+/* La línea llegó: aparece el número del nuevo país, destacado */
+crearNumeros(true);dibujarGlobo();
 buzz([80,60,180]);
 await wait(900);
 const toca=document.getElementById('toca');toca.style.display='block';
@@ -547,7 +514,7 @@ await new Promise(r=>{M.onclick=()=>{
 if(Date.now()-ultimoArrastre<350)return;
 M.onclick=null;r()}});
 toca.style.display='none';K.style.opacity='1';await wait(700);
-M.style.display='none';V.style.visibility='hidden'}
+M.style.display='none'}
 level++;init();await wait(350);K.style.opacity='0'}
 function cartelPerdiste(){
 document.getElementById('loseSub').textContent='Nivel '+level+' no superado';
@@ -558,7 +525,8 @@ inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
 document.getElementById('lose').style.display='flex';buzz([120,80,120,80,250])}
 function reintentar(){document.getElementById('lose').style.display='none';init()}
 function empezarDeNuevo(){document.getElementById('lose').style.display='none';
-completados.clear();localStorage.removeItem('paisesCompletados');level=1;init()}
+completados.clear();localStorage.removeItem('paisesCompletados');
+level=1;rutasHechas=[];init()}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
@@ -663,19 +631,7 @@ void B.offsetHeight;
 Object.keys(fall).forEach(i=>{let d=cells[i];
 d.style.transition='';d.style.transform='';d.style.opacity='1'});
 await wait(360);m=matches()}}
-function quitarBlanco(c){let x=c.getContext('2d');
-let d=x.getImageData(0,0,c.width,c.height);
-for(let i=0;i<d.data.length;i+=4)
-if(d.data[i]>235&&d.data[i+1]>235&&d.data[i+2]>235)d.data[i+3]=0;
-x.putImageData(d,0,0);return c.toDataURL()}
-function prepararCaminante(){let img=new Image();
-img.onload=()=>{let c=document.createElement('canvas');
-c.width=img.width;c.height=img.height;
-c.getContext('2d').drawImage(img,0,0);
-caminanteURL=quitarBlanco(c);
-VIAJERO.style.backgroundImage='url('+caminanteURL+')'};
-img.src='caminante.webp'}
-prepararCaminante();init();
+init();
 </script>
 </body>
 </html>
