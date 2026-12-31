@@ -15,18 +15,19 @@ background:radial-gradient(ellipse at 50% 40%,#14467e 0%,#08264c 55%,#03122a 100
 #escena:active{cursor:grabbing}
 svg{width:100%;height:100%;display:block}
 .oceano{fill:url(#gradOceano)}
-.graticula{fill:none;stroke:#ffffff1c;stroke-width:.5}
 .costa{fill:none;stroke:#8becff;stroke-linejoin:round}
+.relieve{stroke:#8a5a1e;stroke-width:.6;stroke-linejoin:round}
 .playa{fill:none;stroke:#ffdf8a;stroke-width:2.4;stroke-linejoin:round}
 .pais{stroke:#ffffffb8;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
 .pais:hover{stroke:#fff;stroke-width:1.6}
 .pais.elegido{stroke:#ffd700;stroke-width:2.6}
+.textura{pointer-events:none}
 .rio{fill:none;stroke:#63dcff;stroke-width:2.6;stroke-linecap:round}
 .deco{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;line-height:1}
 .deco svg{width:100%;height:auto;display:block;overflow:visible;
-filter:drop-shadow(0 2px 2px #0006)}
+filter:drop-shadow(0 3px 3px #0007)}
 #banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:2}
+.bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500}
 .bandera .isla{position:absolute;left:-19px;bottom:-8px;width:40px;height:16px;
 border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#d8f79a 0%,#8fe04f 45%,#4e9a3d 100%);
 box-shadow:0 3px 6px #0007,inset 0 -4px 5px #2e5d3388,inset 0 2px 3px #ffffff88}
@@ -40,7 +41,7 @@ box-shadow:0 1px 3px #0008}
 .bandera img{position:absolute;left:1.5px;bottom:16px;width:26px;height:18px;
 object-fit:cover;border-radius:3px;border:1.5px solid #fff;
 box-shadow:0 3px 6px #0009}
-.nube{position:fixed;z-index:3;pointer-events:none;background:#fff;
+.nube{position:fixed;z-index:600;pointer-events:none;background:#fff;
 border-radius:999px;opacity:.96;filter:drop-shadow(0 6px 8px #0004);
 animation:flota linear infinite}
 .nube::before,.nube::after{content:'';position:absolute;background:#fff;border-radius:50%}
@@ -50,38 +51,34 @@ animation:flota linear infinite}
 .estrella{position:fixed;z-index:1;pointer-events:none;color:#fff;
 animation:brilla 2.4s ease-in-out infinite alternate}
 @keyframes brilla{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
-#brillo{position:fixed;inset:0;z-index:2;pointer-events:none;
-background:radial-gradient(ellipse 46% 42% at 38% 32%,#ffffff30 0%,transparent 60%)}
 #info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
 background:linear-gradient(180deg,#ffffff,#dff3ff);border:3px solid #7fd4f7;
 border-radius:20px;padding:10px 24px;text-align:center;color:#174a6b;
-box-shadow:0 10px 26px #0008,inset 0 2px 0 #fff;max-width:92vw;z-index:5}
+box-shadow:0 10px 26px #0008,inset 0 2px 0 #fff;max-width:92vw;z-index:700}
 #info b{font-size:23px;display:block}
 #info span{font-size:15px}
 #info img{width:36px;vertical-align:-6px;border-radius:4px;margin-right:8px;
 border:1.5px solid #fff;box-shadow:0 2px 5px #0006}
 #ayuda{position:fixed;top:14px;left:50%;transform:translateX(-50%);
 background:#00000066;color:#fff;border-radius:999px;padding:7px 18px;
-font-size:14px;white-space:nowrap;z-index:5;pointer-events:none;
+font-size:14px;white-space:nowrap;z-index:700;pointer-events:none;
 box-shadow:inset 0 1px 0 #ffffff55}
-#listaBtn{position:fixed;top:14px;right:14px;z-index:6;border:0;cursor:pointer;
+#listaBtn{position:fixed;top:14px;right:14px;z-index:701;border:0;cursor:pointer;
 background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;
 border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;
 color:#6b4a00;box-shadow:0 5px 0 #c47f00,0 8px 16px #0007;font-family:inherit}
-#listaBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c47f00}
-#lista{position:fixed;inset:0;z-index:7;background:#fffffff5;display:none;
+#lista{position:fixed;inset:0;z-index:702;background:#fffffff5;display:none;
 overflow:auto;padding:64px 16px 20px;color:#174a6b}
 #lista table{width:100%;border-collapse:collapse;font-size:14px}
 #lista td,#lista th{padding:6px 4px;border-bottom:1px solid #dbe9f3;text-align:left}
 #lista img{width:26px;border-radius:2px;vertical-align:-5px}
 #cargando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-color:#fff;font-size:22px;z-index:8;text-align:center;padding:20px;
+color:#fff;font-size:22px;z-index:800;text-align:center;padding:20px;
 background:radial-gradient(ellipse at 50% 40%,#14467e,#03122a)}
 </style>
 </head>
 <body>
 <div id="escena"></div>
-<div id="brillo"></div>
 <div id="banderas"></div>
 <div id="ayuda">🌍 Arrastrá para girar · Pellizcá o rueda para acercar</div>
 <button id="listaBtn">📋 Países</button>
@@ -94,18 +91,15 @@ for (let i = 0; i < 8; i++) {
   const n = document.createElement('div');
   n.className = 'nube';
   const w = 90 + Math.random() * 110;
-  n.style.width = w + 'px';
-  n.style.height = (w * 0.30) + 'px';
-  n.style.top = (4 + Math.random() * 82) + 'vh';
-  n.style.left = '0';
+  n.style.width = w + 'px'; n.style.height = (w * 0.30) + 'px';
+  n.style.top = (4 + Math.random() * 82) + 'vh'; n.style.left = '0';
   n.style.animationDuration = (55 + Math.random() * 55) + 's';
   n.style.animationDelay = (-Math.random() * 80) + 's';
   document.body.appendChild(n);
 }
 for (let i = 0; i < 46; i++) {
   const s = document.createElement('div');
-  s.className = 'estrella';
-  s.textContent = '✦';
+  s.className = 'estrella'; s.textContent = '✦';
   s.style.left = Math.random() * 100 + 'vw';
   s.style.top = Math.random() * 100 + 'vh';
   s.style.fontSize = (8 + Math.random() * 12) + 'px';
@@ -116,7 +110,6 @@ for (let i = 0; i < 46; i++) {
 const escena = document.getElementById('escena');
 const capaBanderas = document.getElementById('banderas');
 const info = document.getElementById('info');
-
 let ancho = innerWidth, alto = innerHeight;
 let escala = Math.min(ancho, alto) * 0.46;
 const escalaMin = () => Math.min(ancho, alto) * 0.30;
@@ -131,24 +124,42 @@ const svg = d3.select(escena).append('svg').attr('viewBox', `0 0 ${ancho} ${alto
 const defs = svg.append('defs');
 const grad = defs.append('radialGradient').attr('id','gradOceano')
   .attr('cx','42%').attr('cy','38%').attr('r','72%');
-grad.append('stop').attr('offset','0%').attr('stop-color','#2fb9f0');
+grad.append('stop').attr('offset','0%').attr('stop-color','#35c4f3');
 grad.append('stop').attr('offset','55%').attr('stop-color','#0d84d8');
 grad.append('stop').attr('offset','100%').attr('stop-color','#063f7d');
-
-const filtro = defs.append('filter').attr('id','sombraTierra')
-  .attr('x','-5%').attr('y','-5%').attr('width','110%').attr('height','110%');
-filtro.append('feDropShadow').attr('dx','0').attr('dy','5')
-  .attr('stdDeviation','5').attr('flood-color','#03294d').attr('flood-opacity','0.55');
+/* Luz y sombra de esfera: volumen sobre todo el mundo */
+const gradLuz = defs.append('radialGradient').attr('id','gradLuz')
+  .attr('cx','36%').attr('cy','30%').attr('r','75%');
+gradLuz.append('stop').attr('offset','0%').attr('stop-color','#ffffff').attr('stop-opacity','0.28');
+gradLuz.append('stop').attr('offset','45%').attr('stop-color','#ffffff').attr('stop-opacity','0');
+gradLuz.append('stop').attr('offset','82%').attr('stop-color','#02182e').attr('stop-opacity','0');
+gradLuz.append('stop').attr('offset','100%').attr('stop-color','#02182e').attr('stop-opacity','0.42');
+/* Textura pintada: grano orgánico sobre la tierra, no color plano */
+const fTex = defs.append('filter').attr('id','texturaTierra')
+  .attr('x','-2%').attr('y','-2%').attr('width','104%').attr('height','104%');
+fTex.append('feTurbulence').attr('type','fractalNoise')
+  .attr('baseFrequency','0.055 0.075').attr('numOctaves','3').attr('seed','11')
+  .attr('result','ruido');
+fTex.append('feColorMatrix').attr('in','ruido').attr('type','matrix')
+  .attr('values','0 0 0 0 0.05  0 0 0 0 0.25  0 0 0 0 0.02  0.9 0.9 0.9 0 -1.15')
+  .attr('result','grano');
+fTex.append('feComposite').attr('in','grano').attr('in2','SourceGraphic')
+  .attr('operator','in');
 
 const gAtmosfera = svg.append('circle').attr('fill','none')
   .attr('stroke','#8fe3ff').attr('stroke-width','10').attr('opacity','0.35');
 const gOceano = svg.append('path').attr('class','oceano');
-const gGraticula = svg.append('path').attr('class','graticula');
-const gCosta1 = svg.append('g');
-const gCosta2 = svg.append('g');
-const gPlayas = svg.append('g').attr('filter','url(#sombraTierra)');
+const gCosta1 = svg.append('g'), gCosta2 = svg.append('g');
+const CAPAS_RELIEVE = [16,13,10,7,4];
+const COLORES_RELIEVE = ['#7a4a16','#8f5a1d','#a56a24','#bd7f2e','#d1943a'];
+const gRelieves = CAPAS_RELIEVE.map(dy =>
+  svg.append('g').attr('transform', `translate(0,${dy})`));
+const gPlayas = svg.append('g');
 const gPaises = svg.append('g');
+const gTextura = svg.append('g').attr('class','textura').attr('opacity','0.55');
 const gRios = svg.append('g');
+const gLuz = svg.append('circle').attr('fill','url(#gradLuz)')
+  .attr('pointer-events','none');
 
 const VERDES = ['#58cc02','#6fdc2e','#43b581','#7ed321','#4ecb71',
   '#8ee000','#3fbf5a','#a6e22e','#5fd35f','#74d13f'];
@@ -157,7 +168,6 @@ const NIEVES = ['#f4fbff','#e8f6ff','#ffffff'];
 const DESIERTO = new Set(['ma','dz','tn','ly','eg','mr','ml','ne','td','sd',
   'sa','ye','om','ae','qa','kw','iq','jo','af','pk','mn','tm','uz','na','bw','au']);
 const NIEVE = new Set(['gl','is','no','se','fi','ee','lv','ca','ru','aq']);
-
 function colorPais(rasgo, i) {
   const p = porCodigoNum[String(rasgo.id).padStart(3,'0')];
   if (p && DESIERTO.has(p.iso2)) return ARENAS[i % ARENAS.length];
@@ -166,7 +176,6 @@ function colorPais(rasgo, i) {
 }
 
 let paises = [], porCodigoNum = {}, banderas = [], decoraciones = [];
-
 const RIOS = [
   [[-75,-5],[-70,-4],[-65,-3],[-60,-3],[-55,-2],[-50,0]],
   [[-58,-20],[-57,-27],[-58,-34]],[[-70,5],[-64,8],[-61,9]],
@@ -184,121 +193,121 @@ const RIOS = [
   [[141,-27],[144,-30],[147,-35],[139,-35]]
 ];
 
-/* Todo dibujado a mano en código, como escenario de videojuego */
 const DIBUJOS = {
-  montana: `<svg viewBox="0 0 60 44"><polygon points="30,2 58,42 2,42" fill="#8d99ae"/>
-    <polygon points="30,2 58,42 30,42" fill="#6c7a89"/>
-    <polygon points="30,2 40,16 35,13 30,18 25,13 20,16" fill="#ffffff"/>
-    <polygon points="30,18 38,42 22,42" fill="#7d8b9c" opacity=".7"/></svg>`,
-  cerro: `<svg viewBox="0 0 60 36"><path d="M2,34 Q18,6 32,14 Q46,4 58,34 Z" fill="#57b93e"/>
-    <path d="M32,14 Q46,4 58,34 L32,34 Z" fill="#3f9c2e"/></svg>`,
-  arbol: `<svg viewBox="0 0 48 48"><rect x="21" y="30" width="6" height="14" rx="2" fill="#8a5a2b"/>
-    <circle cx="15" cy="26" r="11" fill="#2e9e3f"/><circle cx="33" cy="26" r="11" fill="#35b34a"/>
-    <circle cx="24" cy="15" r="13" fill="#46c95c"/><circle cx="19" cy="11" r="5" fill="#7ee787"/></svg>`,
+  montana: `<svg viewBox="0 0 110 58">
+    <polygon points="0,56 18,22 30,38 48,6 62,30 76,14 92,36 110,56" fill="#97a3b4"/>
+    <polygon points="48,6 62,30 76,14 92,36 110,56 48,56" fill="#76839a"/>
+    <polygon points="18,22 30,38 22,56 0,56" fill="#828fa5"/>
+    <polygon points="48,6 56,18 51,15 47,21 42,15" fill="#ffffff"/>
+    <polygon points="76,14 82,23 77,20 73,25 70,20" fill="#ffffff"/>
+    <polygon points="18,22 24,30 19,28 15,32 12,28" fill="#ffffff"/>
+    <path d="M48,21 L44,40 M76,25 L72,42 M30,38 L26,52" stroke="#5d6a80" stroke-width="2.4" fill="none"/></svg>`,
+  cerro: `<svg viewBox="0 0 60 36"><path d="M2,34 Q18,6 32,14 Q46,4 58,34 Z" fill="#4caf2e"/>
+    <path d="M32,14 Q46,4 58,34 L32,34 Z" fill="#378f24"/></svg>`,
+  arbol: `<svg viewBox="0 0 48 48"><rect x="21" y="30" width="6" height="14" rx="2" fill="#7a4a21"/>
+    <circle cx="15" cy="26" r="11" fill="#1e8a34"/><circle cx="33" cy="26" r="11" fill="#239c3c"/>
+    <circle cx="24" cy="15" r="13" fill="#2eb84a"/><circle cx="19" cy="11" r="5" fill="#5fd968"/></svg>`,
   pino: `<svg viewBox="0 0 40 52"><rect x="17" y="40" width="6" height="10" fill="#7a4a21"/>
-    <polygon points="20,2 34,24 6,24" fill="#1f7a3d"/>
-    <polygon points="20,14 38,40 2,40" fill="#27964a"/>
+    <polygon points="20,2 34,24 6,24" fill="#176b32"/>
+    <polygon points="20,14 38,40 2,40" fill="#1e8540"/>
     <polygon points="20,2 27,14 13,14" fill="#ffffff" opacity=".85"/></svg>`,
-  palmera: `<svg viewBox="0 0 52 52"><path d="M24,50 Q26,32 30,20" stroke="#9a6a35" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <g stroke="#2fae4e" stroke-width="4" fill="none" stroke-linecap="round">
+  palmera: `<svg viewBox="0 0 52 52"><path d="M24,50 Q26,32 30,20" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g stroke="#1f9e42" stroke-width="4" fill="none" stroke-linecap="round">
     <path d="M30,20 Q16,8 4,14"/><path d="M30,20 Q24,4 12,2"/><path d="M30,20 Q36,4 48,6"/>
     <path d="M30,20 Q44,12 50,20"/><path d="M30,20 Q18,16 10,26"/></g>
     <circle cx="27" cy="22" r="3.4" fill="#c98a3d"/><circle cx="33" cy="22" r="3.4" fill="#b5782f"/></svg>`,
   acacia: `<svg viewBox="0 0 56 44"><path d="M28,42 L24,24 M28,42 L34,24" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="28" cy="16" rx="26" ry="9" fill="#4da53a"/><ellipse cx="22" cy="12" rx="15" ry="6" fill="#63c24c"/></svg>`,
-  cactus: `<svg viewBox="0 0 40 48"><g fill="#2e9e5b"><rect x="16" y="6" width="9" height="38" rx="4.5"/>
+    <ellipse cx="28" cy="16" rx="26" ry="9" fill="#3d942e"/><ellipse cx="22" cy="12" rx="15" ry="6" fill="#4fb03c"/></svg>`,
+  cactus: `<svg viewBox="0 0 40 48"><g fill="#1f8a4c"><rect x="16" y="6" width="9" height="38" rx="4.5"/>
     <rect x="4" y="18" width="7" height="14" rx="3.5"/><rect x="4" y="28" width="14" height="6" rx="3"/>
     <rect x="29" y="14" width="7" height="14" rx="3.5"/><rect x="23" y="24" width="13" height="6" rx="3"/></g>
     <circle cx="20" cy="5" r="3" fill="#ff7eb6"/></svg>`,
   duna: `<svg viewBox="0 0 60 30"><path d="M2,27 Q20,6 38,14 Q50,8 58,27 Z" fill="#f0cd7e"/>
     <path d="M38,14 Q50,8 58,27 L30,27 Q34,18 38,14Z" fill="#e2b45e"/></svg>`,
-  pasto: `<svg viewBox="0 0 44 30"><g stroke="#e8c84a" stroke-width="3.4" stroke-linecap="round">
+  pasto: `<svg viewBox="0 0 44 30"><g stroke="#d9b52e" stroke-width="3.4" stroke-linecap="round">
     <path d="M10,28 Q8,14 4,8"/><path d="M18,28 Q18,12 14,5"/><path d="M26,28 Q27,12 31,5"/>
     <path d="M34,28 Q36,15 40,9"/></g></svg>`,
   nieve: `<svg viewBox="0 0 48 34"><ellipse cx="24" cy="24" rx="22" ry="9" fill="#ffffff"/>
     <ellipse cx="17" cy="19" rx="12" ry="7" fill="#eef8ff"/></svg>`,
-  ola: `<svg viewBox="0 0 64 26"><g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".9">
-    <path d="M4,10 Q14,2 24,10 T44,10"/><path d="M16,20 Q26,13 36,20 T56,20"/></g></svg>`,
-  volcan: `<svg viewBox="0 0 60 46"><polygon points="24,10 36,10 56,44 4,44" fill="#7d6a5c"/>
-    <polygon points="30,10 36,10 56,44 30,44" fill="#65544a"/>
-    <ellipse cx="30" cy="10" rx="7" ry="3" fill="#ff6b35"/>
-    <path d="M28,13 Q26,24 24,32" stroke="#ff8c42" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
+  ola: `<svg viewBox="0 0 64 26"><g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".55">
+    <path d="M4,10 Q14,3 24,10 T44,10"/><path d="M20,20 Q29,14 38,20 T56,20"/></g></svg>`,
+  volcan: `<svg viewBox="0 0 80 52"><polygon points="32,10 48,10 78,50 2,50" fill="#7d6a5c"/>
+    <polygon points="40,10 48,10 78,50 40,50" fill="#65544a"/>
+    <ellipse cx="40" cy="10" rx="9" ry="3.4" fill="#ff6b35"/>
+    <path d="M37,14 Q34,28 31,38" stroke="#ff8c42" stroke-width="4.4" fill="none" stroke-linecap="round"/></svg>`
 };
 
 let semilla = 7;
 const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 const DECO = [];
 function relleno(n, latMin, latMax, lonMin, lonMax, tipos, tam) {
-  for (let i = 0; i < n; i++) {
-    DECO.push([tipos[i % tipos.length],
-      latMin + azar() * (latMax - latMin),
-      lonMin + azar() * (lonMax - lonMin),
-      tam * (0.8 + azar() * 0.5)]);
-  }
+  for (let i = 0; i < n; i++) DECO.push([tipos[i % tipos.length],
+    latMin + azar() * (latMax - latMin), lonMin + azar() * (lonMax - lonMin),
+    tam * (0.8 + azar() * 0.5)]);
 }
 function cadena(puntos, tipo, tam) {
   for (let i = 0; i < puntos.length - 1; i++) {
     const [lat1, lon1] = puntos[i], [lat2, lon2] = puntos[i+1];
-    const pasos = Math.max(2, Math.round(Math.hypot(lat2-lat1, lon2-lon1) / 2.4));
-    for (let j = 0; j < pasos; j++) {
+    const pasos = Math.max(1, Math.round(Math.hypot(lat2-lat1, lon2-lon1) / 5));
+    for (let j = 0; j < pasos; j++)
       DECO.push([tipo, lat1 + (lat2-lat1)*j/pasos, lon1 + (lon2-lon1)*j/pasos, tam]);
-    }
   }
 }
-relleno(52,-12,2,-72,-50,['arbol','palmera','arbol','cerro'],30);
-relleno(16,-20,-12,-58,-48,['arbol','palmera','cerro'],27);
-relleno(12,-32,-22,-56,-48,['arbol','pino'],25);
-relleno(14,4,10,-76,-68,['palmera','arbol'],25);
-relleno(30,-4,4,14,30,['arbol','palmera','cerro'],30);
-relleno(14,4,9,-8,8,['palmera','arbol'],25);
-relleno(18,-16,-6,22,36,['acacia','arbol','cerro'],25);
-relleno(12,-4,4,34,40,['acacia','arbol'],25);
-relleno(26,-2,6,96,120,['palmera','arbol'],27);
-relleno(16,8,20,98,107,['palmera','arbol'],25);
-relleno(16,18,28,76,90,['palmera','arbol'],25);
-relleno(14,24,33,106,120,['arbol','cerro'],25);
-relleno(12,34,44,128,141,['pino','arbol'],23);
-relleno(30,50,62,-125,-60,['pino'],28);
-relleno(38,56,66,30,170,['pino'],28);
-relleno(18,44,52,-4,30,['arbol','pino','cerro'],23);
-relleno(18,32,44,-92,-70,['arbol','pino'],25);
-relleno(12,16,24,-104,-92,['cactus','arbol'],23);
-relleno(12,-38,-30,-64,-56,['pasto','arbol'],23);
-relleno(14,-34,-24,146,152,['arbol','cerro'],23);
-relleno(12,-46,-38,166,176,['pino','arbol'],23);
-relleno(12,-22,-12,44,49,['palmera','arbol'],23);
-relleno(18,36,46,-104,-92,['pasto'],25);
-relleno(16,46,52,28,70,['pasto'],23);
-relleno(34,18,30,-12,32,['duna','cactus'],28);
-relleno(16,16,30,38,56,['duna'],26);
-relleno(12,38,45,80,110,['duna'],25);
-relleno(14,-28,-20,118,140,['duna','cerro'],25);
-relleno(10,-28,-20,18,26,['duna','acacia'],23);
-relleno(10,26,34,-114,-104,['cactus','duna'],23);
-relleno(18,70,82,-55,-22,['nieve'],30);
-relleno(12,64,70,-165,-140,['nieve','pino'],23);
-relleno(16,-84,-72,-60,120,['nieve'],30);
-cadena([[10,-73],[4,-76],[-4,-79],[-11,-75],[-17,-70],[-23,-68],[-30,-70],[-37,-71],[-44,-72],[-51,-73]],'montana',34);
-cadena([[62,-140],[56,-128],[50,-117],[44,-111],[38,-106],[32,-107]],'montana',32);
-cadena([[43,-9],[43,-2],[42.7,2]],'montana',28);
-cadena([[44,6],[46,8],[46.5,11],[47,14]],'montana',32);
-cadena([[35,73],[32,79],[29,83],[28,87],[28,92]],'montana',36);
-cadena([[32,-9],[32,-5],[35,-2]],'montana',27);
-cadena([[44,38],[42,45],[40,48]],'montana',29);
-cadena([[52,58],[58,60],[64,62]],'cerro',25);
-cadena([[62,6],[64,12],[68,18]],'montana',27);
-cadena([[-24,150],[-30,151],[-37,148]],'cerro',25);
-cadena([[-41,173],[-44,169],[-46,167]],'montana',29);
-cadena([[10,38],[7,39]],'cerro',25);
-relleno(14,-10,25,-45,-18,['ola'],30);
-relleno(14,-30,-8,-30,-12,['ola'],30);
-relleno(16,-25,20,-160,-115,['ola'],30);
-relleno(10,25,45,-175,-150,['ola'],28);
-relleno(14,-30,12,55,95,['ola'],30);
-relleno(8,-45,-32,40,70,['ola'],28);
+/* Cada región con su naturaleza real */
+relleno(70,-12,2,-72,-50,['arbol','palmera','arbol','cerro'],30);   // Amazonia
+relleno(20,-20,-12,-58,-48,['arbol','palmera','cerro'],27);
+relleno(14,-32,-22,-56,-48,['arbol','pino'],25);
+relleno(16,4,10,-76,-68,['palmera','arbol'],25);
+relleno(40,-4,4,14,30,['arbol','palmera','cerro'],30);              // Congo
+relleno(16,4,9,-8,8,['palmera','arbol'],25);
+relleno(22,-16,-6,22,36,['acacia','arbol','cerro'],25);             // sabana
+relleno(14,-4,4,34,40,['acacia','arbol'],25);
+relleno(32,-2,6,96,120,['palmera','arbol'],27);                     // Indonesia
+relleno(20,8,20,98,107,['palmera','arbol'],25);
+relleno(20,18,28,76,90,['palmera','arbol'],25);                     // India
+relleno(18,24,33,106,120,['arbol','cerro'],25);                     // China
+relleno(14,34,44,128,141,['pino','arbol'],23);
+relleno(36,50,62,-125,-60,['pino'],28);                             // taiga Canadá
+relleno(44,56,66,30,170,['pino'],28);                               // taiga Siberia
+relleno(24,44,52,-4,30,['arbol','pino','cerro'],23);                // Europa
+relleno(22,32,44,-92,-70,['arbol','pino'],25);
+relleno(14,16,24,-104,-92,['cactus','arbol'],23);
+relleno(14,-38,-30,-64,-56,['pasto','arbol'],23);
+relleno(16,-34,-24,146,152,['arbol','cerro'],23);
+relleno(14,-46,-38,166,176,['pino','arbol'],23);
+relleno(14,-22,-12,44,49,['palmera','arbol'],23);
+relleno(20,36,46,-104,-92,['pasto'],25);
+relleno(18,46,52,28,70,['pasto'],23);
+relleno(40,18,30,-12,32,['duna','cactus'],28);                      // Sahara
+relleno(20,16,30,38,56,['duna'],26);                                // Arabia
+relleno(14,38,45,80,110,['duna'],25);                               // Gobi
+relleno(16,-28,-20,118,140,['duna','cerro'],25);
+relleno(12,-28,-20,18,26,['duna','acacia'],23);
+relleno(12,26,34,-114,-104,['cactus','duna'],23);
+relleno(20,70,82,-55,-22,['nieve'],30);                             // Groenlandia
+relleno(14,64,70,-165,-140,['nieve','pino'],23);
+relleno(18,-84,-72,-60,120,['nieve'],30);                           // Antártida
+cadena([[10,-73],[4,-76],[-4,-79],[-11,-75],[-17,-70],[-23,-68],[-30,-70],[-37,-71],[-44,-72],[-51,-73]],'montana',58); // Andes
+cadena([[62,-140],[56,-128],[50,-117],[44,-111],[38,-106],[32,-107]],'montana',54); // Rocosas
+cadena([[43,-9],[43,-2],[42.7,2]],'montana',46);                    // Pirineos
+cadena([[44,6],[46,8],[46.5,11],[47,14]],'montana',52);             // Alpes
+cadena([[35,73],[32,79],[29,83],[28,87],[28,92]],'montana',60);     // Himalaya
+cadena([[32,-9],[32,-5],[35,-2]],'montana',44);                     // Atlas
+cadena([[44,38],[42,45],[40,48]],'montana',48);                     // Cáucaso
+cadena([[52,58],[58,60],[64,62]],'cerro',30);                       // Urales
+cadena([[62,6],[64,12],[68,18]],'montana',46);                      // Escandinavos
+cadena([[-24,150],[-30,151],[-37,148]],'cerro',30);
+cadena([[-41,173],[-44,169],[-46,167]],'montana',48);
+cadena([[10,38],[7,39]],'cerro',30);
+relleno(6,-10,25,-45,-18,['ola'],34);
+relleno(6,-30,-8,-30,-12,['ola'],34);
+relleno(7,-25,20,-160,-115,['ola'],34);
+relleno(5,25,45,-175,-150,['ola'],32);
+relleno(6,-30,12,55,95,['ola'],34);
+relleno(4,-45,-32,40,70,['ola'],32);
 DECO.push(
-  ['volcan',64,-19,30],['volcan',37.7,15,28],['volcan',19,-99,30],
-  ['volcan',-8,115,28],['volcan',14,121,28],['volcan',35.4,138.7,28],
+  ['volcan',64,-19,44],['volcan',37.7,15,40],['volcan',19,-99,44],
+  ['volcan',-8,115,40],['volcan',14,121,40],['volcan',35.4,138.7,40],
   ['🏰',48.5,1,20],['🏰',51,10,19],['🏰',53,-2,18],['🏰',40,-4,18],
   ['🗼',48.85,2.35,19],['🏛️',38,23.7,18],['🏛️',41.9,12.5,18],
   ['▲',29.98,31.13,24],['▲',29.97,31.13,17],
@@ -313,7 +322,6 @@ async function cargar() {
     d3.json('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')
   ]);
   const rasgos = topojson.feature(mundo, mundo.objects.countries).features;
-
   paises = datos
     .filter(p => p.cca2 && p.capital && p.capital.length && p.latlng)
     .map(p => ({
@@ -324,28 +332,27 @@ async function cargar() {
     .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
   paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
 
-  /* Agua baja celeste pegada a la costa, como en tu imagen */
   gCosta1.selectAll('path').data(rasgos).join('path')
     .attr('class','costa').attr('stroke-width','15').attr('opacity','0.30');
   gCosta2.selectAll('path').data(rasgos).join('path')
     .attr('class','costa').attr('stroke-width','7').attr('opacity','0.55');
+  gRelieves.forEach((g,i) => g.selectAll('path').data(rasgos).join('path')
+    .attr('class','relieve').attr('fill', COLORES_RELIEVE[i]));
   gPlayas.selectAll('path').data(rasgos).join('path').attr('class','playa');
   gPaises.selectAll('path').data(rasgos).join('path')
-    .attr('class','pais')
-    .attr('fill', (d,i) => colorPais(d,i))
+    .attr('class','pais').attr('fill', (d,i) => colorPais(d,i))
     .on('click', (evento, d) => elegirPais(d, evento.currentTarget));
+  gTextura.selectAll('path').data(rasgos).join('path')
+    .attr('fill','#2e7d32').attr('filter','url(#texturaTierra)');
   gRios.selectAll('path').data(RIOS).join('path')
-    .attr('class','rio')
-    .datum(d => ({type:'LineString', coordinates:d}));
+    .attr('class','rio').datum(d => ({type:'LineString', coordinates:d}));
 
   decoraciones = DECO.map(([tipo, lat, lon, tam]) => {
     const el = document.createElement('div');
     el.className = 'deco';
+    el.style.zIndex = Math.round(200 - lat); /* profundidad: el sur tapa al norte */
     if (DIBUJOS[tipo]) el.innerHTML = DIBUJOS[tipo];
-    else {
-      el.textContent = tipo;
-      if (tipo === '▲') el.style.color = '#e8b84b';
-    }
+    else { el.textContent = tipo; if (tipo === '▲') el.style.color = '#e8b84b'; }
     capaBanderas.appendChild(el);
     return { el, lat, lon, tam, dibujo: !!DIBUJOS[tipo] };
   });
@@ -353,7 +360,6 @@ async function cargar() {
   const ISLAS = new Set(['cv','sh','fk','gs','st','mu','sc','km','mv','sg',
     'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
     'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','tw','lk','mt','cy','is','ie','gb','nz','au','mg']);
-
   banderas = paises.map(p => {
     const el = document.createElement('div');
     el.className = 'bandera';
@@ -379,7 +385,6 @@ function elegirPais(rasgo, elemento) {
     `<span>Capital: ${p.capital} · ${Math.abs(p.lat).toFixed(2)}° ${p.lat>=0?'N':'S'}, ` +
     `${Math.abs(p.lon).toFixed(2)}° ${p.lon>=0?'E':'O'} · ISO ${p.iso2.toUpperCase()}</span>`;
 }
-
 function armarLista() {
   const filas = paises.map(p =>
     `<tr><td><img src="https://flagcdn.com/w40/${p.iso2}.png" alt=""></td>` +
@@ -389,7 +394,6 @@ function armarLista() {
     `<h2 style="margin-bottom:12px">${paises.length} países y capitales</h2>` +
     `<table><tr><th></th><th>País</th><th>ISO</th><th>Capital</th><th>Lat, Lon</th></tr>${filas}</table>`;
 }
-
 const lista = document.getElementById('lista');
 document.getElementById('listaBtn').onclick = () => {
   lista.style.display = lista.style.display === 'block' ? 'none' : 'block';
@@ -403,18 +407,19 @@ function dibujar() {
     cuadroPedido = false;
     proyeccion.scale(escala).translate([ancho/2, alto/2]);
     gAtmosfera.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala + 4);
+    gLuz.attr('cx', ancho/2).attr('cy', alto/2).attr('r', escala);
     gOceano.attr('d', camino({type:'Sphere'}));
-    gGraticula.attr('d', camino(d3.geoGraticule10()));
     gCosta1.selectAll('path').attr('d', camino);
     gCosta2.selectAll('path').attr('d', camino);
+    gRelieves.forEach(g => g.selectAll('path').attr('d', camino));
     gPlayas.selectAll('path').attr('d', camino);
     gPaises.selectAll('path').attr('d', camino);
+    gTextura.selectAll('path').attr('d', camino);
     gRios.selectAll('path').attr('d', camino);
 
     const rot = proyeccion.rotate();
     const centro = [-rot[0], -rot[1]];
     const tam = Math.max(0.55, Math.min(1.5, escala / (Math.min(ancho,alto)*0.46)));
-
     for (const d of decoraciones) {
       const visible = d3.geoDistance([d.lon, d.lat], centro) < Math.PI/2 - 0.05;
       if (!visible) { d.el.style.display = 'none'; continue; }
@@ -477,7 +482,6 @@ addEventListener('resize', () => {
   svg.attr('viewBox', `0 0 ${ancho} ${alto}`);
   dibujar();
 });
-
 cargar().catch(err => {
   document.getElementById('cargando').textContent =
     'No se pudieron cargar los datos geográficos: ' + err.message;
