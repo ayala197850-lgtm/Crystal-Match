@@ -31,24 +31,43 @@ pointer-events:none;filter:drop-shadow(0 1px 1px #0005)}
 filter:drop-shadow(0 3px 3px #0007)}
 #banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:500}
-.bandera .isla{position:absolute;left:-24px;bottom:-13px;width:50px;height:24px;
+.bandera .isla{position:absolute;left:-20px;bottom:-11px;width:42px;height:20px;
 border-radius:50%;
 background:radial-gradient(ellipse at 50% 26%,#c9f79a 0%,#8fe04f 42%,#57a83e 72%,#d1943a 88%,#8a5a1e 100%);
 box-shadow:0 5px 8px #0008,inset 0 -7px 7px #6b421488,inset 0 3px 4px #ffffff99}
-.bandera .isla::before{content:'🌴';position:absolute;left:2px;top:-13px;font-size:15px;
+.bandera .isla::before{content:'🌴';position:absolute;left:2px;top:-11px;font-size:13px;
 filter:drop-shadow(0 2px 2px #0006)}
-.bandera .isla::after{content:'🌳';position:absolute;right:1px;top:-10px;font-size:12px;
+.bandera .isla::after{content:'🌳';position:absolute;right:1px;top:-9px;font-size:11px;
 filter:drop-shadow(0 2px 2px #0006)}
-.bandera .mastil{position:absolute;left:-1.5px;bottom:0;width:3px;height:30px;
+.bandera .mastil{position:absolute;left:-1.5px;bottom:0;width:3px;height:26px;
 background:linear-gradient(90deg,#d7b98a,#8a5a2b);border-radius:2px;
 box-shadow:1px 1px 3px #0007}
 .bandera .mastil::before{content:'';position:absolute;left:-2.5px;top:-7px;
 width:8px;height:8px;border-radius:50%;
 background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 60%,#c99300);
 box-shadow:0 1px 3px #0008}
-.bandera img{position:absolute;left:1.5px;bottom:16px;width:26px;height:18px;
-object-fit:cover;border-radius:3px;border:1.5px solid #fff;
-box-shadow:0 3px 6px #0009}
+/* Bandera con forma de bandera, ondeando al viento */
+.bandera .tela{position:absolute;left:1.5px;bottom:13px;width:22px;height:15px;
+transform-origin:left center;
+animation:ondula 1.6s ease-in-out infinite;
+filter:drop-shadow(0 2px 3px #0008)}
+.bandera .tela img{width:100%;height:100%;object-fit:cover;display:block;
+border-radius:1px 4px 4px 1px;border:1px solid #ffffffcc}
+.bandera .tela::after{content:'';position:absolute;inset:0;
+border-radius:1px 4px 4px 1px;pointer-events:none;
+background:linear-gradient(100deg,#00000038 0%,#ffffff40 28%,#00000030 52%,#ffffff38 76%,#0000002e 100%);
+background-size:200% 100%;
+animation:brilloTela 1.6s ease-in-out infinite}
+@keyframes ondula{
+  0%{transform:perspective(60px) rotateY(0deg) skewY(0deg)}
+  25%{transform:perspective(60px) rotateY(-16deg) skewY(-4deg)}
+  50%{transform:perspective(60px) rotateY(6deg) skewY(2deg)}
+  75%{transform:perspective(60px) rotateY(-10deg) skewY(-3deg)}
+  100%{transform:perspective(60px) rotateY(0deg) skewY(0deg)}}
+@keyframes brilloTela{
+  0%{background-position:0% 0}
+  50%{background-position:100% 0}
+  100%{background-position:0% 0}}
 .nube{position:absolute;left:0;top:0;pointer-events:none;z-index:600;
 will-change:transform,opacity}
 .nube svg{width:100%;height:auto;display:block;overflow:visible;
@@ -128,13 +147,9 @@ for (let i = 0; i < 14; i++) {
   el.className = 'nube';
   el.innerHTML = NUBE_SVG;
   capaBanderas.appendChild(el);
-  nubes.push({
-    el,
-    lat: -55 + Math.random() * 115,
-    lon: -180 + Math.random() * 360,
-    tam: 90 + Math.random() * 90,
-    deriva: 0.008 + Math.random() * 0.012
-  });
+  nubes.push({ el, lat: -55 + Math.random() * 115,
+    lon: -180 + Math.random() * 360, tam: 90 + Math.random() * 90,
+    deriva: 0.008 + Math.random() * 0.012 });
 }
 function dibujarNubes() {
   const rot = proyeccion.rotate();
@@ -445,12 +460,13 @@ async function cargar() {
   const ISLAS = new Set(['cv','st','mu','sc','km','mv','sg',
     'bs','cu','jm','ht','do','tt','bb','lc','gd','dm','kn','ag','vc',
     'fj','ws','to','ki','nr','tv','pw','fm','mh','sb','vu','pg','tl','bn','ph','id','jp','lk','mt','cy','is','ie','gb','nz','au','mg']);
-  banderas = paises.map(p => {
+  banderas = paises.map((p, i) => {
     const el = document.createElement('div');
     el.className = 'bandera';
     el.innerHTML = (ISLAS.has(p.iso2) ? '<span class="isla"></span>' : '') +
       `<span class="mastil"></span>` +
-      `<img src="https://flagcdn.com/w40/${p.iso2}.png" alt="" draggable="false">`;
+      `<span class="tela" style="animation-delay:${(i % 10) * 0.16}s">` +
+      `<img src="https://flagcdn.com/w40/${p.iso2}.png" alt="" draggable="false"></span>`;
     capaBanderas.appendChild(el);
     return { el, lon: p.lon, lat: p.lat };
   });
@@ -506,8 +522,8 @@ function dibujar() {
 
     const rot = proyeccion.rotate();
     const centro = [-rot[0], -rot[1]];
-    /* Todo crece y se achica EN PROPORCIÓN al zoom, sin tope */
     const tam = Math.max(0.35, escala / (Math.min(ancho,alto)*0.46));
+    const tamBandera = tam * 0.8;   /* bandera más chica, en proporción */
     for (const d of decoraciones) {
       const dist = d3.geoDistance([d.lon, d.lat], centro);
       if (dist > Math.PI/2 - 0.02) { d.el.style.display = 'none'; continue; }
@@ -524,7 +540,7 @@ function dibujar() {
       if (!visible) { b.el.style.display = 'none'; continue; }
       const xy = proyeccion([b.lon, b.lat]);
       b.el.style.display = 'block';
-      b.el.style.transform = `translate(${xy[0]}px,${xy[1]}px) scale(${tam})`;
+      b.el.style.transform = `translate(${xy[0]}px,${xy[1]}px) scale(${tamBandera})`;
     }
   });
 }
