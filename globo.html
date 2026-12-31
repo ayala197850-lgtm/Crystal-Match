@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Globo Terráqueo 3D</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;
+font-family:system-ui,-apple-system,sans-serif;background:#071a33}
+#escena{position:fixed;inset:0;touch-action:none;cursor:grab}
+#escena:active{cursor:grabbing}
+svg{width:100%;height:100%;display:block}
+.oceano{fill:url(#gradOceano)}
+.graticula{fill:none;stroke:#ffffff33;stroke-width:.5}
+.pais{stroke:#2e5d33;stroke-width:.45;cursor:pointer}
+.pais:hover{stroke:#fff;stroke-width:1.2}
+.pais.elegido{stroke:#ffd700;stroke-width:2}
+#banderas{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.bandera{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.bandera .mastil{position:absolute;left:-1px;bottom:0;width:2px;height:26px;
+background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:1px}
+.bandera img{position:absolute;left:1px;bottom:14px;width:22px;height:15px;
+object-fit:cover;border-radius:1px;box-shadow:0 1px 3px #0009}
+#info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+background:#ffffffee;border-radius:16px;padding:10px 22px;text-align:center;
+color:#174a6b;box-shadow:0 8px 24px #0007;max-width:92vw;z-index:5}
+#info b{font-size:22px;display:block}
+#info span{font-size:15px}
+#info img{width:34px;vertical-align:-6px;border-radius:3px;margin-right:8px}
+#ayuda{position:fixed;top:14px;left:50%;transform:translateX(-50%);
+background:#00000055;color:#fff;border-radius:999px;padding:7px 18px;
+font-size:14px;white-space:nowrap;z-index:5;pointer-events:none}
+#listaBtn{position:fixed;top:14px;right:14px;z-index:6;border:0;cursor:pointer;
+background:#fff;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;
+color:#174a6b;box-shadow:0 4px 14px #0006}
+#lista{position:fixed;inset:0;z-index:7;background:#fffffff5;display:none;
+overflow:auto;padding:64px 16px 20px;color:#174a6b}
+#lista table{width:100%;border-collapse:collapse;font-size:14px}
+#lista td,#lista th{padding:6px 4px;border-bottom:1px solid #dbe9f3;text-align:left}
+#lista img{width:26px;border-radius:2px;vertical-align:-5px}
+#cargando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+color:#fff;font-size:20px;z-index:8;background:#071a33}
+</style>
+</head>
+<body>
+<div id="escena"></div>
+<div id="banderas"></div>
+<div id="ayuda">🌍 Arrastrá para girar · Pellizcá o rueda para acercar</div>
+<button id="listaBtn">📋 Países</button>
+<div id="info"><span>Tocá un país para ver su nombre y su capital</span></div>
+<div id="lista"></div>
+<div id="cargando">Cargando el planeta…</div>
+
+<script>
+const escena = document.getElementById('escena');
+const capaBanderas = document.getElementById('banderas');
+const info = document.getElementById('info');
+
+let ancho = innerWidth, alto = innerHeight;
+let escala = Math.min(ancho, alto) * 0.46;
+const escalaMin = () => Math.min(ancho, alto) * 0.30;
+const escalaMax = () => Math.min(ancho, alto) * 2.6;
+
+const proyeccion = d3.geoOrthographic()
+  .scale(escala)
+  .translate([ancho/2, alto/2])
+  .rotate([60, -20])
+  .clipAngle(90)
+  .precision(0.1);
+
+const camino = d3.geoPath(proyeccion);
+
+const svg = d3.select(escena).append('svg')
+  .attr('viewBox', `0 0 ${ancho} ${alto}`);
+
+const defs = svg.append('defs');
+const grad = defs.append('radialGradient').attr('id','gradOceano')
+  .attr('cx','38%').attr('cy','35%').attr('r','75%');
+grad.append('stop').attr('offset','0%').attr('stop-color','#7fd4f7');
+grad.append('stop').attr('offset','55%').attr('stop-color','#2f9be8');
+grad.append('stop').attr('offset','100%').attr('stop-color','#0b5fa5');
+
+const gOceano = svg.append('path').attr('class','oceano');
+const gGraticula = svg.append('path').attr('class','graticula');
+const gPaises = svg.append('g');
+
+const COLORES = ['#7ec850','#a8d95e','#5cb85c','#c9d95e','#8fd14f','#6fbf73','#b5d66b'];
+
+let paises = [];        // datos reales: nombre, ISO, capital, coordenadas
+let porCodigoNum = {};  // ccn3 -> país
+let banderas = [];      // {el, lon, lat}
+let rasgos = null;
+
+async function cargar() {
+  const [mundo, datos] = await Promise.all([
+    d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'),
+    d3.json('https://restcountries.com/v3.1/all?fields=name,cca2,ccn3,capital,capitalInfo,translations,latlng')
+  ]);
+
+  rasgos = topojson.feature(mundo, mundo.objects.countries).features;
+
+  paises = datos
+    .filter(p => p.cca2 && p.capital && p.capital.length)
+    .map(p => {
+      const cap = (p.capitalInfo && p.capitalInfo.latlng) || p.latlng;
+      return {
+        nombre: (p.translations && p.translations.spa && p.translations.spa.common) || p.name.common,
+        iso2: p.cca2.toLowerCase(),
+        isoNum: p.ccn3,
+        capital: p.capital[0],
+        lat: cap[0],
+        lon: cap[1]
+      };
+    })
+    .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+  paises.forEach(p => { if (p.isoNum) porCodigoNum[p.isoNum] = p; });
+
+  gPaises.selectAll('path')
+    .data(rasgos)
+    .join('path')
+    .attr('class','pais')
+    .attr('fill', (d,i) => COLORES[i % COLORES.length])
+    .on('click', (evento, d) => elegirPais(d, evento.currentTarget));
+
+  // Una bandera por país, en las coordenadas reales de su capital
+  banderas = paises.map(p => {
+    const el = document.createElement('div');
+    el.className = 'bandera';
+    el.innerHTML = `<span class="mastil"></span>` +
+      `<img src="https://flagcdn.com/w40/${p.iso2}.png" alt="" draggable="false">`;
+    capaBanderas.appendChild(el);
+    return { el, lon: p.lon, lat: p.lat };
+  });
+
+  armarLista();
+  document.getElementById('cargando').remove();
+  dibujar();
+}
+
+function elegirPais(rasgo, elemento) {
+  gPaises.selectAll('.pais').classed('elegido', false);
+  d3.select(elemento).classed('elegido', true);
+  const id = String(rasgo.id).padStart(3, '0');
+  const p = porCodigoNum[id];
+  if (!p) {
+    info.innerHTML = '<span>Territorio sin datos de capital</span>';
+    return;
+  }
+  info.innerHTML =
+    `<b><img src="https://flagcdn.com/w80/${p.iso2}.png" alt="">${p.nombre}</b>` +
+    `<span>Capital: ${p.capital} · ${Math.abs(p.lat).toFixed(2)}° ${p.lat>=0?'N':'S'}, ` +
+    `${Math.abs(p.lon).toFixed(2)}° ${p.lon>=0?'E':'O'} · ISO ${p.iso2.toUpperCase()}</span>`;
+}
+
+function armarLista() {
+  const filas = paises.map(p =>
+    `<tr><td><img src="https://flagcdn.com/w40/${p.iso2}.png" alt=""></td>` +
+    `<td>${p.nombre}</td><td>${p.iso2.toUpperCase()}</td><td>${p.capital}</td>` +
+    `<td>${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}</td></tr>`).join('');
+  document.getElementById('lista').innerHTML =
+    `<h2 style="margin-bottom:12px">${paises.length} países y capitales</h2>` +
+    `<table><tr><th></th><th>País</th><th>ISO</th><th>Capital</th><th>Lat, Lon</th></tr>${filas}</table>`;
+}
+
+const lista = document.getElementById('lista');
+document.getElementById('listaBtn').onclick = () => {
+  lista.style.display = lista.style.display === 'block' ? 'none' : 'block';
+};
+
+let cuadroPedido = false;
+function dibujar() {
+  if (cuadroPedido) return;
+  cuadroPedido = true;
+  requestAnimationFrame(() => {
+    cuadroPedido = false;
+    proyeccion.scale(escala).translate([ancho/2, alto/2]);
+    gOceano.attr('d', camino({type:'Sphere'}));
+    gGraticula.attr('d', camino(d3.geoGraticule10()));
+    gPaises.selectAll('path').attr('d', camino);
+
+    const rot = proyeccion.rotate();
+    const centro = [-rot[0], -rot[1]];
+    const tam = Math.max(0.55, Math.min(1.5, escala / (Math.min(ancho,alto)*0.46)));
+    for (const b of banderas) {
+      const visible = d3.geoDistance([b.lon, b.lat], centro) < Math.PI/2 - 0.02;
+      if (!visible) { b.el.style.display = 'none'; continue; }
+      const xy = proyeccion([b.lon, b.lat]);
+      b.el.style.display = 'block';
+      b.el.style.transform = `translate(${xy[0]}px,${xy[1]}px) scale(${tam})`;
+    }
+  });
+}
+
+/* Girar con un dedo o ratón, zoom con dos dedos o rueda */
+const punteros = new Map();
+let pinchDist = 0, rotInicio = null, posInicio = null;
+
+escena.addEventListener('pointerdown', e => {
+  escena.setPointerCapture(e.pointerId);
+  punteros.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (punteros.size === 1) {
+    rotInicio = proyeccion.rotate();
+    posInicio = {x:e.clientX, y:e.clientY};
+  }
+  if (punteros.size === 2) {
+    const p = [...punteros.values()];
+    pinchDist = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+
+escena.addEventListener('pointermove', e => {
+  if (!punteros.has(e.pointerId)) return;
+  punteros.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (punteros.size === 2) {
+    const p = [...punteros.values()];
+    const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+    if (pinchDist > 0) {
+      escala = Math.max(escalaMin(), Math.min(escalaMax(), escala * d / pinchDist));
+      dibujar();
+    }
+    pinchDist = d;
+  } else if (punteros.size === 1 && rotInicio) {
+    const k = 90 / escala;
+    const lambda = rotInicio[0] + (e.clientX - posInicio.x) * k;
+    const phi = Math.max(-85, Math.min(85, rotInicio[1] - (e.clientY - posInicio.y) * k));
+    proyeccion.rotate([lambda, phi]);
+    dibujar();
+  }
+});
+
+const soltar = e => { punteros.delete(e.pointerId); pinchDist = 0; rotInicio = null; };
+escena.addEventListener('pointerup', soltar);
+escena.addEventListener('pointercancel', soltar);
+
+escena.addEventListener('wheel', e => {
+  e.preventDefault();
+  escala = Math.max(escalaMin(), Math.min(escalaMax(), escala * Math.exp(-e.deltaY * 0.0015)));
+  dibujar();
+}, {passive:false});
+
+addEventListener('resize', () => {
+  ancho = innerWidth; alto = innerHeight;
+  svg.attr('viewBox', `0 0 ${ancho} ${alto}`);
+  dibujar();
+});
+
+cargar().catch(() => {
+  document.getElementById('cargando').textContent =
+    'No se pudieron cargar los datos geográficos. Revisá la conexión y recargá.';
+});
+</script>
+</body>
+</html>
