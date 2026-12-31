@@ -65,7 +65,7 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
 #mundoInner{position:absolute;left:0;top:0;transform-origin:0 0;background:url('mundo.webp') center/cover no-repeat;will-change:transform}
 .bandera{position:absolute;z-index:2;width:74px;transform:translate(-2px,-100%);pointer-events:none}
-.bandera.mini{transform:translate(-2px,-100%) scale(.88);transform-origin:0 100%;z-index:1}
+.bandera.mini{transform:translate(-2px,-100%) scale(.55);transform-origin:0 100%;z-index:1}
 .bandera .mastil{position:absolute;left:0;top:-5px;width:5px;height:122px;background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;box-shadow:1px 1px 3px #0006}
 .bandera .trapo{width:68px;height:45px;display:block;position:relative;margin-left:5px;filter:drop-shadow(0 2px 3px #0007)}
 .bandera .trapo img{width:68px;height:45px;display:block;object-fit:cover;border-radius:2px}
@@ -182,7 +182,6 @@ let s=6+Math.random()*8;p.style.width=s+'px';p.style.height=s*.6+'px';
 p.style.left=Math.random()*100+'vw';p.style.background=col[k%col.length];
 p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.random()*1.5+'s';
 C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
-/* ---------- Cámara optimizada ---------- */
 let escala=1,camX=0,camY=0,explorando=false,mundoW=0,mundoH=0,cuadroPedido=false;
 const INNER=document.getElementById('mundoInner'),MAPA=document.getElementById('mapa');
 function tamanoMundo(){mundoH=window.innerHeight*4.6;mundoW=mundoH*2.1;
@@ -229,37 +228,41 @@ MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 zoomEn(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block'){tamanoMundo();aplicarCamara()}});
-/* ---------- Banderas ubicadas a mano sobre el mapa ilustrado ---------- */
+/* Proyección calibrada con las ciudades del mapa:
+   x = 41.4 + lon*0.322 ; y = 74.7 - lat*1.027 (hemisferio norte)
+   El sur del mapa ilustrado está comprimido: y = 74.7 - lat*0.45
+   América y África llevan corrección manual porque el dibujo
+   no respeta la escala real en esos continentes. */
 const POS_MANUAL={
-ca:[21,16],us:[22,29],mx:[19,41],gt:[17,45],bz:[18,45],hn:[18,46],
-sv:[17,47],ni:[18,48],cr:[18,50],pa:[19,51],cu:[21,43],jm:[20,45],
-ht:[22,45],do:[23,45],bs:[23,42],tt:[24,52],bb:[25,50],lc:[24,49],
-gd:[24,51],dm:[24,48],kn:[24,47],ag:[25,47],vc:[24,50],
-co:[17,52],ve:[20,51],gy:[22,53],sr:[23,53],ec:[15,56],pe:[15,61],
-br:[20,61],bo:[17,66],py:[18,70],cl:[14,76],ar:[16,79],uy:[19,74],
-ma:[40,39],dz:[43,41],tn:[46,39],ly:[48,41],mr:[41,46],ml:[43,48],
-ne:[46,48],td:[49,49],sd:[52,49],sn:[41,50],gm:[41,51],gw:[41,52],
-gn:[42,53],sl:[42,54],lr:[42,55],ci:[43,55],bf:[44,52],gh:[44,56],
-tg:[45,56],bj:[45,55],ng:[46,55],cm:[47,58],gq:[46,60],ga:[47,61],
-cg:[48,62],cd:[49,62],ao:[48,68],zm:[50,70],zw:[51,74],mz:[53,72],
-za:[50,79],na:[48,75],bw:[50,75],ls:[51,78],sz:[52,76],mw:[52,69],
-mg:[56,75],mu:[58,76],km:[55,69],sc:[57,64],ke:[54,60],tz:[53,65],
-et:[55,54],so:[57,57],ug:[52,60],rw:[51,62],bi:[51,63],ss:[52,56],
-er:[55,50],dj:[56,52],cv:[38,48],st:[45,60],
-cy:[52,39],sy:[55,40],lb:[54,41],il:[54,42],ps:[54,43],jo:[55,43],
-iq:[57,44],ir:[61,46],sa:[58,48],ye:[58,52],om:[60,49],ae:[59,47],
-qa:[59,46],bh:[59,45],kw:[58,45],af:[64,47],pk:[66,50],in:[69,55],
-np:[69,50],bt:[70,51],bd:[71,53],lk:[68,62],mv:[66,64],mm:[71,55],
-th:[73,58],vn:[75,57],kh:[74,59],la:[74,56],my:[74,63],sg:[74,65],
-id:[79,68],tl:[81,70],bn:[77,62],ph:[80,58],
-au:[86,80],nz:[93,88],pg:[88,70],sb:[92,72],vu:[93,75],fj:[95,76],
-ws:[96,74],to:[95,79],ki:[94,66],nr:[91,67],tv:[95,71],pw:[85,62],
-fm:[88,63],mh:[92,63]};
+ca:[19,15],us:[20,28],mx:[17,40],gt:[15,44],bz:[16,44],hn:[16,45],
+sv:[15,46],ni:[16,47],cr:[16,49],pa:[17,50],cu:[19,42],jm:[18,44],
+ht:[20,44],do:[21,44],bs:[21,41],tt:[22,51],bb:[23,49],lc:[22,48],
+gd:[22,50],dm:[22,47],kn:[22,46],ag:[23,46],vc:[22,49],
+co:[15,51],ve:[18,50],gy:[20,52],sr:[21,52],ec:[13,55],pe:[13,60],
+br:[18,60],bo:[15,65],py:[16,69],cl:[12,75],ar:[14,78],uy:[17,73],
+ma:[39,39],dz:[42,41],tn:[45,39],ly:[47,41],mr:[40,46],ml:[42,48],
+ne:[45,48],td:[48,49],sd:[51,49],sn:[40,50],gm:[40,51],gw:[40,52],
+gn:[41,53],sl:[41,54],lr:[41,55],ci:[42,55],bf:[43,52],gh:[43,56],
+tg:[44,56],bj:[44,55],ng:[45,55],cm:[46,58],gq:[45,60],ga:[46,61],
+cg:[47,62],cd:[48,62],ao:[47,68],zm:[49,70],zw:[50,74],mz:[52,72],
+za:[49,79],na:[47,75],bw:[49,75],ls:[50,78],sz:[51,76],mw:[51,69],
+mg:[55,75],mu:[57,76],km:[54,69],sc:[56,64],ke:[53,60],tz:[52,65],
+et:[54,54],so:[56,57],ug:[51,60],rw:[50,62],bi:[50,63],ss:[51,56],
+er:[54,50],dj:[55,52],cv:[37,48],st:[44,60],
+cy:[51,39],sy:[54,40],lb:[53,41],il:[53,42],ps:[53,43],jo:[54,43],
+iq:[56,44],ir:[60,46],sa:[57,48],ye:[57,52],om:[59,49],ae:[58,47],
+qa:[58,46],bh:[58,45],kw:[57,45],af:[63,47],pk:[65,50],in:[68,55],
+np:[68,50],bt:[69,51],bd:[70,53],lk:[67,62],mv:[65,64],mm:[70,55],
+th:[72,58],vn:[74,57],kh:[73,59],la:[73,56],my:[73,63],sg:[73,65],
+id:[78,68],tl:[80,70],bn:[76,62],ph:[79,58],
+au:[85,80],nz:[92,88],pg:[87,70],sb:[91,72],vu:[92,75],fj:[94,76],
+ws:[95,74],to:[94,79],ki:[93,66],nr:[90,67],tv:[94,71],pw:[84,62],
+fm:[87,63],mh:[91,63]};
 function posPais(p){
 if(POS_MANUAL[p.codigo])
 return{x:POS_MANUAL[p.codigo][0],y:POS_MANUAL[p.codigo][1]};
-return{x:42+p.lon*(p.lon<0?.30:.34),
-y:p.lat>=0?74.8-p.lat*1.03:74.8-p.lat*.55}}
+return{x:41.4+p.lon*.322,
+y:p.lat>=0?74.7-p.lat*1.027:74.7-p.lat*.45}}
 function crearBandera(codigo,x,y,clase,nombre,estrellas,animada){
 let b=document.createElement('div');b.className='bandera '+clase;
 b.style.left=x+'%';b.style.top=y+'%';
@@ -284,7 +287,6 @@ frag.appendChild(crearBandera(p.codigo,pos.x,pos.y,
 (esRuta?'':'mini ')+(idx===hasta?'destino ':'')+(superada?'superada':''),
 esRuta?CIUDADES[idx].pais:'',superada&&esRuta,esRuta))});
 band.appendChild(frag)}
-/* ---------- Viaje ---------- */
 function ponerModo(modo){const V=document.getElementById('viajero');
 if(modo==='agua'&&lanchaSprites){V.classList.remove('caminando');
 V.classList.add('lancha');V.style.transform='translate(-50%,-50%)';
@@ -344,7 +346,6 @@ modoAnterior=modo}
 if(pts.length>1)await recorrer(pts,modo);
 actual=pts[pts.length-1]}
 document.getElementById('viajero').classList.remove('caminando')}
-/* ---------- Carteles ---------- */
 async function cartelNivel(){
 const W=document.getElementById('win'),K=document.getElementById('black'),
 M=MAPA,V=document.getElementById('viajero');
@@ -391,7 +392,6 @@ inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
 document.getElementById('lose').style.display='flex';buzz([120,80,120,80,250])}
 function reintentar(){document.getElementById('lose').style.display='none';init()}
 function empezarDeNuevo(){document.getElementById('lose').style.display='none';level=1;init()}
-/* ---------- Juego ---------- */
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
