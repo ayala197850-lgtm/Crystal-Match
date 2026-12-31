@@ -145,7 +145,7 @@ font-size:13px;text-shadow:1px 1px 2px #000}
 <button class="tool"><span class="cuenta">×5</span><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span></button>
 </div></div>
 <p id="msg"></p>
-<button id="btnReiniciar" onclick="level=1;init()">↻ Empezar de nuevo</button>
+<button id="btnReiniciar" onclick="completados.clear();localStorage.removeItem('paisesCompletados');level=1;init()">↻ Empezar de nuevo</button>
 </div>
 <div id="win"><div id="winInner"><img src="plantilla.webp" alt=""><div id="winNum">1</div></div></div>
 <div id="lose">
@@ -190,25 +190,15 @@ const CIUDADES=[null,
 {nombre:'Ankara',pais:'Turquía',codigo:'tr',lat:39.93,lon:32.86},
 {nombre:'El Cairo',pais:'Egipto',codigo:'eg',lat:30.04,lon:31.24},
 {nombre:'Moscú',pais:'Rusia',codigo:'ru',lat:55.76,lon:37.62}];
-/* REGLA: caminando solo sobre lo verde, lancha solo sobre lo celeste */
 const TRAMOS={
-/* España -> Portugal: todo tierra */
 1:[['tierra',[[39.5,-6.5]]]],
-/* Portugal -> Francia: todo tierra, cruzando España caminando, SIN lancha */
 2:[['tierra',[[39.5,-6],[40.4,-3.7],[42,-1],[43.3,1.5],[46,1.8]]]],
-/* Francia -> Reino Unido: camina a la costa, lancha por el Canal, camina a Londres */
 3:[['tierra',[[49.4,1.1]]],['agua',[[50.2,0.6],[50.8,0.3]]],['tierra',[]]],
-/* Reino Unido -> Alemania: camina a Dover, lancha por el Mar del Norte, camina */
 4:[['tierra',[[51.1,1.3]]],['agua',[[51.4,2.6],[51.8,3.8]]],['tierra',[[52,6],[52.3,10]]]],
-/* Alemania -> Italia: todo tierra */
 5:[['tierra',[[50,12],[47,12.5],[45,12]]]],
-/* Italia -> Grecia: camina al talón, lancha por el Jónico, camina a Atenas */
 6:[['tierra',[[41,16],[40.2,18.3]]],['agua',[[39.5,20],[38.8,21.5]]],['tierra',[[38.2,22.5]]]],
-/* Grecia -> Turquía: todo tierra por el norte, SIN lancha */
 7:[['tierra',[[39.5,23],[40.6,24],[41.2,26.5],[41,29],[40.5,31]]]],
-/* Turquía -> Egipto: camina a la costa sur, lancha por el Mediterráneo, camina */
 8:[['tierra',[[38,31],[36.9,30.8]]],['agua',[[34.5,30.5],[32.5,31]]],['tierra',[[31,31.2]]]],
-/* Egipto -> Rusia: todo tierra por Levante y Turquía */
 9:[['tierra',[[31.5,34],[34,36],[37,36.5],[39.9,32.9],[41.5,36],[43,39],[47,39],[51,37]]]]};
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
@@ -235,7 +225,6 @@ const MAPA=document.getElementById('mapa');
 const capaBanderas=document.getElementById('banderasGlobo');
 let anchoG=innerWidth,altoG=innerHeight;
 const escalaGeneral=()=>Math.min(anchoG,altoG)*0.46;
-/* MÁS ZOOM, bien de cerca */
 const escalaCercana=()=>Math.min(anchoG,altoG)*3.0;
 let escalaG=escalaGeneral();
 const escalaMinG=()=>Math.min(anchoG,altoG)*0.42;
@@ -448,16 +437,19 @@ let idx=CIUDADES.findIndex(c=>c&&c.codigo===p.iso2);
 let esRuta=idx>0;
 let lat=esRuta?CIUDADES[idx].lat:p.lat;
 let lon=esRuta?CIUDADES[idx].lon:p.lon;
-/* La bandera destino SIEMPRE a color, aunque ya se haya superado antes */
-let superada=completados.has(p.iso2)&&p.iso2!==destinoCodigo;
+/* Blanco y negro SOLO el país ya superado en esta partida.
+   Nombre solo en los ya hechos y en el próximo destino.
+   Los demás: bandera a color, sin nombre y sin estrellas. */
+let superada=esRuta&&idx<=level;
+let mostrarNombre=esRuta&&idx<=level+1;
 const el=document.createElement('div');
 el.className='banderaG'+(p.iso2===destinoCodigo?' destino':'')+(superada?' superada':'');
 el.innerHTML=(ISLAS.has(p.iso2)?'<span class="isla"></span>':'')+
 '<span class="mastil"></span>'+
 `<span class="tela" style="animation-delay:${(i%12)*0.16}s">`+
 `<img src="https://flagcdn.com/w80/${p.iso2}.png" alt="" draggable="false"></span>`+
-(esRuta?'<div class="nombrePais">'+CIUDADES[idx].pais+'</div>':'')+
-(superada&&esRuta?'<div class="estrellas">⭐⭐⭐</div>':'');
+(mostrarNombre?'<div class="nombrePais">'+CIUDADES[idx].pais+'</div>':'')+
+(superada?'<div class="estrellas">⭐⭐⭐</div>':'');
 capaBanderas.appendChild(el);
 banderasG.push({el,lat,lon})})}
 let cuadroG=false;
@@ -649,7 +641,8 @@ const inner=document.getElementById('loseInner');
 inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';
 document.getElementById('lose').style.display='flex';buzz([120,80,120,80,250])}
 function reintentar(){document.getElementById('lose').style.display='none';init()}
-function empezarDeNuevo(){document.getElementById('lose').style.display='none';level=1;init()}
+function empezarDeNuevo(){document.getElementById('lose').style.display='none';
+completados.clear();localStorage.removeItem('paisesCompletados');level=1;init()}
 function init(){
 cfg=LEVELS[level]||{tipos:6,mov:20,meta:6500+(level-3)*1200};
 if(PRUEBA)cfg={tipos:cfg.tipos,mov:99,meta:150};
