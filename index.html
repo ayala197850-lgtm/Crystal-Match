@@ -521,17 +521,23 @@ let d=drag;drag=null;
 if(d.target<0||busy)return;
 busy=true;
 let a=d.i,i=d.target,s=step();
-let volver=async()=>{
-cells[a].style.transition=
-'transform .38s cubic-bezier(.34,1.56,.64,1)';
-cells[i].style.transition=
-'transform .38s cubic-bezier(.34,1.56,.64,1)';
-cells[a].style.transform='';
-cells[i].style.transform='';
-await wait(390);
+let volver=async(desde)=>{
+let puntos=[desde,-0.14,0.07,-0.03,0];
+let tiempos=[0,0.52,0.74,0.89,1];
+let hacer=(el,signo)=>el.animate(
+puntos.map((p,k)=>({
+transform:`translate(${signo*d.dx*s*p}px,${signo*d.dy*s*p}px)`,
+offset:tiempos[k]})),
+{duration:540,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+cells[a].style.transition='none';
+cells[i].style.transition='none';
+let anims=[hacer(cells[a],1),hacer(cells[i],-1)];
+await Promise.all(anims.map(an=>an.finished.catch(()=>{})));
+anims.forEach(an=>an.cancel());
+cells[a].style.transform='';cells[i].style.transform='';
 cells[a].style.transition='';cells[i].style.transition='';
 cells[a].style.zIndex='';cells[i].style.zIndex=''};
-if(cancelado||d.prog<0.25){await volver();busy=false;return}
+if(cancelado||d.prog<0.25){await volver(d.prog);busy=false;return}
 cells[a].style.transition='transform .16s ease-out';
 cells[i].style.transition='transform .16s ease-out';
 cells[a].style.transform=`translate(${d.dx*s}px,${d.dy*s}px)`;
@@ -541,7 +547,7 @@ await wait(170);
 if(!matches().size){
 [board[a],board[i]]=[board[i],board[a]];
 buzz([35,50,35]);
-await volver();busy=false;return}
+await volver(1);busy=false;return}
 moves--;draw();await resolve();
 if(score>=cfg.meta){await cartelNivel();return}
 busy=false;
