@@ -11,7 +11,14 @@
 html,body{width:100%}
 body{font-family:'Fredoka',Georgia,serif;text-align:center;margin:0;padding:4px 0;color:#174a6b;
 min-height:100dvh;overflow-x:hidden;
-background:linear-gradient(180deg,#aee3ff 0%,#d8f2ff 45%,#eef9ff 100%);
+background:
+radial-gradient(ellipse 65% 32% at 12% 8%,#efe8fbcc,transparent 70%),
+radial-gradient(ellipse 55% 28% at 88% 16%,#c9b8e8b3,transparent 70%),
+radial-gradient(ellipse 70% 34% at 20% 42%,#e2d7f6b3,transparent 72%),
+radial-gradient(ellipse 60% 30% at 85% 58%,#bfa9e099,transparent 70%),
+radial-gradient(ellipse 65% 32% at 15% 82%,#ece3facc,transparent 72%),
+radial-gradient(ellipse 55% 26% at 90% 92%,#cdbceab3,transparent 70%),
+linear-gradient(180deg,#ddd2f2 0%,#d5c9ed 45%,#e7def7 100%);
 transition:filter .3s}
 body.flashbg{filter:brightness(1.08) saturate(1.15)}
 #app{width:var(--ancho);margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
