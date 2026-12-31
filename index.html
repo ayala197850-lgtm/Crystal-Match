@@ -522,15 +522,20 @@ if(d.target<0||busy)return;
 busy=true;
 let a=d.i,i=d.target,s=step();
 let volver=async(desde)=>{
-let puntos=[desde,-0.14,0.07,-0.03,0];
-let tiempos=[0,0.52,0.74,0.89,1];
+let puntos=[desde,-0.30,0.19,-0.11,0.05,0];
+let tiempos=[0,0.42,0.60,0.76,0.89,1];
+let aplasta=[1,0.88,1.07,0.94,1.03,1];
 let hacer=(el,signo)=>el.animate(
-puntos.map((p,k)=>({
-transform:`translate(${signo*d.dx*s*p}px,${signo*d.dy*s*p}px)`,
-offset:tiempos[k]})),
-{duration:540,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+puntos.map((p,k)=>{
+let esc=aplasta[k],inv=2-esc;
+let sx=d.dx?esc:inv,sy=d.dy?esc:inv;
+return{transform:
+`translate(${signo*d.dx*s*p}px,${signo*d.dy*s*p}px) scale(${sx},${sy})`,
+offset:tiempos[k]}}),
+{duration:780,easing:'ease-in-out',fill:'forwards'});
 cells[a].style.transition='none';
 cells[i].style.transition='none';
+cells[a].style.zIndex=6;cells[i].style.zIndex=5;
 let anims=[hacer(cells[a],1),hacer(cells[i],-1)];
 await Promise.all(anims.map(an=>an.finished.catch(()=>{})));
 anims.forEach(an=>an.cancel());
