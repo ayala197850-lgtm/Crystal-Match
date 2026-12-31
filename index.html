@@ -23,9 +23,9 @@ h1,#goal{display:none}
 #frame{padding:4px;border-radius:18px;width:100%;background:linear-gradient(180deg,#bfe9ff,#8fd8f8);box-shadow:0 14px 30px #0b6fa444;transition:box-shadow .25s}
 #frame.glow{box-shadow:0 0 45px 14px #ffd700,0 0 90px 34px #ff9df5}
 #board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:100%;background:#ffffff66;padding:4px;border-radius:14px;position:relative;touch-action:none}
-.cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;background-color:#ffffff88;border-radius:18%;box-shadow:inset 0 2px 5px #0b6fa433,0 2px 3px #0b6fa455;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;transition:transform .34s cubic-bezier(.25,.9,.35,1.15),opacity .34s}
+/* Fluidez: solo transform y opacity, acelerado por hardware */
+.cell{aspect-ratio:1;cursor:grab;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;background-color:#ffffff88;border-radius:18%;box-shadow:inset 0 2px 5px #0b6fa433,0 2px 3px #0b6fa455;background-image:url('gemas.png');background-size:300% 200%;background-repeat:no-repeat;transition:transform .34s cubic-bezier(.25,.9,.35,1.15),opacity .34s;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .cell.off{visibility:hidden;pointer-events:none}
-/* Las tres gemas ya juntas, agrupadas, antes de explotar */
 .cell.juntas{transform:scale(1.18);z-index:5;
 transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
 .cell.boom{transform:scale(1.8) rotate(25deg);opacity:0;z-index:5}
@@ -213,7 +213,10 @@ let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[];
 let viajando=false,rutasHechas=[],rutaEnCurso=null;
 let completados=new Set(JSON.parse(localStorage.getItem('paisesCompletados')||'[]'));
 const B=document.getElementById('board'),F=document.getElementById('frame');
-const step=()=>((B.clientWidth-20)/COLS)+2;
+/* Tamaño de celda cacheado: no se mide en cada movimiento */
+let pasoCache=0;
+const step=()=>pasoCache||(pasoCache=((B.clientWidth-20)/COLS)+2);
+window.addEventListener('resize',()=>{pasoCache=0});
 const rnd=()=>Math.floor(Math.random()*cfg.tipos);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
@@ -565,17 +568,22 @@ document.getElementById('moves').textContent=moves;
 let c=CIUDADES[level];
 document.getElementById('pais').innerHTML=c?
 `<img src="https://flagcdn.com/w80/${c.codigo}.png" alt=""> ${c.pais}`:'🌍'}
-function pintarArrastre(){let a=drag.i,i=drag.target,s=step(),p=drag.prog;
-cells[a].style.transition='none';cells[i].style.transition='none';
-cells[a].style.zIndex=6;cells[i].style.zIndex=5;
-cells[a].style.transform=`translate(${drag.dx*s*p}px,${drag.dy*s*p}px)`;
-cells[i].style.transform=`translate(${-drag.dx*s*p}px,${-drag.dy*s*p}px)`}
+/* Arrastre a 60 FPS: se pinta una vez por cuadro de pantalla,
+   siempre con la última posición del dedo, sin retraso */
+let pintando=false;
+function pintarArrastre(){
+if(pintando||!drag||drag.target<0)return;pintando=true;
+requestAnimationFrame(()=>{pintando=false;
+if(!drag||drag.target<0)return;
+let a=drag.i,i=drag.target,s=step(),p=drag.prog;
+cells[a].style.transform=`translate3d(${drag.dx*s*p}px,${drag.dy*s*p}px,0)`;
+cells[i].style.transform=`translate3d(${-drag.dx*s*p}px,${-drag.dy*s*p}px,0)`})}
 window.addEventListener('pointermove',e=>{
 if(MAPA.style.display==='block'||!drag||busy||e.pointerId!==drag.id)return;
 e.preventDefault();
 let mx=e.clientX-drag.x,my=e.clientY-drag.y;
 if(drag.target<0){
-if(Math.max(Math.abs(mx),Math.abs(my))<8)return;
+if(Math.max(Math.abs(mx),Math.abs(my))<6)return;
 let a=drag.i;
 if(Math.abs(mx)>Math.abs(my)){drag.dx=mx>0?1:-1;drag.dy=0;
 if((drag.dx>0&&a%COLS>=COLS-1)||(drag.dx<0&&a%COLS<=0))return;
@@ -584,29 +592,42 @@ else{drag.dy=my>0?1:-1;drag.dx=0;
 if((drag.dy>0&&a>=COLS*(ROWS-1))||(drag.dy<0&&a<COLS))return;
 drag.target=a+drag.dy*COLS}
 if(!on(drag.target)){drag.target=-1;drag.dx=0;drag.dy=0;return}
+cells[drag.i].style.transition='none';
+cells[drag.target].style.transition='none';
+cells[drag.i].style.zIndex=6;cells[drag.target].style.zIndex=5;
 buzz(10)}
 drag.prog=Math.max(0,Math.min(1,(drag.dx?mx*drag.dx:my*drag.dy)/step()));
 pintarArrastre()},{passive:false});
 async function soltar(cancelado){if(!drag)return;
 let d=drag;drag=null;if(d.target<0||busy)return;busy=true;
 let a=d.i,i=d.target,s=step();
-/* REBOTE: vuelve, se pasa un poco, rebota y se estabiliza */
+/* REBOTE DE PELOTA: regresa, rebota varias veces cortas,
+   cada oscilación más suave, hasta quedar exacta y quieta */
 let volver=async()=>{
-cells[a].style.transition='transform .62s cubic-bezier(.34,1.9,.64,1)';
-cells[i].style.transition='transform .62s cubic-bezier(.34,1.9,.64,1)';
+const desde=d.prog;
+const rebotes=[1,-0.38,0.22,-0.12,0.06,-0.03,0];
+const tiempos=[0,0.34,0.52,0.68,0.81,0.91,1];
+const animar=(el,signo)=>el.animate(
+rebotes.map((f,k)=>({
+transform:`translate3d(${signo*d.dx*s*desde*f}px,${signo*d.dy*s*desde*f}px,0)`,
+offset:tiempos[k],
+easing:k%2?'ease-out':'ease-in'})),
+{duration:720,fill:'forwards'});
+cells[a].style.transition='none';cells[i].style.transition='none';
+const anims=[animar(cells[a],1),animar(cells[i],-1)];
+await Promise.all(anims.map(an=>an.finished.catch(()=>{})));
+anims.forEach(an=>an.cancel());
 cells[a].style.transform='';cells[i].style.transform='';
-await wait(640);
 cells[a].style.transition='';cells[i].style.transition='';
 cells[a].style.zIndex='';cells[i].style.zIndex=''};
 if(cancelado||d.prog<.25){await volver();busy=false;return}
-cells[a].style.transition='transform .2s ease-out';
-cells[i].style.transition='transform .2s ease-out';
-cells[a].style.transform=`translate(${d.dx*s}px,${d.dy*s}px)`;
-cells[i].style.transform=`translate(${-d.dx*s}px,${-d.dy*s}px)`;
-await wait(210);[board[a],board[i]]=[board[i],board[a]];
+cells[a].style.transition='transform .18s ease-out';
+cells[i].style.transition='transform .18s ease-out';
+cells[a].style.transform=`translate3d(${d.dx*s}px,${d.dy*s}px,0)`;
+cells[i].style.transform=`translate3d(${-d.dx*s}px,${-d.dy*s}px,0)`;
+await wait(190);[board[a],board[i]]=[board[i],board[a]];
 if(!matches().size){[board[a],board[i]]=[board[i],board[a]];
-buzz([35,50,35]);await volver();busy=false;return}
-/* Primero se ven las tres juntas en su lugar */
+d.prog=1;buzz([35,50,35]);await volver();busy=false;return}
 moves--;draw();await wait(240);
 await resolve();
 if(score>=cfg.meta){await cartelNivel();return}
@@ -621,10 +642,8 @@ if(board[i]>=0&&board[i]===board[i+COLS]&&board[i]===board[i+2*COLS]){m.add(i);m
 return m}
 async function resolve(){let m=matches(),combo=1;
 while(m.size){score+=m.size*50*combo;luces(combo);combo++;draw();
-/* 1) Las gemas se juntan y quedan agrupadas */
 m.forEach(i=>cells[i].classList.add('juntas'));
 await wait(300);
-/* 2) Recién ahora explotan, todas juntas */
 buzz(45+combo*25);
 m.forEach(i=>{let d=cells[i];d.classList.remove('juntas');
 d.classList.add('boom');
@@ -648,7 +667,7 @@ if(r>s.from)fall[i]={d:r-s.from,nuevo:false}}
 else{board[i]=rnd();fall[i]={d:news-k,nuevo:true}}}}
 draw();
 Object.entries(fall).forEach(([i,f])=>{let d=cells[i];
-d.style.transition='none';d.style.transform=`translateY(${-f.d*step()}px)`;
+d.style.transition='none';d.style.transform=`translate3d(0,${-f.d*step()}px,0)`;
 if(f.nuevo)d.style.opacity='0'});
 void B.offsetHeight;
 Object.keys(fall).forEach(i=>{let d=cells[i];
