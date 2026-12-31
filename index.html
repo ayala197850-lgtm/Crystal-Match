@@ -63,9 +63,9 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #mapa:active{cursor:grabbing}
 #toca{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:10;display:none;background:#fff;border-radius:999px;padding:12px 28px;font-size:22px;font-weight:600;color:#0b6fa4;box-shadow:0 6px 18px #0005;animation:tocaPulsa 1s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 @keyframes tocaPulsa{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
-#mundoInner{position:absolute;left:0;top:0;transform-origin:0 0;background:url('mundo.webp') center/cover no-repeat;will-change:transform}
+#mundoInner{position:absolute;left:0;top:0;transform-origin:0 0;background:url('mundo.webp') center/100% 100% no-repeat;will-change:transform}
 .bandera{position:absolute;z-index:2;width:74px;transform:translate(-2px,-100%);pointer-events:none}
-.bandera.mini{transform:translate(-2px,-100%) scale(.55);transform-origin:0 100%;z-index:1}
+.bandera.mini{transform:translate(-2px,-100%) scale(.5);transform-origin:0 100%;z-index:1}
 .bandera .mastil{position:absolute;left:0;top:-5px;width:5px;height:122px;background:linear-gradient(90deg,#a1887f,#5d4037);border-radius:2px;box-shadow:1px 1px 3px #0006}
 .bandera .trapo{width:68px;height:45px;display:block;position:relative;margin-left:5px;filter:drop-shadow(0 2px 3px #0007)}
 .bandera .trapo img{width:68px;height:45px;display:block;object-fit:cover;border-radius:2px}
@@ -135,28 +135,29 @@ Array(10).fill("#######"),
 ["..###..",".#####.",...Array(6).fill("#######"),".#####.","..###.."],
 ["#######","#######","##...##","##...##","##...##","##...##","#######","#######","#######","#######"]];
 const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:6,mov:16,meta:6500}];
+/* Ciudades medidas sobre la imagen mundo.webp */
 const CIUDADES=[null,
-{nombre:'Madrid',pais:'España',codigo:'es',x:40.2,y:33.2},
-{nombre:'Lisboa',pais:'Portugal',codigo:'pt',x:38.7,y:34.2},
-{nombre:'París',pais:'Francia',codigo:'fr',x:43.8,y:26.8},
-{nombre:'Londres',pais:'Reino Unido',codigo:'gb',x:42.8,y:21.8},
-{nombre:'Berlín',pais:'Alemania',codigo:'de',x:47,y:23.8},
-{nombre:'Roma',pais:'Italia',codigo:'it',x:46.8,y:30.5},
-{nombre:'Atenas',pais:'Grecia',codigo:'gr',x:49.8,y:34.8},
-{nombre:'Ankara',pais:'Turquía',codigo:'tr',x:52,y:33},
-{nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:50.8,y:43.8},
-{nombre:'Moscú',pais:'Rusia',codigo:'ru',x:53.5,y:18.5}];
+{nombre:'Madrid',pais:'España',codigo:'es',x:44,y:30},
+{nombre:'Lisboa',pais:'Portugal',codigo:'pt',x:42.3,y:31},
+{nombre:'París',pais:'Francia',codigo:'fr',x:45.5,y:26},
+{nombre:'Londres',pais:'Reino Unido',codigo:'gb',x:44,y:22},
+{nombre:'Berlín',pais:'Alemania',codigo:'de',x:48.5,y:23},
+{nombre:'Roma',pais:'Italia',codigo:'it',x:49.5,y:31},
+{nombre:'Atenas',pais:'Grecia',codigo:'gr',x:53,y:33},
+{nombre:'Ankara',pais:'Turquía',codigo:'tr',x:55,y:32},
+{nombre:'El Cairo',pais:'Egipto',codigo:'eg',x:52,y:42},
+{nombre:'Moscú',pais:'Rusia',codigo:'ru',x:57,y:18}];
 const TRAMOS={
-1:[['tierra',[[39.4,33.8]]]],
-2:[['tierra',[[39.5,33.6],[40.2,33.2],[41,31.5],[41.8,30],[42.3,28.7]]]],
-3:[['tierra',[[42.9,24.9]]],['agua',[[42.8,23.6]]],['tierra',[]]],
-4:[['tierra',[[42.9,23.3]]],['agua',[[43,24.3]]],['tierra',[[43.8,26.8],[44.8,25.5],[46,24.2]]]],
-5:[['tierra',[[47.2,26],[47,28]]]],
-6:[['tierra',[[47.3,31.2]]],['agua',[[48.2,32.6],[49.3,33.6],[49.7,34.4]]],['tierra',[]]],
-7:[['tierra',[[50.3,34.3]]],['agua',[[51,32.9],[51.8,32.2]]],['tierra',[]]],
-8:[['tierra',[[52.6,35.8]]],['agua',[[52,38.5],[51.3,41.3]]],['tierra',[]]],
-9:[['tierra',[[51.3,41.3]]],['agua',[[52,38.5],[52.6,35.8]]],['tierra',[[52,33],[51.8,31],[52.5,27],[53,22]]]]};
-const PAISES=("ca:56:-106,us:39:-98,mx:23:-102,gt:15:-90,bz:17:-89,hn:15:-86,sv:14:-89,ni:13:-85,cr:10:-84,pa:9:-79,cu:21:-78,jm:18:-77,ht:19:-72,do:19:-70,bs:25:-78,tt:10:-61,bb:13:-60,lc:14:-61,gd:12:-62,dm:15:-61,kn:17:-63,ag:17:-61,vc:13:-61,co:4:-72,ve:7:-66,gy:5:-59,sr:4:-56,ec:-1:-78,pe:-9:-75,br:-10:-52,bo:-17:-65,py:-23:-58,cl:-33:-71,ar:-35:-65,uy:-33:-56,is:65:-19,ie:53:-8,gb:54:-2,pt:39:-8,es:40:-4,ad:43:2,fr:47:2,mc:44:7,be:50:4,nl:52:5,lu:50:6,de:51:10,ch:47:8,li:47:10,at:47:14,it:43:12,sm:44:12,va:42:12,mt:36:14,dk:56:10,no:62:10,se:62:15,fi:64:26,ee:59:25,lv:57:25,lt:56:24,pl:52:19,cz:50:15,sk:49:20,hu:47:20,si:46:15,hr:45:16,ba:44:18,rs:44:21,me:43:19,al:41:20,mk:42:22,gr:39:22,bg:43:25,ro:46:25,md:47:29,ua:49:32,by:54:28,ru:60:90,tr:39:35,cy:35:33,sy:35:38,lb:34:36,il:31:35,ps:32:35,jo:31:37,iq:33:44,ir:32:54,sa:24:45,ye:15:48,om:21:57,ae:24:54,qa:25:51,bh:26:51,kw:29:47,eg:27:30,ly:27:17,tn:34:9,dz:28:2,ma:32:-6,mr:21:-12,ml:17:-2,bf:12:-2,ne:16:10,td:15:19,sd:13:30,ss:7:30,er:15:39,dj:12:43,et:9:40,so:5:46,ke:1:38,tz:-6:35,ug:1:32,rw:-2:30,bi:-3:30,ng:10:8,bj:9:2,tg:8:1,gh:8:-2,ci:8:-5,lr:7:-9,sl:8:-12,gn:10:-11,gw:12:-15,sn:14:-14,gm:13:-16,cv:16:-24,cm:6:12,gq:2:10,ga:-1:12,cg:-1:15,cd:-3:23,ao:-12:18,zm:-14:28,zw:-19:30,mz:-18:35,mg:-19:47,mu:-20:57,km:-12:44,sc:-5:56,za:-29:25,na:-22:17,bw:-22:24,ls:-30:28,sz:-26:31,mw:-13:34,af:34:67,pk:30:70,in:21:78,np:28:84,bt:27:90,bd:24:90,lk:8:81,mv:3:73,mm:22:96,th:16:101,vn:16:108,kh:13:105,la:20:104,my:4:102,sg:1:104,id:-3:120,tl:-9:126,bn:5:115,ph:13:122,cn:35:105,tw:24:121,jp:37:138,kr:37:128,kp:40:127,mn:47:105,kz:48:67,uz:41:64,tm:39:60,kg:42:75,tj:39:71,ge:42:44,am:40:45,az:40:48,au:-25:134,nz:-42:173,pg:-6:147,sb:-9:160,vu:-16:167,fj:-18:178,ws:-14:-172,to:-21:-175,ki:1:173,nr:0:167,tv:-8:179,pw:7:134,fm:7:152,mh:7:171").split(',').map(s=>{let p=s.split(':');return{codigo:p[0],lat:+p[1],lon:+p[2]}});
+1:[['tierra',[[43,30.5]]]],
+2:[['tierra',[[43,29],[44,28],[44.8,27]]]],
+3:[['tierra',[[44.8,24.5]]],['agua',[[44.3,23.3]]],['tierra',[]]],
+4:[['tierra',[[44.5,23.5]]],['agua',[[44.8,24.8]]],['tierra',[[45.5,26],[47,24.5]]]],
+5:[['tierra',[[49,26],[49.3,28.5]]]],
+6:[['tierra',[[50.3,33]]],['agua',[[51.3,34.5],[52.3,34]]],['tierra',[]]],
+7:[['tierra',[[53.5,32]]],['agua',[[54,31]]],['tierra',[]]],
+8:[['tierra',[[55.5,34.5]]],['agua',[[54.5,37.5],[53,40]]],['tierra',[]]],
+9:[['tierra',[[53,40]]],['agua',[[54.5,37.5],[55.5,34.5]]],['tierra',[[55,32],[55.5,27],[56.5,22]]]]};
+const PAISES=("ca,us,mx,gt,bz,hn,sv,ni,cr,pa,cu,jm,ht,do,bs,tt,bb,lc,gd,dm,kn,ag,vc,co,ve,gy,sr,ec,pe,br,bo,py,cl,ar,uy,is,ie,gb,pt,es,ad,fr,mc,be,nl,lu,de,ch,li,at,it,sm,va,mt,dk,no,se,fi,ee,lv,lt,pl,cz,sk,hu,si,hr,ba,rs,me,al,mk,gr,bg,ro,md,ua,by,ru,tr,cy,sy,lb,il,ps,jo,iq,ir,sa,ye,om,ae,qa,bh,kw,eg,ly,tn,dz,ma,mr,ml,bf,ne,td,sd,ss,er,dj,et,so,ke,tz,ug,rw,bi,ng,bj,tg,gh,ci,lr,sl,gn,gw,sn,gm,cv,cm,gq,ga,cg,cd,ao,zm,zw,mz,mg,mu,km,sc,za,na,bw,ls,sz,mw,af,pk,in,np,bt,bd,lk,mv,mm,th,vn,kh,la,my,sg,id,tl,bn,ph,cn,tw,jp,kr,kp,mn,kz,uz,tm,kg,tj,ge,am,az,au,nz,pg,sb,vu,fj,ws,to,ki,nr,tv,pw,fm,mh").split(',').map(codigo=>({codigo}));
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let mundoURL='mundo.webp';
 const mundoListo=new Promise(res=>{let n=0;const p=()=>{let im=new Image();
@@ -184,7 +185,7 @@ p.style.animationDuration=2+Math.random()*.6+'s';p.style.animationDelay=Math.ran
 C.appendChild(p)}setTimeout(()=>{C.style.display='none';C.innerHTML=''},4500)}
 let escala=1,camX=0,camY=0,explorando=false,mundoW=0,mundoH=0,cuadroPedido=false;
 const INNER=document.getElementById('mundoInner'),MAPA=document.getElementById('mapa');
-function tamanoMundo(){mundoH=window.innerHeight*4.6;mundoW=mundoH*2.1;
+function tamanoMundo(){mundoH=window.innerHeight*4.6;mundoW=mundoH*2;
 INNER.style.height=mundoH+'px';INNER.style.width=mundoW+'px';
 return{w:mundoW,h:mundoH}}
 function escalaMinima(){return Math.min(window.innerWidth/mundoW,window.innerHeight/mundoH)}
@@ -228,41 +229,48 @@ MAPA.addEventListener('pointercancel',soltarPuntero);
 MAPA.addEventListener('wheel',e=>{e.preventDefault();
 zoomEn(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 window.addEventListener('resize',()=>{if(MAPA.style.display==='block'){tamanoMundo();aplicarCamara()}});
-/* Proyección calibrada con las ciudades del mapa:
-   x = 41.4 + lon*0.322 ; y = 74.7 - lat*1.027 (hemisferio norte)
-   El sur del mapa ilustrado está comprimido: y = 74.7 - lat*0.45
-   América y África llevan corrección manual porque el dibujo
-   no respeta la escala real en esos continentes. */
-const POS_MANUAL={
-ca:[19,15],us:[20,28],mx:[17,40],gt:[15,44],bz:[16,44],hn:[16,45],
-sv:[15,46],ni:[16,47],cr:[16,49],pa:[17,50],cu:[19,42],jm:[18,44],
-ht:[20,44],do:[21,44],bs:[21,41],tt:[22,51],bb:[23,49],lc:[22,48],
-gd:[22,50],dm:[22,47],kn:[22,46],ag:[23,46],vc:[22,49],
-co:[15,51],ve:[18,50],gy:[20,52],sr:[21,52],ec:[13,55],pe:[13,60],
-br:[18,60],bo:[15,65],py:[16,69],cl:[12,75],ar:[14,78],uy:[17,73],
-ma:[39,39],dz:[42,41],tn:[45,39],ly:[47,41],mr:[40,46],ml:[42,48],
-ne:[45,48],td:[48,49],sd:[51,49],sn:[40,50],gm:[40,51],gw:[40,52],
-gn:[41,53],sl:[41,54],lr:[41,55],ci:[42,55],bf:[43,52],gh:[43,56],
-tg:[44,56],bj:[44,55],ng:[45,55],cm:[46,58],gq:[45,60],ga:[46,61],
-cg:[47,62],cd:[48,62],ao:[47,68],zm:[49,70],zw:[50,74],mz:[52,72],
-za:[49,79],na:[47,75],bw:[49,75],ls:[50,78],sz:[51,76],mw:[51,69],
-mg:[55,75],mu:[57,76],km:[54,69],sc:[56,64],ke:[53,60],tz:[52,65],
-et:[54,54],so:[56,57],ug:[51,60],rw:[50,62],bi:[50,63],ss:[51,56],
-er:[54,50],dj:[55,52],cv:[37,48],st:[44,60],
-cy:[51,39],sy:[54,40],lb:[53,41],il:[53,42],ps:[53,43],jo:[54,43],
-iq:[56,44],ir:[60,46],sa:[57,48],ye:[57,52],om:[59,49],ae:[58,47],
-qa:[58,46],bh:[58,45],kw:[57,45],af:[63,47],pk:[65,50],in:[68,55],
-np:[68,50],bt:[69,51],bd:[70,53],lk:[67,62],mv:[65,64],mm:[70,55],
-th:[72,58],vn:[74,57],kh:[73,59],la:[73,56],my:[73,63],sg:[73,65],
-id:[78,68],tl:[80,70],bn:[76,62],ph:[79,58],
-au:[85,80],nz:[92,88],pg:[87,70],sb:[91,72],vu:[92,75],fj:[94,76],
-ws:[95,74],to:[94,79],ki:[93,66],nr:[90,67],tv:[94,71],pw:[84,62],
-fm:[87,63],mh:[91,63]};
-function posPais(p){
-if(POS_MANUAL[p.codigo])
-return{x:POS_MANUAL[p.codigo][0],y:POS_MANUAL[p.codigo][1]};
-return{x:41.4+p.lon*.322,
-y:p.lat>=0?74.7-p.lat*1.027:74.7-p.lat*.45}}
+/* Posiciones medidas directamente sobre la imagen mundo.webp,
+   en porcentaje del ancho y alto de la imagen.
+   El mástil se clava en ese punto, dentro de cada territorio. */
+const POS={
+ca:[24,16],us:[23,33],mx:[19,44],gt:[20,48],bz:[21,47],hn:[21.5,49],
+sv:[20.5,50],ni:[21.5,51],cr:[22,53],pa:[23,54],cu:[25,47],jm:[25,49],
+ht:[27,48],do:[28,48],bs:[27,45],tt:[29.5,53],bb:[30,51],lc:[29.5,50],
+gd:[29.5,52],dm:[29.5,49.5],kn:[29,48.5],ag:[29.5,48],vc:[29.5,51],
+co:[10,49],ve:[14,48],gy:[16.5,50],sr:[17.5,50],ec:[7.5,54],pe:[10,60],
+br:[15,60],bo:[12,67],py:[13.5,71],cl:[8,76],ar:[11,79],uy:[14,74],
+is:[37.5,21],ie:[41.5,22],gb:[44,22],pt:[42.3,31],es:[44,30],ad:[45,28.5],
+fr:[45.5,26],mc:[47,29],be:[46.8,23.5],nl:[47.2,22.5],lu:[47,24.5],
+de:[48.5,23],ch:[47.5,27],li:[48,27.5],at:[49.8,27],it:[49.5,31],
+sm:[49.8,29.5],va:[49.3,30.5],mt:[49.5,36],dk:[47.5,20],no:[47.5,15],
+se:[50.5,16],fi:[53.5,15],ee:[53,18],lv:[53,19.5],lt:[52.5,20.5],
+pl:[51.5,22],cz:[50,24.5],sk:[51.5,25.5],hu:[51.5,27],si:[50.3,28.5],
+hr:[51.3,29.5],ba:[51.8,30.5],rs:[52.3,29],me:[51.8,31.5],al:[52,32.5],
+mk:[52.5,31.5],gr:[53,33],bg:[53.5,30],ro:[53,27.5],md:[54,26],
+ua:[55,23],by:[54,20],ru:[68,15],tr:[55,32],
+cy:[54.5,35],sy:[56.5,37],lb:[55.8,38],il:[55.5,39.5],ps:[55.3,40.5],
+jo:[56.3,40],iq:[58,39],ir:[61,40],sa:[58,45],ye:[59,51],om:[61,48],
+ae:[60,45],qa:[59.3,44],bh:[59,43],kw:[58.3,42],af:[64.5,37],pk:[65,44],
+in:[67.5,49],np:[68,43],bt:[69.5,43.5],bd:[70,46],lk:[67.5,57],mv:[65,58],
+mm:[71,49],th:[72,54],vn:[74,52],kh:[73,55],la:[73,50],my:[73,61],
+sg:[73.5,63],id:[78,65],tl:[81,68],bn:[76,60],ph:[77,54],cn:[73,36],
+tw:[76.5,46],jp:[81.5,33],kr:[78,37],kp:[77.5,34],mn:[72,26],
+kz:[64,26],uz:[61.5,31],tm:[60,34],kg:[66,31],tj:[64,33],ge:[57.5,30],
+am:[57.8,32],az:[58.5,32],
+eg:[52,42],ly:[47.5,39],tn:[44.8,36.5],dz:[42,40],ma:[38,38],
+mr:[37.5,45],ml:[40,47],bf:[40.5,51],ne:[43.5,48],td:[47,48],
+sd:[51.5,50],ss:[52,55],er:[54.5,50],dj:[55.5,52],et:[55,55],so:[57,58],
+ke:[54.5,61],tz:[52.5,67],ug:[52.5,60],rw:[51.5,62],bi:[51.5,64],
+ng:[43,54],bj:[41.8,53],tg:[41.3,54],gh:[40.5,55],ci:[39,54],lr:[37.5,55],
+sl:[37,53.5],gn:[37.5,52],gw:[36.5,51.5],sn:[36,50],gm:[36,51],cv:[33,47],
+cm:[45,57],gq:[44.5,59],ga:[45,61],cg:[46,62],cd:[48,63],ao:[46.5,69],
+zm:[50,71],zw:[50.5,75],mz:[52.5,74],mg:[56.5,76],mu:[58.5,78],km:[55,69],
+sc:[57,64],za:[49.5,81],na:[46.8,76],bw:[49,76],ls:[50,80],sz:[51.5,78],
+mw:[52,70],
+au:[89,77],nz:[97.5,87],pg:[86,63],sb:[90,66],vu:[91.5,70],fj:[94,71],
+ws:[95.5,69],to:[95,76],ki:[93,62],nr:[90,63],tv:[94,67],pw:[83,59],
+fm:[86,60],mh:[90,60]};
+function posPais(p){let q=POS[p.codigo]||[50,50];return{x:q[0],y:q[1]}}
 function crearBandera(codigo,x,y,clase,nombre,estrellas,animada){
 let b=document.createElement('div');b.className='bandera '+clase;
 b.style.left=x+'%';b.style.top=y+'%';
@@ -306,13 +314,13 @@ const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,n)];
 const cr=(A,B,C,D)=>.5*(2*B+(-A+C)*u+(2*A-5*B+4*C-D)*u*u+(-A+3*B-3*C+D)*u*u*u);
 return{x:cr(p0.x,p1.x,p2.x,p3.x),y:cr(p0.y,p1.y,p2.y,p3.y)}};
 let dist=0;for(let i=1;i<pts.length;i++)
-dist+=Math.hypot((pts[i].x-pts[i-1].x)*2.1,pts[i].y-pts[i-1].y);
+dist+=Math.hypot((pts[i].x-pts[i-1].x)*2,pts[i].y-pts[i-1].y);
 const dur=Math.max(900,dist*650);
 let t0=null,ultima=0,lado=1,antes=pts[0],volteado=false,dirActual='';
 function frame(t){if(!t0)t0=t;
 let p=Math.min((t-t0)/dur,1);
 let e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-let pos=curva(e),dx=(pos.x-antes.x)*2.1,dy=pos.y-antes.y;
+let pos=curva(e),dx=(pos.x-antes.x)*2,dy=pos.y-antes.y;
 if(modo==='agua'&&lanchaSprites){
 if(Math.abs(dx)>.0005||Math.abs(dy)>.0005){
 let dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'derecha':'izquierda'):(dy>0?'abajo':'arriba');
