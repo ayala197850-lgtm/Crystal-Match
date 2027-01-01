@@ -192,8 +192,12 @@ const mezclar=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math
 let rodillos=[],jugando=false,rafTraga=null,ultimoT=null,tickTraga=null,premioCobrado=false;
 let superBonusPendiente=false,modoBonus=false,tirosBonus=0,empezoBonus=false;
 let audio=null;
-function sonido(freq,dur,tipo='square',vol=.06){try{
+function despertarAudio(){try{
 audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+if(audio.state==='suspended')audio.resume();
+}catch(_){}}
+function sonido(freq,dur,tipo='square',vol=.06){try{
+despertarAudio();
 const o=audio.createOscillator(),g=audio.createGain();
 o.type=tipo;o.frequency.value=freq;
 g.gain.setValueAtTime(vol,audio.currentTime);
@@ -213,14 +217,14 @@ if(g===1)d.style.filter='hue-rotate(-32deg) saturate(1.4)';
 s.appendChild(d)}
 tira.appendChild(s)}
 const rod={el,tira,orden,pos:orden.indexOf(SIETE),vel:0,estado:'parado',desde:0,hasta:0,t0:0,dur:0,final:null};
-el.onpointerdown=e=>{e.preventDefault();frenarRodillo(rod)};
+el.onpointerdown=e=>{e.preventDefault();despertarAudio();frenarRodillo(rod)};
 return rod});rodillos.forEach(pintarRodillo)}
 function pintarRodillo(rod){const h=rod.el.clientHeight||100,p=((rod.pos%7)+7)%7;
 rod.tira.style.transform=`translate3d(0,${-p*h}px,0)`}
 function mostrarTiros(){textoTraga.textContent=!empezoBonus?'¡Tire la palanca!':
 !modoBonus?'¡Tire la palanca!':
 tirosBonus>1?`Quedan ${tirosBonus} tiros`:tirosBonus===1?'Queda 1 tiro':''}
-function abrirTraga(){modoBonus=false;empezoBonus=false;
+function abrirTraga(){modoBonus=false;empezoBonus=false;despertarAudio();
 document.getElementById('traga').style.display='flex';
 if(!rodillos.length)crearRodillos();else rodillos.forEach(pintarRodillo);
 mostrarTiros()}
@@ -321,6 +325,7 @@ let id=null,y0=0,recorrido=0,disparo=false;
 const poner=f=>{pal.style.transform=
 `translateX(-50%) scaleY(${1-f*.92})`};
 zona.addEventListener('pointerdown',e=>{if(jugando||id!==null)return;e.preventDefault();
+despertarAudio();
 try{zona.setPointerCapture(e.pointerId)}catch(_){}
 id=e.pointerId;y0=e.clientY;recorrido=zona.clientHeight*.5;disparo=false;
 pal.style.transition='none';sonido(500,.05);buzz(15)});
@@ -380,7 +385,7 @@ shape=SHAPES[(level-1)%SHAPES.length];
 do{board=Array.from({length:COLS*ROWS},(_,i)=>on(i)?rnd():-1)}while(matches().size);
 ponerTresSietes();score=0;moves=cfg.mov;coincidencias=0;
 superBonusPendiente=false;busy=false;drag=null;draw()}
-function crearCeldas(){B.innerHTML='';cells=[];for(let i=0;i<COLS*ROWS;i++){let d=document.createElement('div');d.onpointerdown=e=>{if(busy||drag||moves<=0||!on(i))return;e.preventDefault();try{d.setPointerCapture(e.pointerId)}catch(_){}drag={i,x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0,target:-1,prog:0}};cells.push(d);B.appendChild(d)}}
+function crearCeldas(){B.innerHTML='';cells=[];for(let i=0;i<COLS*ROWS;i++){let d=document.createElement('div');d.onpointerdown=e=>{if(busy||drag||moves<=0||!on(i))return;e.preventDefault();despertarAudio();try{d.setPointerCapture(e.pointerId)}catch(_){}drag={i,x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0,target:-1,prog:0}};cells.push(d);B.appendChild(d)}}
 function draw(){if(cells.length!==COLS*ROWS)crearCeldas();board.forEach((g,i)=>{let d=cells[i];d.className='cell'+(on(i)?'':' off')+(g===1?' naranja':'');d.style.transform='';d.style.opacity='';d.style.transition='';d.style.zIndex='';d.innerHTML='';if(!on(i))return;if(g===SIETE){d.style.backgroundImage='none';d.innerHTML='<img class="sieteFoto" src="siete.webp" alt="7">'}else{d.style.backgroundImage="url('gemas.png')";d.style.backgroundSize='300% 200%';d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%'}});document.getElementById('level').textContent=level;document.getElementById('score').textContent=score.toLocaleString('es');document.getElementById('moves').textContent=moves;let c=CIUDADES[level];document.getElementById('pais').innerHTML=c?`<img src="https://flagcdn.com/w80/${c.codigo}.png" alt=""> ${c.pais}`:'🌍'}
 let pintando=false;
 function pintarArrastre(){if(pintando||!drag||drag.target<0)return;pintando=true;requestAnimationFrame(()=>{pintando=false;if(!drag||drag.target<0)return;let a=drag.i,i=drag.target,s=step(),p=drag.prog;cells[a].style.transform=`translate3d(${drag.dx*s*p}px,${drag.dy*s*p}px,0)`;cells[i].style.transform=`translate3d(${-drag.dx*s*p}px,${-drag.dy*s*p}px,0)`})}
