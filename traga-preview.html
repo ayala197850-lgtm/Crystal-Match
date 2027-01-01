@@ -37,24 +37,21 @@ text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
 border-radius:22px;background:linear-gradient(180deg,#5d4037,#2d1a12);
 border:5px solid #d4a017;
 box-shadow:inset 0 10px 26px #000,0 0 0 2px #ffe27a,0 10px 24px #0009}
-/* Rodillo con fondo BIEN BLANCO */
+/* Rodillo TODO fondo blanco, sin gris, sin sombras encima */
 .rodillo{position:relative;flex:1;aspect-ratio:.62;overflow:hidden;
 border-radius:14px;cursor:pointer;touch-action:none;
 -webkit-tap-highlight-color:transparent;
 background:#ffffff;
 box-shadow:inset 0 0 0 3px #8d6e00}
-.rodillo::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
-background:linear-gradient(90deg,#0002,transparent 18%,transparent 82%,#0002)}
-.rodillo::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;
-background:linear-gradient(115deg,#fff5,#fff1 30%,transparent 48%)}
-.tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;
+background:#ffffff}
 .simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
 background:#ffffff}
+/* Gema y siete: MISMO tamaño, 82% */
 .gema{width:82%;height:82%;background-image:url('gemas.png');
-background-size:300% 200%;background-repeat:no-repeat;
-filter:drop-shadow(0 10px 8px #0006) saturate(1.15) contrast(1.05)}
-.simbolo img{width:70%;height:70%;object-fit:contain;pointer-events:none;
-mix-blend-mode:multiply;filter:drop-shadow(0 8px 6px #0005)}
+background-size:300% 200%;background-repeat:no-repeat;background-color:#ffffff}
+.simbolo img{width:82%;height:82%;object-fit:contain;pointer-events:none;
+mix-blend-mode:multiply}
 #bandeja{margin-top:5%;height:9%;border-radius:16px;
 background:linear-gradient(180deg,#ffe27a,#d4a017 55%,#8d6e00);
 border:3px solid #fff3c4;
@@ -124,7 +121,7 @@ const s=document.createElement('div');s.className='simbolo';
 if(g===SIETE){s.innerHTML='<img src="siete.webp" alt="7">'}
 else{const d=document.createElement('div');d.className='gema';
 d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
-if(g===1)d.style.filter='hue-rotate(-32deg) saturate(1.4) drop-shadow(0 10px 8px #0006)';
+if(g===1)d.style.filter='hue-rotate(-32deg) saturate(1.4)';
 s.appendChild(d)}
 tira.appendChild(s)}
 const rod={el,tira,orden,pos:orden.indexOf(SIETE),vel:0,
