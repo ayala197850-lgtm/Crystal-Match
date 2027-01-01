@@ -14,8 +14,7 @@ font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
 border-radius:34px;padding:4.5%;
 background:linear-gradient(160deg,#9c27b0,#4a148c 45%,#2a0a4a);
 border:6px solid #d4a017;
-box-shadow:0 0 0 3px #ffe27a,0 0 45px #ffca28aa,0 30px 60px #000c,
-inset 0 2px 18px #ffffff55,inset 0 -18px 34px #00000088}
+box-shadow:0 0 0 3px #ffe27a,0 0 45px #ffca28aa,0 30px 60px #000c}
 #maquina::before{content:'';position:absolute;inset:2.2%;border-radius:26px;
 border:3px solid #ffd54f88;pointer-events:none;z-index:2}
 .led{position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;z-index:6;
@@ -27,35 +26,32 @@ box-shadow:0 0 12px 4px #ef5350cc;animation-delay:.35s}
 #cartel{position:relative;text-align:center;border-radius:20px;
 padding:4% 2% 5%;margin-bottom:5%;
 background:linear-gradient(180deg,#7b1fa2,#38006b);
-border:4px solid #ffd54f;
-box-shadow:inset 0 3px 14px #ffffff66,inset 0 -10px 20px #000a,0 6px 16px #0008}
+border:4px solid #ffd54f}
 #titulo{font-size:clamp(26px,8.5vw,52px);font-weight:700;line-height:1;
 color:#ffe27a;text-shadow:0 3px 0 #b8860b,0 0 24px #ffd700}
 #tiros{font-size:clamp(17px,5vw,30px);font-weight:700;color:#fff;
 text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
 #ventana{position:relative;display:flex;gap:2.5%;padding:3.5%;
-border-radius:22px;background:linear-gradient(180deg,#5d4037,#2d1a12);
-border:5px solid #d4a017;
-box-shadow:inset 0 10px 26px #000,0 0 0 2px #ffe27a,0 10px 24px #0009}
-/* Rodillo TODO fondo blanco, sin gris, sin sombras encima */
+border-radius:22px;background:#2d1a12;
+border:5px solid #d4a017}
+/* Rodillo TODO blanco, sin ningún sombreado */
 .rodillo{position:relative;flex:1;aspect-ratio:.62;overflow:hidden;
 border-radius:14px;cursor:pointer;touch-action:none;
 -webkit-tap-highlight-color:transparent;
-background:#ffffff;
-box-shadow:inset 0 0 0 3px #8d6e00}
+background:#ffffff}
 .tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;
 background:#ffffff}
 .simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
-background:#ffffff}
-/* Gema y siete: MISMO tamaño, 82% */
-.gema{width:82%;height:82%;background-image:url('gemas.png');
+background:#ffffff;overflow:hidden}
+/* Gema: misma altura que el siete */
+.gema{width:88%;height:88%;background-image:url('gemas.png');
 background-size:300% 200%;background-repeat:no-repeat;background-color:#ffffff}
-.simbolo img{width:82%;height:82%;object-fit:contain;pointer-events:none;
-mix-blend-mode:multiply}
+/* Siete: ocupa todo el rodillo, fondo blanco, sin cuadrado */
+.simbolo img{width:100%;height:100%;object-fit:cover;pointer-events:none;
+mix-blend-mode:multiply;filter:brightness(1.18) saturate(1.15)}
 #bandeja{margin-top:5%;height:9%;border-radius:16px;
 background:linear-gradient(180deg,#ffe27a,#d4a017 55%,#8d6e00);
 border:3px solid #fff3c4;
-box-shadow:inset 0 4px 10px #fff9,inset 0 -8px 14px #0007,0 8px 18px #0008;
 display:flex;align-items:center;justify-content:center;
 font-size:clamp(18px,5.5vw,32px);font-weight:700;color:#5d4037}
 #palancaZona{position:absolute;right:-12%;top:26%;width:17%;height:46%;
@@ -63,19 +59,16 @@ touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
 #palancaZona:active{cursor:grabbing}
 #basePalanca{position:absolute;left:8%;bottom:0;width:52%;aspect-ratio:1;
 border-radius:50%;
-background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#8d6e00);
-box-shadow:0 6px 14px #000a,inset 0 -4px 8px #0006}
+background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#8d6e00)}
 #palanca{position:absolute;left:34%;bottom:6%;width:13%;height:82%;
 transform:translateX(-50%);transform-origin:50% 100%;
 will-change:transform;pointer-events:none}
 #palanca .barra{position:absolute;left:50%;bottom:0;width:52%;height:100%;
 transform:translateX(-50%);border-radius:99px;
-background:linear-gradient(90deg,#616161,#fafafa,#616161);
-box-shadow:2px 0 6px #0007}
+background:linear-gradient(90deg,#616161,#fafafa,#616161)}
 #palanca .bola{position:absolute;left:50%;top:-11%;width:460%;aspect-ratio:1;
 transform:translateX(-50%);border-radius:50%;
-background:radial-gradient(circle at 32% 28%,#ffcdd2,#e53935 52%,#7f0000);
-box-shadow:0 8px 16px #000a,inset 0 -6px 12px #0007}
+background:radial-gradient(circle at 32% 28%,#ffcdd2,#e53935 52%,#7f0000)}
 </style>
 </head>
 <body>
