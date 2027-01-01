@@ -10,7 +10,6 @@
 body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
 background:radial-gradient(ellipse at 50% 30%,#3b1470,#160630 75%);
 font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
-/* ===== GABINETE TRIDIMENSIONAL ===== */
 #maquina{position:relative;width:min(86vw,60dvh);aspect-ratio:.82;
 border-radius:34px;padding:4.5%;
 background:linear-gradient(160deg,#9c27b0,#4a148c 45%,#2a0a4a);
@@ -34,24 +33,23 @@ box-shadow:inset 0 3px 14px #ffffff66,inset 0 -10px 20px #000a,0 6px 16px #0008}
 color:#ffe27a;text-shadow:0 3px 0 #b8860b,0 0 24px #ffd700}
 #tiros{font-size:clamp(17px,5vw,30px);font-weight:700;color:#fff;
 text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
-/* ===== VENTANA Y RODILLOS ===== */
 #ventana{position:relative;display:flex;gap:2.5%;padding:3.5%;
 border-radius:22px;background:linear-gradient(180deg,#5d4037,#2d1a12);
 border:5px solid #d4a017;
 box-shadow:inset 0 10px 26px #000,0 0 0 2px #ffe27a,0 10px 24px #0009}
+/* Rodillo con fondo BIEN BLANCO */
 .rodillo{position:relative;flex:1;aspect-ratio:.62;overflow:hidden;
 border-radius:14px;cursor:pointer;touch-action:none;
 -webkit-tap-highlight-color:transparent;
-background:linear-gradient(180deg,#b8b0cc,#f4f1fa 20%,#fff 50%,#f4f1fa 80%,#a89cc0);
-box-shadow:inset 0 0 0 3px #8d6e00,inset 0 18px 24px #0007,inset 0 -18px 24px #0007}
+background:#ffffff;
+box-shadow:inset 0 0 0 3px #8d6e00}
 .rodillo::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
-background:linear-gradient(90deg,#0005,#0001 14%,transparent 32%,#fff7 50%,transparent 68%,#0001 86%,#0005),
-linear-gradient(180deg,#14052baa,#14052b44 15%,transparent 34%,transparent 66%,#14052b44 85%,#14052baa)}
+background:linear-gradient(90deg,#0002,transparent 18%,transparent 82%,#0002)}
 .rodillo::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;
 background:linear-gradient(115deg,#fff5,#fff1 30%,transparent 48%)}
 .tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
-.simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-/* La gema va adentro, más pequeña, sin que se vean las vecinas */
+.simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+background:#ffffff}
 .gema{width:82%;height:82%;background-image:url('gemas.png');
 background-size:300% 200%;background-repeat:no-repeat;
 filter:drop-shadow(0 10px 8px #0006) saturate(1.15) contrast(1.05)}
@@ -63,7 +61,6 @@ border:3px solid #fff3c4;
 box-shadow:inset 0 4px 10px #fff9,inset 0 -8px 14px #0007,0 8px 18px #0008;
 display:flex;align-items:center;justify-content:center;
 font-size:clamp(18px,5.5vw,32px);font-weight:700;color:#5d4037}
-/* ===== PALANCA TÁCTIL ===== */
 #palancaZona{position:absolute;right:-12%;top:26%;width:17%;height:46%;
 touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
 #palancaZona:active{cursor:grabbing}
