@@ -379,7 +379,6 @@ if(haySietes)break;
 m=matches()}}
 /* ===== Mapa de 999 niveles ===== */
 const REGIONES=['La Ciudad Inicial','La Gran Ciudad','El Valle Verde','La Costa Dorada','El Reino de Cristal','La Región de las Montañas','La Ciudad Tecnológica','El Mundo de las Maravillas','La Gran Metrópolis','El Reino Final'];
-const FONDOS=['mapa1.webp'];
 /* Posiciones sobre el camino de mapa1.webp, niveles 1 a 20: [x%, y%] */
 const CAMINO1=[[50,96],[62,93],[72,89],[78,84],[76,78],[68,72],[58,68],[48,65],[38,62],[30,58],[28,53],[35,49],[45,46],[55,44],[63,41],[70,37],[72,32],[66,27],[56,23],[46,20]];
 /* Lugares especiales con candado en mapa1: fuente, parque, torre, estación */
@@ -389,8 +388,7 @@ const tira=document.getElementById('mapaTira');tira.innerHTML='';
 const porSegmento=20,segmentos=Math.ceil(999/porSegmento);
 for(let s=0;s<segmentos;s++){
 const seg=document.createElement('div');seg.className='segmento';
-if(FONDOS[s])seg.style.backgroundImage=`url('${FONDOS[s]}')`;
-else seg.style.background=`linear-gradient(180deg,hsl(${(s*47)%360} 75% 72%),hsl(${(s*47+40)%360} 70% 55%))`;
+seg.style.backgroundImage=`url('mapa${Math.floor(s/5)+1}.webp')`;
 const desde=s*porSegmento+1;
 if((desde-1)%100===0){const r=document.createElement('div');r.className='region';
 r.textContent=REGIONES[Math.floor((desde-1)/100)];seg.appendChild(r)}
