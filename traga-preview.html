@@ -10,15 +10,13 @@
 body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
 background:#29b6f6;font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
 #maquina{position:relative;width:min(100vw,80dvh);aspect-ratio:.8;
-background:url('maquina.png') center/100% 100% no-repeat}
-/* Cartel violeta de arriba */
+background:url('maquina.webp') center/100% 100% no-repeat}
 #cartel{position:absolute;left:20%;top:9.5%;width:60%;height:10%;
 display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #titulo{font-size:clamp(24px,7vw,46px);font-weight:700;line-height:1;
 color:#ffe27a;text-shadow:0 3px 0 #b8860b,0 0 24px #ffd700}
 #tiros{font-size:clamp(14px,4vw,24px);font-weight:700;color:#fff;
 text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
-/* Las tres ventanitas de la imagen */
 #ventana{position:absolute;left:17.8%;top:32.2%;width:64.5%;height:33.3%;
 display:flex;gap:3%}
 .rodillo{position:relative;flex:1;overflow:hidden;border-radius:10px;cursor:pointer;
@@ -31,7 +29,6 @@ background-size:300% 200%;background-repeat:no-repeat;background-color:#ffffff}
 .simbolo img{width:100%;height:100%;object-fit:cover;pointer-events:none;
 mix-blend-mode:multiply;filter:brightness(1.18) saturate(1.15);
 transform:scale(0.95,1.08)}
-/* Palanca sobre la imagen, a la derecha */
 #palancaZona{position:absolute;right:1%;top:30%;width:14%;height:40%;
 touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
 #basePalanca{position:absolute;left:8%;bottom:0;width:52%;aspect-ratio:1;border-radius:50%;
