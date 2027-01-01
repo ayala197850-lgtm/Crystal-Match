@@ -85,6 +85,17 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 @keyframes brillaRodillo{from{filter:brightness(1)}to{filter:brightness(1.9) drop-shadow(0 0 16px #ffd700);transform:scale(1.06)}}
 .moneda{position:absolute;top:58%;z-index:9;font-size:34px;pointer-events:none;animation:monedaCae 1.1s ease-in forwards}
 @keyframes monedaCae{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(46dvh) rotate(360deg) scale(1.1);opacity:0}}
+#btnMapa{align-self:center;margin-top:5px;font-size:16px;padding:7px 22px;background:linear-gradient(#81d4fa,#0277bd);border-color:#ffc107;color:#fff;text-shadow:1px 1px 0 #01579b}
+#mapaNiveles{position:fixed;inset:0;z-index:65;display:none;overflow-y:auto;overflow-x:hidden;background:#29b6f6;-webkit-overflow-scrolling:touch}
+#mapaTira{display:flex;flex-direction:column-reverse;width:min(100vw,56.25dvh);margin:0 auto}
+.segmento{position:relative;width:100%;aspect-ratio:.5625;background-size:100% 100%}
+.segmento .region{position:absolute;left:50%;top:3%;transform:translateX(-50%);background:#ffffffdd;border:3px solid #ffc107;border-radius:999px;padding:6px 22px;font-size:clamp(18px,5vw,28px);font-weight:700;color:#4a148c;white-space:nowrap;z-index:3}
+.nodo{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(14px,4.2vw,22px);z-index:2;cursor:pointer;border:3px solid #fff;box-shadow:0 4px 10px #0006;font-family:'Fredoka',sans-serif}
+.nodo.superado{background:linear-gradient(180deg,#f5f5f5,#cfd8dc);color:#90a4ae}
+.nodo.actual{background:radial-gradient(circle at 35% 30%,#fff9c4,#ffc107 60%,#ff8f00);color:#6b4a00;animation:nodoPulsa .8s ease-in-out infinite alternate;z-index:4}
+@keyframes nodoPulsa{from{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 4px #ffd70066,0 4px 10px #0006}to{transform:translate(-50%,-50%) scale(1.16);box-shadow:0 0 0 12px #ffd70033,0 4px 14px #0008}}
+.nodo.bloqueado{background:linear-gradient(180deg,#5e35b1,#311b92);color:#b39ddb;cursor:default}
+#cerrarMapa{position:fixed;right:14px;top:14px;z-index:66;display:none;width:52px;height:52px;border-radius:50%;font-size:24px;background:linear-gradient(#ffe27a,#f9a825);border:3px solid #fff;color:#6b4a00;box-shadow:0 4px 12px #0007}
 #confetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
@@ -141,6 +152,7 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 <button class="tool"><span class="cuenta">×5</span><span class="icono">🔄</span><span class="nombre">ROTACIÓN</span></button>
 </div></div>
 <button id="btnTraga" onclick="abrirTraga()">🎰 TRAGAPERRA</button>
+<button id="btnMapa" onclick="abrirMapa()">🗺️ MAPA</button>
 <p id="msg"></p>
 <button id="btnReiniciar" onclick="completados.clear();localStorage.removeItem('paisesCompletados');level=1;rutasHechas=[];nivelGris=-1;init()">↻ Empezar de nuevo</button>
 </div>
@@ -170,6 +182,8 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 <div id="palancaZona"><div id="basePalanca"></div>
 <div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
 </div></div>
+<div id="mapaNiveles"><div id="mapaTira"></div></div>
+<button id="cerrarMapa" onclick="cerrarMapa()">✕</button>
 <div id="mapa"><div id="escenaGlobo"></div><div id="banderasGlobo"></div><div id="nombrePais"></div><div id="toca">👆 Tocá para seguir</div></div>
 <div id="confetti"></div><div id="black"></div>
 <script>
@@ -417,6 +431,37 @@ void B.offsetHeight;Object.keys(fall).forEach(i=>{let d=cells[i];d.style.transit
 await wait(360);
 if(haySietes)break;
 m=matches()}}
+const REGIONES=['La Ciudad Inicial','La Gran Ciudad','El Valle Verde','La Costa Dorada','El Reino de Cristal','La Región de las Montañas','La Ciudad Tecnológica','El Mundo de las Maravillas','La Gran Metrópolis','El Reino Final'];
+const FONDOS=['mapa1.webp'];
+function armarMapa(){
+const tira=document.getElementById('mapaTira');tira.innerHTML='';
+const porSegmento=30,segmentos=Math.ceil(999/porSegmento);
+for(let s=0;s<segmentos;s++){
+const seg=document.createElement('div');seg.className='segmento';
+if(FONDOS[s])seg.style.backgroundImage=`url('${FONDOS[s]}')`;
+else seg.style.background=`linear-gradient(180deg,hsl(${(s*47)%360} 75% 72%),hsl(${(s*47+40)%360} 70% 55%))`;
+const desde=s*porSegmento+1;
+if((desde-1)%100===0){const r=document.createElement('div');r.className='region';
+r.textContent=REGIONES[Math.floor((desde-1)/100)];seg.appendChild(r)}
+for(let k=0;k<porSegmento;k++){
+const n=desde+k;if(n>999)break;
+const nodo=document.createElement('div');
+nodo.className='nodo '+(n<level?'superado':n===level?'actual':'bloqueado');
+nodo.textContent=n<level?'✓':n===level?n:'🔒';
+nodo.style.left=(50+33*Math.sin(k*.85))+'%';
+nodo.style.top=(94-k*(88/porSegmento))+'%';
+nodo.id='nodo'+n;
+if(n<=level)nodo.onclick=()=>{level=n;cerrarMapa();init()};
+seg.appendChild(nodo)}
+tira.appendChild(seg)}}
+function abrirMapa(){despertarAudio();armarMapa();
+const m=document.getElementById('mapaNiveles');
+m.style.display='block';
+document.getElementById('cerrarMapa').style.display='block';
+const actual=document.getElementById('nodo'+level);
+if(actual)setTimeout(()=>actual.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+function cerrarMapa(){document.getElementById('mapaNiveles').style.display='none';
+document.getElementById('cerrarMapa').style.display='none'}
 init();
 </script>
 </body>
