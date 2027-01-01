@@ -31,7 +31,10 @@ mix-blend-mode:multiply;filter:brightness(1.18) saturate(1.15);
 transform:scale(0.95,0.95)}
 #palancaZona{position:absolute;right:-3%;top:30%;width:14%;height:40%;
 touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
-#basePalanca{display:none}
+#basePalanca{position:absolute;left:34%;bottom:2%;width:60%;aspect-ratio:1;
+transform:translateX(-50%);border-radius:50%;z-index:2;
+background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#8d6e00);
+box-shadow:0 0 0 3px #8d6e00}
 #palanca{position:absolute;left:34%;bottom:6%;width:24%;height:82%;
 transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
 #palanca .barra{position:absolute;left:50%;bottom:0;width:85%;height:100%;
@@ -132,7 +135,7 @@ if(tiros>0)setTimeout(mostrarTiros,1800)}}
 pal=document.getElementById('palanca');
 let id=null,y0=0,recorrido=0,disparo=false;
 const poner=f=>{pal.style.transform=
-`translateX(-50%) translateY(${f*78}%) scaleY(${1-f*.34})`};
+`translateX(-50%) scaleY(${1-f*.92})`};
 zona.addEventListener('pointerdown',e=>{
 if(jugando||id!==null)return;e.preventDefault();
 try{zona.setPointerCapture(e.pointerId)}catch(_){}
