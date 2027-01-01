@@ -3,65 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tragaperra vista previa</title>
+<title>Tragaperra</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
-background:radial-gradient(ellipse at 50% 30%,#3b1470,#160630 75%);
-font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
-#maquina{position:relative;width:min(86vw,60dvh);aspect-ratio:.82;
-border-radius:34px;padding:4.5%;
-background:linear-gradient(160deg,#9c27b0,#4a148c 45%,#2a0a4a);
-border:6px solid #d4a017;
-box-shadow:0 0 0 3px #ffe27a,0 0 45px #ffca28aa,0 30px 60px #000c}
-#maquina::before{content:'';position:absolute;inset:2.2%;border-radius:26px;
-border:3px solid #ffd54f88;pointer-events:none;z-index:2}
-.led{position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;z-index:6;
-background:radial-gradient(circle at 35% 30%,#fffde7,#ffd54f 55%,#ff8f00);
-box-shadow:0 0 12px 4px #ffd54fcc;animation:led .7s ease-in-out infinite alternate}
-.led.roja{background:radial-gradient(circle at 35% 30%,#ffebee,#ef5350 55%,#b71c1c);
-box-shadow:0 0 12px 4px #ef5350cc;animation-delay:.35s}
-@keyframes led{from{filter:brightness(.55)}to{filter:brightness(1.5)}}
-#cartel{position:relative;text-align:center;border-radius:20px;
-padding:4% 2% 5%;margin-bottom:5%;
-background:linear-gradient(180deg,#7b1fa2,#38006b);
-border:4px solid #ffd54f}
-#titulo{font-size:clamp(26px,8.5vw,52px);font-weight:700;line-height:1;
+background:#29b6f6;font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
+#maquina{position:relative;width:min(100vw,80dvh);aspect-ratio:.8;
+background:url('maquina.png') center/100% 100% no-repeat}
+/* Cartel violeta de arriba */
+#cartel{position:absolute;left:20%;top:9.5%;width:60%;height:10%;
+display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#titulo{font-size:clamp(24px,7vw,46px);font-weight:700;line-height:1;
 color:#ffe27a;text-shadow:0 3px 0 #b8860b,0 0 24px #ffd700}
-#tiros{font-size:clamp(17px,5vw,30px);font-weight:700;color:#fff;
+#tiros{font-size:clamp(14px,4vw,24px);font-weight:700;color:#fff;
 text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
-#ventana{position:relative;display:flex;gap:2.5%;padding:3.5%;
-border-radius:22px;background:#2d1a12;
-border:5px solid #d4a017}
-.rodillo{position:relative;flex:1;aspect-ratio:.62;overflow:hidden;
-border-radius:14px;cursor:pointer;touch-action:none;
--webkit-tap-highlight-color:transparent;
-background:#ffffff}
-.tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;
-background:#ffffff}
+/* Las tres ventanitas de la imagen */
+#ventana{position:absolute;left:17.8%;top:32.2%;width:64.5%;height:33.3%;
+display:flex;gap:3%}
+.rodillo{position:relative;flex:1;overflow:hidden;border-radius:10px;cursor:pointer;
+touch-action:none;-webkit-tap-highlight-color:transparent;background:#ffffff}
+.tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;background:#ffffff}
 .simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
 background:#ffffff;overflow:hidden}
 .gema{width:145%;height:95%;background-image:url('gemas.png');
 background-size:300% 200%;background-repeat:no-repeat;background-color:#ffffff}
-/* Siete estirado: mismo tamaño que la gema */
 .simbolo img{width:100%;height:100%;object-fit:cover;pointer-events:none;
 mix-blend-mode:multiply;filter:brightness(1.18) saturate(1.15);
-transform:scale(0.95,0,1)}
-#bandeja{margin-top:5%;height:9%;border-radius:16px;
-background:linear-gradient(180deg,#ffe27a,#d4a017 55%,#8d6e00);
-border:3px solid #fff3c4;
-display:flex;align-items:center;justify-content:center;
-font-size:clamp(18px,5.5vw,32px);font-weight:700;color:#5d4037}
-#palancaZona{position:absolute;right:-12%;top:26%;width:17%;height:46%;
+transform:scale(0.95,1.08)}
+/* Palanca sobre la imagen, a la derecha */
+#palancaZona{position:absolute;right:1%;top:30%;width:14%;height:40%;
 touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
-#palancaZona:active{cursor:grabbing}
-#basePalanca{position:absolute;left:8%;bottom:0;width:52%;aspect-ratio:1;
-border-radius:50%;
+#basePalanca{position:absolute;left:8%;bottom:0;width:52%;aspect-ratio:1;border-radius:50%;
 background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#8d6e00)}
 #palanca{position:absolute;left:34%;bottom:6%;width:13%;height:82%;
-transform:translateX(-50%);transform-origin:50% 100%;
-will-change:transform;pointer-events:none}
+transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
 #palanca .barra{position:absolute;left:50%;bottom:0;width:52%;height:100%;
 transform:translateX(-50%);border-radius:99px;
 background:linear-gradient(90deg,#616161,#fafafa,#616161)}
@@ -78,7 +54,6 @@ background:radial-gradient(circle at 32% 28%,#ffcdd2,#e53935 52%,#7f0000)}
 <div class="rodillo" id="rod1"><div class="tira"></div></div>
 <div class="rodillo" id="rod2"><div class="tira"></div></div>
 </div>
-<div id="bandeja">⭐ SUPERBONUS ⭐</div>
 <div id="palancaZona"><div id="basePalanca"></div>
 <div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
 </div>
@@ -87,14 +62,6 @@ const SIETE=7,SIMBOLOS=[0,1,2,3,4,5,SIETE];
 const mezclar=a=>{a=[...a];for(let k=a.length-1;k>0;k--){
 const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
-(function(){const m=document.getElementById('maquina');
-for(let i=0;i<34;i++){const l=document.createElement('div');
-l.className='led'+(i%2?' roja':'');
-if(i<11){l.style.left=(4+i*9.2)+'%';l.style.top='1.2%'}
-else if(i<17){l.style.right='1.2%';l.style.top=(4+(i-11)*16)+'%'}
-else if(i<28){l.style.left=(4+(i-17)*9.2)+'%';l.style.bottom='1.2%'}
-else{l.style.left='1.2%';l.style.top=(4+(i-28)*16)+'%'}
-m.appendChild(l)}})();
 let audio=null;
 function sonido(freq,dur,tipo='square',vol=.06){try{
 audio=audio||new(window.AudioContext||window.webkitAudioContext)();
