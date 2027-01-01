@@ -94,7 +94,7 @@ rod.tira.style.transform=`translate3d(0,${-p*h}px,0)`}
 rodillos.forEach(pintar);
 window.addEventListener('resize',()=>rodillos.forEach(pintar));
 function mostrarTiros(){texto.textContent=!empezo?'¡Tire la palanca!':
-tiros>0?`Quedan ${tiros} tiro${tiros>1?'s':''}`:''}
+tiros>1?`Quedan ${tiros} tiros`:tiros===1?'Queda 1 tiro':''}
 function girar(){if(jugando||tiros<=0)return;tiros--;empezo=true;jugando=true;mostrarTiros();
 sonido(180,.18,'sawtooth',.08);buzz([50,40,80]);
 rodillos.forEach((rod,k)=>{rod.estado='girando';rod.vel=0;rod.final=null;
