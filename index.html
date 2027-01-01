@@ -63,7 +63,6 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #loseBotones{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #loseBotones button{font-size:19px;padding:14px 26px}
 #btnReintentar{background:linear-gradient(#a5d6a7,#43a047);border-color:#2e7d32;color:#fff}
-/* ===== Tragaperra nueva ===== */
 #traga{position:fixed;inset:0;z-index:70;display:none;background:#29b6f6;align-items:center;justify-content:center;touch-action:none}
 #tragaInner{position:relative;width:min(100vw,80dvh);aspect-ratio:.8;background:url('maquina.webp') center/100% 100% no-repeat}
 #tragaInner.festejo{animation:aparece .45s ease-out}
@@ -82,6 +81,10 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 #palanca{position:absolute;left:34%;bottom:6%;width:24%;height:82%;transform:translateX(-50%);transform-origin:50% 100%;will-change:transform;pointer-events:none}
 #palanca .barra{position:absolute;left:50%;bottom:0;width:85%;height:100%;transform:translateX(-50%);border-radius:99px;background:linear-gradient(90deg,#616161,#fafafa,#616161)}
 #palanca .bola{position:absolute;left:50%;top:-11%;width:250%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffcdd2,#e53935 52%,#7f0000)}
+.rodillo.gana{animation:brillaRodillo .22s ease-in-out 8 alternate;z-index:3}
+@keyframes brillaRodillo{from{filter:brightness(1)}to{filter:brightness(1.9) drop-shadow(0 0 16px #ffd700);transform:scale(1.06)}}
+.moneda{position:absolute;top:58%;z-index:9;font-size:34px;pointer-events:none;animation:monedaCae 1.1s ease-in forwards}
+@keyframes monedaCae{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(46dvh) rotate(360deg) scale(1.1);opacity:0}}
 #confetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
@@ -186,7 +189,7 @@ window.addEventListener('resize',()=>{pasoCache=0});
 const rnd=()=>Math.floor(Math.random()*cfg.tipos),wait=ms=>new Promise(r=>setTimeout(r,ms)),buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)},on=i=>shape[Math.floor(i/COLS)][i%COLS]==='#';
 const SIMBOLOS=[0,1,2,3,4,5,SIETE];
 const mezclar=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-let rodillos=[],jugando=false,rafTraga=null,ultimoT=null,tickTraga=null;
+let rodillos=[],jugando=false,rafTraga=null,ultimoT=null,tickTraga=null,premioCobrado=false;
 let superBonusPendiente=false,modoBonus=false,tirosBonus=0,empezoBonus=false;
 let audio=null;
 function sonido(freq,dur,tipo='square',vol=.06){try{
@@ -235,7 +238,7 @@ if(eraBonus&&coincidencias>=3){busy=true;await cartelNivel()}}
 function girar(){if(jugando)return;
 if(modoBonus&&tirosBonus<=0)return;
 if(modoBonus)tirosBonus--;
-empezoBonus=true;jugando=true;mostrarTiros();
+empezoBonus=true;jugando=true;premioCobrado=false;mostrarTiros();
 sonido(180,.18,'sawtooth',.08);buzz([50,40,80]);
 rodillos.forEach((rod,k)=>{rod.estado='girando';rod.vel=0;rod.final=null;
 rod.paradaAuto=performance.now()+2600+k*1100});
@@ -264,16 +267,54 @@ rod.el.animate([{transform:'translateY(0)'},
 pintarRodillo(rod)}
 if(activos>0)rafTraga=requestAnimationFrame(bucleTraga);
 else{jugando=false;clearInterval(tickTraga);resultadoTraga()}}
-function resultadoTraga(){const f=rodillos.map(r=>r.final);let premio=0;
-if(f.every(g=>g===SIETE))premio=5000;
-else if(f[0]===f[1]&&f[1]===f[2])premio=1000;
-else if(f.filter(g=>g===SIETE).length===2)premio=500;
-if(premio){score+=premio;draw();lluviaConfeti();buzz([80,60,80,60,200]);
+const PREMIO2=[10,15,20,30,40,60];
+const PREMIO3=[30,45,60,90,120,180];
+function lluviaMonedas(n){const inner=document.getElementById('tragaInner');
+for(let k=0;k<n;k++){const m=document.createElement('div');
+m.className='moneda';m.textContent='🪙';
+m.style.left=(22+Math.random()*52)+'%';
+m.style.animationDelay=(Math.random()*.7)+'s';
+inner.appendChild(m);setTimeout(()=>m.remove(),2000)}}
+function sumarPotenciador(indice){const c=document.querySelectorAll('.tool .cuenta')[indice];
+c.textContent='×'+(parseInt(c.textContent.replace('×',''))+1)}
+function resultadoTraga(){
+if(premioCobrado)return;premioCobrado=true;
+const f=rodillos.map(r=>r.final);
+const sietes=f.filter(g=>g===SIETE).length;
+let premio=0,ganadores=[],extraordinario=false;
+if(sietes===3){extraordinario=true;ganadores=[0,1,2]}
+else if(sietes===2){premio=100;ganadores=f.map((g,k)=>g===SIETE?k:-1).filter(k=>k>=0)}
+else if(f[0]===f[1]&&f[1]===f[2]){premio=PREMIO3[f[0]];ganadores=[0,1,2]}
+else{for(let a=0;a<3;a++)for(let b=a+1;b<3;b++)
+if(f[a]===f[b]){premio=PREMIO2[f[a]];ganadores=[a,b]}}
+ganadores.forEach(k=>rodillos[k].el.classList.add('gana'));
+setTimeout(()=>rodillos.forEach(r=>r.el.classList.remove('gana')),1900);
+if(extraordinario){
+const premios=[['❤️ ¡Vida extra!',()=>{moves+=5;draw()}],
+['⚡ ¡Rayo!',()=>sumarPotenciador(2)],
+['🌈 ¡Bola arcoíris!',()=>sumarPotenciador(4)],
+['🔄 ¡Rotación!',()=>sumarPotenciador(5)]];
+let vueltas=0;
+const sorteo=setInterval(()=>{textoTraga.textContent=premios[vueltas%4][0];
+sonido(700+vueltas*40,.05,'square',.04);vueltas++;
+if(vueltas>14){clearInterval(sorteo);
+const elegido=premios[Math.floor(Math.random()*4)];
+textoTraga.textContent=elegido[0];elegido[1]();
+lluviaConfeti();lluviaMonedas(26);buzz([100,60,100,60,100,60,300]);
+[523,659,784,1046,1318].forEach((n,i)=>setTimeout(()=>sonido(n,.3,'triangle',.1),i*140));
+if(modoBonus&&tirosBonus>0)setTimeout(mostrarTiros,2400)}},110);
+}
+else if(premio>0){
+score+=premio;draw();
+textoTraga.textContent='🪙 +'+premio+' monedas';
+lluviaMonedas(ganadores.length===3?22:10);
+if(ganadores.length===3||sietes===2)lluviaConfeti();
+buzz([80,60,80,60,200]);
 [523,659,784,1046].forEach((n,i)=>setTimeout(()=>sonido(n,.25,'triangle',.09),i*130));
-textoTraga.textContent='🎉 +'+premio.toLocaleString('es');
-if(modoBonus&&tirosBonus>0)setTimeout(mostrarTiros,1800)}
+if(modoBonus&&tirosBonus>0)setTimeout(mostrarTiros,2000);
+}
 else mostrarTiros();
-if(modoBonus&&tirosBonus<=0)setTimeout(volverAlJuego,2200)}
+if(modoBonus&&tirosBonus<=0)setTimeout(volverAlJuego,extraordinario?3200:2400)}
 (function(){const zona=document.getElementById('palancaZona'),
 pal=document.getElementById('palanca');
 let id=null,y0=0,recorrido=0,disparo=false;
