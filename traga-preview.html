@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tragaperra vista previa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(ellipse at 50% 30%,#3b1470,#160630 75%);
+font-family:'Fredoka',sans-serif;touch-action:none;overflow:hidden}
+/* ===== GABINETE TRIDIMENSIONAL ===== */
+#maquina{position:relative;width:min(86vw,60dvh);aspect-ratio:.82;
+border-radius:34px;padding:4.5%;
+background:linear-gradient(160deg,#9c27b0,#4a148c 45%,#2a0a4a);
+border:6px solid #d4a017;
+box-shadow:0 0 0 3px #ffe27a,0 0 45px #ffca28aa,0 30px 60px #000c,
+inset 0 2px 18px #ffffff55,inset 0 -18px 34px #00000088}
+#maquina::before{content:'';position:absolute;inset:2.2%;border-radius:26px;
+border:3px solid #ffd54f88;pointer-events:none;z-index:2}
+.led{position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;z-index:6;
+background:radial-gradient(circle at 35% 30%,#fffde7,#ffd54f 55%,#ff8f00);
+box-shadow:0 0 12px 4px #ffd54fcc;animation:led .7s ease-in-out infinite alternate}
+.led.roja{background:radial-gradient(circle at 35% 30%,#ffebee,#ef5350 55%,#b71c1c);
+box-shadow:0 0 12px 4px #ef5350cc;animation-delay:.35s}
+@keyframes led{from{filter:brightness(.55)}to{filter:brightness(1.5)}}
+#cartel{position:relative;text-align:center;border-radius:20px;
+padding:4% 2% 5%;margin-bottom:5%;
+background:linear-gradient(180deg,#7b1fa2,#38006b);
+border:4px solid #ffd54f;
+box-shadow:inset 0 3px 14px #ffffff66,inset 0 -10px 20px #000a,0 6px 16px #0008}
+#titulo{font-size:clamp(26px,8.5vw,52px);font-weight:700;line-height:1;
+color:#ffe27a;text-shadow:0 3px 0 #b8860b,0 0 24px #ffd700}
+#tiros{font-size:clamp(17px,5vw,30px);font-weight:700;color:#fff;
+text-shadow:0 2px 0 #4a148c,0 0 14px #ff80ff;min-height:1.2em}
+/* ===== VENTANA Y RODILLOS ===== */
+#ventana{position:relative;display:flex;gap:2.5%;padding:3.5%;
+border-radius:22px;background:linear-gradient(180deg,#5d4037,#2d1a12);
+border:5px solid #d4a017;
+box-shadow:inset 0 10px 26px #000,0 0 0 2px #ffe27a,0 10px 24px #0009}
+.rodillo{position:relative;flex:1;aspect-ratio:.62;overflow:hidden;
+border-radius:14px;cursor:pointer;touch-action:none;
+-webkit-tap-highlight-color:transparent;
+background:linear-gradient(180deg,#b8b0cc,#f4f1fa 20%,#fff 50%,#f4f1fa 80%,#a89cc0);
+box-shadow:inset 0 0 0 3px #8d6e00,inset 0 18px 24px #0007,inset 0 -18px 24px #0007}
+.rodillo::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
+background:linear-gradient(90deg,#0005,#0001 14%,transparent 32%,#fff7 50%,transparent 68%,#0001 86%,#0005),
+linear-gradient(180deg,#14052baa,#14052b44 15%,transparent 34%,transparent 66%,#14052b44 85%,#14052baa)}
+.rodillo::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;
+background:linear-gradient(115deg,#fff5,#fff1 30%,transparent 48%)}
+.tira{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.simbolo{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+/* La gema va adentro, más pequeña, sin que se vean las vecinas */
+.gema{width:82%;height:82%;background-image:url('gemas.png');
+background-size:300% 200%;background-repeat:no-repeat;
+filter:drop-shadow(0 10px 8px #0006) saturate(1.15) contrast(1.05)}
+.simbolo img{width:70%;height:70%;object-fit:contain;pointer-events:none;
+mix-blend-mode:multiply;filter:drop-shadow(0 8px 6px #0005)}
+#bandeja{margin-top:5%;height:9%;border-radius:16px;
+background:linear-gradient(180deg,#ffe27a,#d4a017 55%,#8d6e00);
+border:3px solid #fff3c4;
+box-shadow:inset 0 4px 10px #fff9,inset 0 -8px 14px #0007,0 8px 18px #0008;
+display:flex;align-items:center;justify-content:center;
+font-size:clamp(18px,5.5vw,32px);font-weight:700;color:#5d4037}
+/* ===== PALANCA TÁCTIL ===== */
+#palancaZona{position:absolute;right:-12%;top:26%;width:17%;height:46%;
+touch-action:none;cursor:grab;z-index:8;-webkit-tap-highlight-color:transparent}
+#palancaZona:active{cursor:grabbing}
+#basePalanca{position:absolute;left:8%;bottom:0;width:52%;aspect-ratio:1;
+border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#fff3c4,#d4a017 60%,#8d6e00);
+box-shadow:0 6px 14px #000a,inset 0 -4px 8px #0006}
+#palanca{position:absolute;left:34%;bottom:6%;width:13%;height:82%;
+transform:translateX(-50%);transform-origin:50% 100%;
+will-change:transform;pointer-events:none}
+#palanca .barra{position:absolute;left:50%;bottom:0;width:52%;height:100%;
+transform:translateX(-50%);border-radius:99px;
+background:linear-gradient(90deg,#616161,#fafafa,#616161);
+box-shadow:2px 0 6px #0007}
+#palanca .bola{position:absolute;left:50%;top:-11%;width:460%;aspect-ratio:1;
+transform:translateX(-50%);border-radius:50%;
+background:radial-gradient(circle at 32% 28%,#ffcdd2,#e53935 52%,#7f0000);
+box-shadow:0 8px 16px #000a,inset 0 -6px 12px #0007}
+</style>
+</head>
+<body>
+<div id="maquina">
+<div id="cartel"><div id="titulo">🎰 777 🎰</div><div id="tiros">Quedan 3 tiros</div></div>
+<div id="ventana">
+<div class="rodillo" id="rod0"><div class="tira"></div></div>
+<div class="rodillo" id="rod1"><div class="tira"></div></div>
+<div class="rodillo" id="rod2"><div class="tira"></div></div>
+</div>
+<div id="bandeja">⭐ SUPERBONUS ⭐</div>
+<div id="palancaZona"><div id="basePalanca"></div>
+<div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
+</div>
+<script>
+const SIETE=7,SIMBOLOS=[0,1,2,3,4,5,SIETE];
+const mezclar=a=>{a=[...a];for(let k=a.length-1;k>0;k--){
+const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
+(function(){const m=document.getElementById('maquina');
+for(let i=0;i<34;i++){const l=document.createElement('div');
+l.className='led'+(i%2?' roja':'');
+if(i<11){l.style.left=(4+i*9.2)+'%';l.style.top='1.2%'}
+else if(i<17){l.style.right='1.2%';l.style.top=(4+(i-11)*16)+'%'}
+else if(i<28){l.style.left=(4+(i-17)*9.2)+'%';l.style.bottom='1.2%'}
+else{l.style.left='1.2%';l.style.top=(4+(i-28)*16)+'%'}
+m.appendChild(l)}})();
+let audio=null;
+function sonido(freq,dur,tipo='square',vol=.06){try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+const o=audio.createOscillator(),g=audio.createGain();
+o.type=tipo;o.frequency.value=freq;
+g.gain.setValueAtTime(vol,audio.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
+o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur);
+}catch(_){}}
+let jugando=false,tiros=3,raf=null,ultimoT=null,tick=null;
+const rodillos=[0,1,2].map(k=>{
+const el=document.getElementById('rod'+k),tira=el.querySelector('.tira');
+const orden=mezclar(SIMBOLOS);
+for(let rep=0;rep<4;rep++)for(const g of orden){
+const s=document.createElement('div');s.className='simbolo';
+if(g===SIETE){s.innerHTML='<img src="siete.webp" alt="7">'}
+else{const d=document.createElement('div');d.className='gema';
+d.style.backgroundPosition=((g%3)/2*100)+'% '+(Math.floor(g/3)*100)+'%';
+if(g===1)d.style.filter='hue-rotate(-32deg) saturate(1.4) drop-shadow(0 10px 8px #0006)';
+s.appendChild(d)}
+tira.appendChild(s)}
+const rod={el,tira,orden,pos:orden.indexOf(SIETE),vel:0,
+estado:'parado',desde:0,hasta:0,t0:0,dur:0,final:null};
+el.onpointerdown=e=>{e.preventDefault();
+if(jugando&&rod.estado==='girando')empezarFrenado(rod)};
+return rod});
+function pintar(rod){const h=rod.el.clientHeight||100,p=((rod.pos%7)+7)%7;
+rod.tira.style.transform=`translate3d(0,${-p*h}px,0)`}
+rodillos.forEach(pintar);
+window.addEventListener('resize',()=>rodillos.forEach(pintar));
+function mostrarTiros(){document.getElementById('tiros').textContent=
+tiros>0?`Quedan ${tiros} tiro${tiros>1?'s':''}`:''}
+function girar(){if(jugando||tiros<=0)return;tiros--;jugando=true;mostrarTiros();
+sonido(180,.18,'sawtooth',.08);buzz([50,40,80]);
+rodillos.forEach((rod,k)=>{rod.estado='girando';rod.vel=0;rod.final=null;
+rod.paradaAuto=performance.now()+2600+k*1100});
+tick=setInterval(()=>sonido(900+Math.random()*500,.03,'square',.025),90);
+ultimoT=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(bucle)}
+function empezarFrenado(rod){rod.estado='frenando';
+rod.desde=rod.pos;rod.hasta=Math.ceil(rod.pos)+10;
+rod.t0=performance.now();rod.dur=1500;sonido(300,.12,'square',.07)}
+function bucle(t){if(ultimoT===null)ultimoT=t;
+const dt=Math.min((t-ultimoT)/1000,.05);ultimoT=t;let activos=0;
+for(const rod of rodillos){
+if(rod.estado==='girando'){activos++;
+rod.vel=Math.min(rod.vel+dt*34,15);rod.pos+=rod.vel*dt;
+if(t>=rod.paradaAuto)empezarFrenado(rod)}
+else if(rod.estado==='frenando'){activos++;
+let p=Math.min((t-rod.t0)/rod.dur,1);
+let e=1-Math.pow(1-p,4);
+if(p>.92)e+=Math.sin((p-.92)/.08*Math.PI)*.006;
+rod.pos=rod.desde+(rod.hasta-rod.desde)*e;
+if(p>=1){rod.pos=rod.hasta;rod.estado='parado';rod.vel=0;
+rod.final=rod.orden[((Math.round(rod.pos)%7)+7)%7];
+sonido(120,.2,'sine',.14);buzz(80);
+rod.el.animate([{transform:'translateY(0)'},
+{transform:'translateY(3px)'},{transform:'translateY(0)'}],
+{duration:220})}}
+pintar(rod)}
+if(activos>0)raf=requestAnimationFrame(bucle);
+else{jugando=false;clearInterval(tick);resultado()}}
+function resultado(){const f=rodillos.map(r=>r.final);let premio=0;
+if(f.every(g=>g===SIETE))premio=5000;
+else if(f[0]===f[1]&&f[1]===f[2])premio=1000;
+else if(f.filter(g=>g===SIETE).length===2)premio=500;
+if(premio){document.getElementById('tiros').textContent=
+'🎉 +'+premio.toLocaleString('es');
+[523,659,784,1046].forEach((n,i)=>setTimeout(()=>sonido(n,.25,'triangle',.09),i*130));
+buzz([80,60,80,60,200]);
+if(tiros>0)setTimeout(mostrarTiros,1800)}}
+(function(){const zona=document.getElementById('palancaZona'),
+pal=document.getElementById('palanca');
+let id=null,y0=0,recorrido=0,disparo=false;
+const poner=f=>{pal.style.transform=
+`translateX(-50%) translateY(${f*78}%) scaleY(${1-f*.34})`};
+zona.addEventListener('pointerdown',e=>{
+if(jugando||id!==null)return;e.preventDefault();
+try{zona.setPointerCapture(e.pointerId)}catch(_){}
+id=e.pointerId;y0=e.clientY;recorrido=zona.clientHeight*.5;
+disparo=false;pal.style.transition='none';sonido(500,.05);buzz(15)});
+zona.addEventListener('pointermove',e=>{
+if(e.pointerId!==id)return;e.preventDefault();
+const f=Math.max(0,Math.min(1,(e.clientY-y0)/recorrido));poner(f);
+if(f>=.92&&!disparo){disparo=true;girar()}});
+const soltar=e=>{if(e.pointerId!==id)return;id=null;
+pal.style.transition='transform .5s cubic-bezier(.2,1.6,.4,1)';poner(0)};
+zona.addEventListener('pointerup',soltar);
+zona.addEventListener('pointercancel',soltar)})();
+</script>
+</body>
+</html>
