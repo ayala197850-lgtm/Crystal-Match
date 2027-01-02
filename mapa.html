@@ -129,7 +129,6 @@ ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
 }
-// Campo: TRES separados comiendo pasto, sin caballo ni oveja
 function campoVerde(x,y,s,tipo){
 ctx.fillStyle=tipo==='tractor'?'#8bc34a':'#58b368';
 ctx.beginPath();
@@ -149,7 +148,6 @@ const ang=Math.PI*(0.08+0.84*i/7);
 const px=x+Math.cos(ang)*s*1.05,py=y-s*0.02+Math.sin(ang)*s*0.36;
 ctx.fillRect(px-s*0.025,py-s*0.16,s*0.05,s*0.16)}
 if(tipo==='animales'){
-// una vaca aca, otra vaca alla, y un ternerito: tres, separados
 ctx.font=(s*0.58)+'px serif';
 ctx.fillText('🐄',x-s*0.62,y+s*0.02);
 ctx.fillText('🐄',x+s*0.05,y-s*0.12);
@@ -282,17 +280,17 @@ ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 pino(der,p.y,s*1.15,z.arbol);continue}
-// huecos del bosque: vacas y terneros, sin caballos
+// BOSQUE: 30% menos de pinos y arboles
 const vaca=(x,y,grande)=>{
 ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
 ctx.fillText('🐄',x,y)};
-if((n*3)%10>1)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
+if((n*3)%10>2)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
 else vaca(izq-W*0.07*p.esc,p.y,true);
-if((n*7+2)%10>1)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
+if((n*7+2)%10>2)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
 else vaca(izq+W*0.08*p.esc,p.y,false);
-if((n*7+5)%10>1)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
+if((n*7+5)%10>2)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
 else vaca(der-W*0.08*p.esc,p.y,true);
-if((n*3+4)%10>1)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+if((n*3+4)%10>2)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
 else vaca(der+W*0.07*p.esc,p.y,false);
 }
 if(999-cam<18){const p=serpentina(1000);
