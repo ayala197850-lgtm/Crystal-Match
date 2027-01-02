@@ -331,11 +331,18 @@ ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
 pino(x+desp*1.1,H*0.335,W*0.07,zona.arbol);
-/* 6 nubes bien desparramadas, adelante del sol y las montañas */
-const alturas=[0.05,0.18,0.10,0.24,0.07,0.15];
-for(let i=0;i<6;i++){
-const cx=((i*0.42+0.05)*W+cam*6)%(W*1.9)-W*0.45;
-nube(cx+desp*0.4,H*alturas[i],W*0.00105*(1+(i%3)*0.25),i%3)}
+/* Solamente las 4 nubes de la foto: la 1, la 3, la 5 y la 6,
+   cada una con su formato, tamaño y altura, adelante del sol
+   y de las montañas */
+const nubesFoto=[
+{x:0.167,y:0.05,tam:0.7,tipo:0},
+{x:0.815,y:0.14,tam:0.525,tipo:2},
+{x:0.704,y:0.07,tam:0.875,tipo:1},
+{x:0.389,y:0.12,tam:1.05,tipo:2}];
+const deriva=(cam*6)%(W*1.9);
+for(const nb of nubesFoto){
+for(const vuelta of[0,-W*1.9]){
+nube(W*nb.x+deriva+vuelta+desp*0.4,H*nb.y,W*0.00105*nb.tam,nb.tipo)}}
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 const a=serpentina(n),b=serpentina(n+1);
