@@ -24,9 +24,10 @@ addEventListener('resize',medir);medir();
 let level=1;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-/* Tu lechuza, buho.png, y tu castillo grande, castillo.png,
-   con el fondo blanco eliminado en el código:
-   quedan solamente ellos, sólidos */
+/* Tu lechuza, tu castillo grande y tu luna,
+   con el fondo eliminado en el código:
+   quedan solamente ellos, sólidos, y atrás
+   se ve el fondo del cielo */
 function sinFondo(img){
 const c=document.createElement('canvas');
 c.width=img.naturalWidth;c.height=img.naturalHeight;
@@ -47,13 +48,16 @@ if(y>0)cola.push(i-c.width);
 if(y<c.height-1)cola.push(i+c.width)}
 g.putImageData(d,0,0);
 return c}
-let imgBuho=null,imgCastillo=null;
+let imgBuho=null,imgCastillo=null,imgLuna=null;
 const cargaBuho=new Image();
 cargaBuho.onload=()=>{imgBuho=sinFondo(cargaBuho)};
 cargaBuho.src='buho.png';
 const cargaCastillo=new Image();
 cargaCastillo.onload=()=>{imgCastillo=sinFondo(cargaCastillo)};
 cargaCastillo.src='castillo.png';
+const cargaLuna=new Image();
+cargaLuna.onload=()=>{imgLuna=sinFondo(cargaLuna)};
+cargaLuna.src='luna.png';
 
 const ZONAS=[
 {nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#f7e3ac',borde:'#d9b978',cielo:['#7ec8f7','#dff4ff'],mont:'#8fb8d8',arbol:'#2e9e57',techo:'#e2603f'},
@@ -67,6 +71,17 @@ const ZONAS=[
 {nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',borde:'#b3bce0',cielo:['#7986cb','#e8eaf6'],mont:'#7d84b8',arbol:'#3d7d6d',techo:'#5b5fa6'},
 {nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',borde:'#e0b184',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
+
+/* Cuánto de noche hay en cada zona: en las zonas de cielo
+   oscuro, azul o lila es de noche, y el cambio es de a poco */
+const NOCHE=[0,0.35,0,0,1,0.35,0,0.65,1,0];
+function factorNoche(){
+const zi=Math.min(9,Math.floor(cam/100));
+const sig=Math.min(9,zi+1);
+let t=Math.max(0,Math.min(1,((cam%100)-60)/40));
+t=t*t*(3-2*t);
+return NOCHE[zi]+(NOCHE[sig]-NOCHE[zi])*t;
+}
 
 function serpentina(n){
 const d=n-1-cam;
@@ -332,16 +347,72 @@ ctx.fillStyle='#ffffff';
 ctx.fillText('INICIO',0,0);
 ctx.restore();
 }
+/* Botón abajo con la flecha para abajo:
+   al tocarlo volvés al inicio */
+function botonVolver(){
+return{x:W*0.11,y:H*0.93,r:W*0.065}}
+function dibujarBoton(){
+if(cam<1)return;
+const b=botonVolver();
+ctx.globalAlpha=1;
+ctx.fillStyle='#29b6f6';
+ctx.strokeStyle='#ffffff';ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+ctx.fill();ctx.stroke();
+ctx.strokeStyle='#ffffff';
+ctx.lineWidth=b.r*0.22;ctx.lineCap='round';ctx.lineJoin='round';
+ctx.beginPath();
+ctx.moveTo(b.x,b.y-b.r*0.45);
+ctx.lineTo(b.x,b.y+b.r*0.40);
+ctx.moveTo(b.x-b.r*0.38,b.y+b.r*0.05);
+ctx.lineTo(b.x,b.y+b.r*0.45);
+ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
+ctx.stroke();
+}
 
 function dibujar(){
 ctx.globalAlpha=1;
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 const desp=-Math.sin((cam+8)/9*Math.PI)*W*0.20;
+const noche=factorNoche();
 ctx.textAlign='center';
 const cielo=ctx.createLinearGradient(0,0,0,H*0.39);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.39);
-sol(W*0.86+desp*0.3,H*0.055,W*0.082);
+/* El cielo se oscurece cuando es de noche */
+if(noche>0){
+ctx.fillStyle='rgba(18,18,72,'+(0.48*noche)+')';
+ctx.fillRect(0,0,W,H*0.39);
+/* Las estrellas en el cielo, como que es de noche */
+for(let i=0;i<80;i++){
+const ex=((i*137.5)%100)/100*W+desp*0.15;
+const ey=((i*89.3)%32)/100*H+H*0.012;
+const brillo=0.45+0.55*Math.abs(Math.sin(i*2.7+cam*0.15));
+ctx.globalAlpha=noche*brillo;
+ctx.fillStyle=i%5?'#ffffff':'#bfe3ff';
+const r=i%7?W*0.004:W*0.008;
+ctx.beginPath();
+ctx.moveTo(ex,ey-r*2);ctx.lineTo(ex+r*0.5,ey-r*0.5);
+ctx.lineTo(ex+r*2,ey);ctx.lineTo(ex+r*0.5,ey+r*0.5);
+ctx.lineTo(ex,ey+r*2);ctx.lineTo(ex-r*0.5,ey+r*0.5);
+ctx.lineTo(ex-r*2,ey);ctx.lineTo(ex-r*0.5,ey-r*0.5);
+ctx.closePath();ctx.fill()}
+ctx.globalAlpha=1}
+/* El sol va bajando y desapareciendo */
+if(noche<1){
+ctx.globalAlpha=1-noche;
+sol(W*0.86+desp*0.3,H*0.055+H*0.10*noche,W*0.082);
+ctx.globalAlpha=1}
+/* Y va apareciendo la luna, con el fondo transparente,
+   así se ve el cielo oscuro, azul o lila de atrás */
+if(imgLuna&&noche>0){
+const ancho=W*0.20;
+const alto=ancho*imgLuna.height/imgLuna.width;
+ctx.globalAlpha=noche;
+ctx.drawImage(imgLuna,
+W*0.86+desp*0.3-ancho/2,
+H*0.085+(1-noche)*H*0.06-alto/2,ancho,alto);
+ctx.globalAlpha=1}
 for(let fila=0;fila<2;fila++){
 const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
 const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.13:0.18);
@@ -355,9 +426,7 @@ ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
 pino(x+desp*1.1,H*0.335,W*0.07,zona.arbol);
-/* Solamente las 4 nubes de la foto: la 1, la 3, la 5 y la 6,
-   cada una con su formato, tamaño y altura, adelante del sol
-   y de las montañas */
+/* Solamente las 4 nubes de la foto */
 const nubesFoto=[
 {x:0.167,y:0.05,tam:0.7,tipo:0},
 {x:0.815,y:0.14,tam:0.525,tipo:2},
@@ -383,8 +452,7 @@ for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
 /* La calle continúa con su color, en perspectiva,
-   hasta unirse con el castillo: de la punta de la calle
-   hasta el pilote de la escalera, sin franja marrón */
+   hasta unirse con el castillo */
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
@@ -411,20 +479,12 @@ if([28,29,30,31,32].includes(n%60))continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.60*p.ea,der=p.x+W*0.60*p.ea;
 const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
-/* Efecto de acercamiento: lejos quedan pequeños y al
-   acercarse se agrandan hasta un 50% más */
 const cerca=1+0.5*p.esc;
-/* De los dos lados igual: pegaditos al camino los árboles
-   redondos, y más alejados los pinos.
-   Eliminado el 30% de cada uno, repartidos */
 for(const lado of[-1,1]){
 if((n*3+(lado>0?5:0))%10>=3)
 pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
 if((n*7+(lado>0?2:0))%10>=3){
 arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol);
-/* Tu lechuza arriba de algunos árboles, repartidas
-   de un lado y del otro, siempre sólida,
-   en ningún momento transparente */
 if(imgBuho&&(n+(lado>0?3:0))%6===0){
 ctx.globalAlpha=1;
 const altoB=s*0.62*cerca;
@@ -437,11 +497,6 @@ ctx.globalAlpha=1;ctx.fillStyle='#000000';
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
-/* Cada vez que el mapa gira para la izquierda, allá atrás
-   en ese espacio aparece la vaca y abajo el ciervo,
-   como dibujitos sobre el verde, sin fondo.
-   Cuando el mapa avanza se corren para la izquierda y
-   desaparecen para aquel lado, no se vienen para adelante */
 if(n%18===4&&p.esc<0.42){
 const q=serpentina(n-1.5);
 const lejos=Math.min(1,p.esc/0.42);
@@ -467,16 +522,11 @@ continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
 if(n%40===0){castillo(izq,p.y,s*1.2);continue}
 }
-/* Tu castillo grande, bajado un poquitito, apenitas,
-   para que no quede en el aire */
 if(imgCastillo&&999-cam<22){const p=serpentina(1000);
 const ancho=(W*0.42*p.esc+14)*4.5;
 const alto=ancho*imgCastillo.height/imgCastillo.width;
 ctx.globalAlpha=1;
 ctx.drawImage(imgCastillo,p.x-ancho/2,p.y-alto+H*0.012,ancho,alto)}
-/* Línea punteada blanca entre círculo y círculo:
-   línea cortita, espacio, línea cortita, espacio,
-   siguiendo la curva del camino */
 ctx.globalAlpha=1;
 ctx.strokeStyle='#ffffff';
 ctx.lineCap='round';
@@ -505,6 +555,7 @@ ctx.font='700 '+(r*0.95)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
+dibujarBoton();
 }
 
 function bucle(){
@@ -517,6 +568,13 @@ requestAnimationFrame(bucle)}
 bucle();
 
 cv.addEventListener('pointerdown',e=>{
+const rect=cv.getBoundingClientRect();
+const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+const b=botonVolver();
+if(cam>=1&&Math.hypot(mx-b.x,my-b.y)<=b.r*1.3){
+/* Directamente al inicio */
+cam=0;camObj=0;vel=0;
+return}
 arrastrando=true;yAnt=e.clientY;vel=0;
 cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
