@@ -692,13 +692,16 @@ ctx.fillStyle='#ffffff';
 ctx.fillText('INICIO',0,0);
 ctx.restore();
 }
-/* Botón abajo con la flecha para abajo:
-   al tocarlo volvés al nivel que te toca jugar */
+/* Botón abajo con la flecha: apunta para donde te va a llevar
+   y al tocarlo volvés al nivel que te toca jugar */
 function botonVolver(){
 return{x:W*0.11,y:H*0.93,r:W*0.065}}
 function dibujarBoton(){
 if(Math.abs(cam-(nivelMaximo-1))<1)return;
 const b=botonVolver();
+/* Si estás más arriba que tu nivel, apunta para abajo;
+   si estás más abajo, en el inicio, apunta para arriba */
+const s=cam<nivelMaximo-1?-1:1;
 ctx.globalAlpha=1;
 ctx.fillStyle='#29b6f6';
 ctx.strokeStyle='#ffffff';ctx.lineWidth=3;
@@ -707,11 +710,11 @@ ctx.fill();ctx.stroke();
 ctx.strokeStyle='#ffffff';
 ctx.lineWidth=b.r*0.22;ctx.lineCap='round';ctx.lineJoin='round';
 ctx.beginPath();
-ctx.moveTo(b.x,b.y-b.r*0.45);
-ctx.lineTo(b.x,b.y+b.r*0.40);
-ctx.moveTo(b.x-b.r*0.38,b.y+b.r*0.05);
-ctx.lineTo(b.x,b.y+b.r*0.45);
-ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
+ctx.moveTo(b.x,b.y-s*b.r*0.45);
+ctx.lineTo(b.x,b.y+s*b.r*0.40);
+ctx.moveTo(b.x-b.r*0.38,b.y+s*b.r*0.05);
+ctx.lineTo(b.x,b.y+s*b.r*0.45);
+ctx.lineTo(b.x+b.r*0.38,b.y+s*b.r*0.05);
 ctx.stroke();
 }
 function dibujarMapa(){
