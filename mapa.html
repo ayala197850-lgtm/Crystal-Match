@@ -38,9 +38,6 @@ const ZONAS=[
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
-/* Perspectiva: cerca = bien distanciados, lejos = todos juntos.
-   ea = ancho: abajo bien ancho, en el horizonte junto.
-   El camino gira para un costado y para el otro */
 function serpentina(n){
 const d=n-1-cam;
 const t=Math.exp(-d*0.36);
@@ -51,9 +48,15 @@ const x=W/2+Math.sin(n/9*Math.PI)*W*0.20*ea;
 return{x,y,esc,ea,d,a:esc};
 }
 
-function montana(x,y,ancho,alto,color){
+/* variante 0,1,2 = forma del nevado, ninguna igual a la otra.
+   adelante=true: marrón un poquitín más clarito */
+function montana(x,y,ancho,alto,color,variante,adelante){
 const g=ctx.createLinearGradient(x-ancho/2,y,x+ancho/2,y);
+if(adelante){
+g.addColorStop(0,'#b98a63');g.addColorStop(0.5,'#a87a56');g.addColorStop(1,'#96704e');
+}else{
 g.addColorStop(0,'#9c7250');g.addColorStop(0.5,'#8a6248');g.addColorStop(1,'#75513a');
+}
 ctx.fillStyle=g;ctx.beginPath();
 ctx.moveTo(x-ancho/2,y);
 ctx.quadraticCurveTo(x-ancho*0.28,y-alto*0.82,x-ancho*0.10,y-alto*0.96);
@@ -61,13 +64,37 @@ ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.10,y-alto*0.96);
 ctx.quadraticCurveTo(x+ancho*0.28,y-alto*0.82,x+ancho/2,y);
 ctx.closePath();ctx.fill();
 ctx.fillStyle='#ffffff';ctx.beginPath();
-ctx.moveTo(x-ancho*0.17,y-alto*0.78);
+if(variante===0){
+/* nevado en zigzag */
+ctx.moveTo(x-ancho*0.18,y-alto*0.76);
 ctx.quadraticCurveTo(x-ancho*0.12,y-alto*0.93,x-ancho*0.10,y-alto*0.96);
 ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.10,y-alto*0.96);
-ctx.quadraticCurveTo(x+ancho*0.12,y-alto*0.93,x+ancho*0.17,y-alto*0.78);
-ctx.quadraticCurveTo(x+ancho*0.09,y-alto*0.84,x+ancho*0.04,y-alto*0.76);
-ctx.quadraticCurveTo(x,y-alto*0.84,x-ancho*0.04,y-alto*0.76);
-ctx.quadraticCurveTo(x-ancho*0.09,y-alto*0.84,x-ancho*0.17,y-alto*0.78);
+ctx.quadraticCurveTo(x+ancho*0.12,y-alto*0.93,x+ancho*0.18,y-alto*0.76);
+ctx.lineTo(x+ancho*0.11,y-alto*0.84);
+ctx.lineTo(x+ancho*0.06,y-alto*0.74);
+ctx.lineTo(x+ancho*0.01,y-alto*0.85);
+ctx.lineTo(x-ancho*0.05,y-alto*0.75);
+ctx.lineTo(x-ancho*0.11,y-alto*0.86);
+}else if(variante===1){
+/* nevado redondito, como una gorra */
+ctx.moveTo(x-ancho*0.20,y-alto*0.80);
+ctx.quadraticCurveTo(x-ancho*0.14,y-alto*0.95,x-ancho*0.08,y-alto*0.98);
+ctx.quadraticCurveTo(x,y-alto*1.05,x+ancho*0.08,y-alto*0.98);
+ctx.quadraticCurveTo(x+ancho*0.14,y-alto*0.95,x+ancho*0.20,y-alto*0.80);
+ctx.quadraticCurveTo(x+ancho*0.10,y-alto*0.72,x,y-alto*0.72);
+ctx.quadraticCurveTo(x-ancho*0.10,y-alto*0.72,x-ancho*0.20,y-alto*0.80);
+}else{
+/* nevado chorreadito, con gotas para abajo */
+ctx.moveTo(x-ancho*0.16,y-alto*0.80);
+ctx.quadraticCurveTo(x-ancho*0.11,y-alto*0.94,x-ancho*0.09,y-alto*0.97);
+ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.09,y-alto*0.97);
+ctx.quadraticCurveTo(x+ancho*0.11,y-alto*0.94,x+ancho*0.16,y-alto*0.80);
+ctx.quadraticCurveTo(x+ancho*0.13,y-alto*0.68,x+ancho*0.10,y-alto*0.78);
+ctx.quadraticCurveTo(x+ancho*0.07,y-alto*0.88,x+ancho*0.04,y-alto*0.76);
+ctx.quadraticCurveTo(x+ancho*0.01,y-alto*0.64,x-ancho*0.02,y-alto*0.78);
+ctx.quadraticCurveTo(x-ancho*0.05,y-alto*0.88,x-ancho*0.08,y-alto*0.76);
+ctx.quadraticCurveTo(x-ancho*0.12,y-alto*0.66,x-ancho*0.16,y-alto*0.80);
+}
 ctx.closePath();ctx.fill();
 }
 function pino(x,y,s,color){
@@ -243,8 +270,6 @@ ctx.restore();
 
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
-/* Giro de cámara: si el camino va para la izquierda,
-   las montañas se mueven para la derecha, y al revés */
 const desp=-Math.sin((cam+8)/9*Math.PI)*W*0.20;
 ctx.textAlign='center';
 const cielo=ctx.createLinearGradient(0,0,0,H*0.39);
@@ -261,8 +286,10 @@ const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
 const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.13:0.18);
 ctx.globalAlpha=fila?0.9:0.55;
 const off=(cam*vel)%ancho;
-for(let x=-ancho*2-off;x<W+ancho*2;x+=ancho)
-montana(x+ancho/2+desp*(fila?1:0.6),base,ancho,alto,zona.mont);
+let cual=0;
+for(let x=-ancho*2-off;x<W+ancho*2;x+=ancho){
+montana(x+ancho/2+desp*(fila?1:0.6),base,ancho,alto,zona.mont,cual%3,fila===1);
+cual++}
 ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
