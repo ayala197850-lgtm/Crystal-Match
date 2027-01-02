@@ -24,10 +24,6 @@ addEventListener('resize',medir);medir();
 let level=1;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-/* La vaca y el ciervo de las fotos, sin fondo */
-const imgVaca=new Image();imgVaca.src='vaca.png';
-const imgCiervo=new Image();imgCiervo.src='ciervo.png';
-
 const ZONAS=[
 {nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#f7e3ac',borde:'#d9b978',cielo:['#7ec8f7','#dff4ff'],mont:'#8fb8d8',arbol:'#2e9e57',techo:'#e2603f'},
 {nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',borde:'#b0bec5',cielo:['#6db9f2','#d6efff'],mont:'#7d9cc4',arbol:'#3d8b6d',techo:'#5b7fa6'},
@@ -396,18 +392,25 @@ ctx.globalAlpha=1;ctx.fillStyle='#000000';
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
-/* Cada vez que el mapa gira para la izquierda, en ese
-   espacio de la izquierda aparece la vaca y abajo el ciervo */
-if(n%18===4){
+/* Cada vez que el mapa gira para la izquierda, allá atrás
+   en ese espacio aparece la vaca y abajo el ciervo,
+   como dibujitos sobre el verde, sin fondo.
+   Cuando el mapa avanza se corren para la izquierda y
+   desaparecen para aquel lado, no se vienen para adelante */
+if(n%18===4&&p.esc<0.42){
 const q=serpentina(n-1.5);
-if(imgVaca.naturalWidth){
-const anchoV=W*0.30*p.esc;
-const altoV=anchoV*imgVaca.naturalHeight/imgVaca.naturalWidth;
-ctx.drawImage(imgVaca,W*0.13-anchoV/2,p.y-altoV/2,anchoV,altoV)}
-if(imgCiervo.naturalWidth){
-const altoC=W*0.32*q.esc;
-const anchoC=altoC*imgCiervo.naturalWidth/imgCiervo.naturalHeight;
-ctx.drawImage(imgCiervo,W*0.12-anchoC/2,q.y-altoC/2,anchoC,altoC)}
+const lejos=Math.min(1,p.esc/0.42);
+const seVa=lejos*lejos;
+ctx.globalAlpha=1-Math.max(0,(p.esc-0.30)/0.12);
+ctx.textBaseline='middle';
+ctx.font=(W*0.36*Math.min(p.esc,0.30))+'px serif';
+ctx.fillText('🐄',W*(0.13-0.16*seVa),
+Math.min(p.y,H*0.44)-H*0.05*seVa);
+if(q.esc<0.42){
+ctx.font=(W*0.36*Math.min(q.esc,0.30))+'px serif';
+ctx.fillText('🦌',W*(0.12-0.16*seVa),
+Math.min(q.y,H*0.50)-H*0.05*seVa)}
+ctx.globalAlpha=1;
 }
 if(n%18===0){
 const turno=(n/18)%4;
