@@ -24,10 +24,9 @@ addEventListener('resize',medir);medir();
 let level=2;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-// Tu mapa nuevo, en el estilo que pediste
 const mundo=new Image();
 mundo.src='mundo.jpg';
-const NIVELES_POR_MAPA=60;
+const NIVELES_POR_MAPA=20;   // antes 60: por eso se estiraba
 
 const A0=1.45,DA=0.105;
 function proyectar(n){
@@ -48,7 +47,6 @@ return t;
 
 function dibujar(){
 ctx.textAlign='center';
-// Cielo
 const cielo=ctx.createLinearGradient(0,0,0,H*0.20);
 cielo.addColorStop(0,'#7ec8f7');cielo.addColorStop(1,'#dff4ff');
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.20);
@@ -58,9 +56,8 @@ ctx.font=(W*0.09)+'px serif';
 for(let i=0;i<3;i++){
 const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
 ctx.fillText('☁️',cx,H*(0.05+i*0.04))}
-// Tu mapa curvado sobre el rodillo, franja por franja
 if(mundo.complete&&mundo.naturalWidth){
-const paso=0.22;
+const paso=0.12;
 for(let d=16;d>=-2.2;d-=paso){
 const n1=cam+1+d,n2=cam+1+d+paso;
 const p1=proyectar(n1),p2=proyectar(n2);
@@ -70,7 +67,8 @@ const sy1=(1-t1)*mundo.naturalHeight;
 const sy2=(1-t2)*mundo.naturalHeight;
 const sy=Math.min(sy1,sy2);
 const sh=Math.max(1,Math.abs(sy2-sy1));
-const ancho=W*(0.52+0.48*p1.esc);
+// ancho casi completo, se achica apenas hacia el horizonte
+const ancho=W*(0.82+0.18*p1.esc);
 ctx.drawImage(mundo,
 0,sy,mundo.naturalWidth,sh,
 W/2-ancho/2,p2.y,ancho,(p1.y-p2.y)+1.5)}
@@ -80,7 +78,6 @@ ctx.fillStyle='#174a6b';
 ctx.font='700 22px Fredoka, sans-serif';
 ctx.fillText('Cargando mundo.jpg...',W/2,H/2);
 }
-// Niveles sobre el camino en serpentina
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=proyectar(n);if(p.a<0.02)continue;
 const r=Math.max(4,W*0.063*p.esc);
@@ -96,7 +93,6 @@ ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
-// Cartel
 ctx.font='700 '+Math.min(28,W*0.06)+'px Fredoka, sans-serif';
 const texto='El Mundo de Cristal',tw=ctx.measureText(texto).width+44;
 ctx.fillStyle='#ffffffdd';
@@ -121,14 +117,14 @@ cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
 if(!arrastrando)return;
 const dy=e.clientY-yAnt;yAnt=e.clientY;
-const paso=dy/(H*0.085);
+const paso=dy/(H*0.13);
 camObj=Math.max(0,Math.min(997,camObj+paso));
 vel=paso});
 const soltar=()=>{arrastrando=false};
 cv.addEventListener('pointerup',soltar);
 cv.addEventListener('pointercancel',soltar);
 addEventListener('wheel',e=>{
-camObj=Math.max(0,Math.min(997,camObj+e.deltaY*0.003))},{passive:true});
+camObj=Math.max(0,Math.min(997,camObj+e.deltaY*0.002))},{passive:true});
 </script>
 </body>
 </html>
