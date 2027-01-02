@@ -397,9 +397,12 @@ const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
    acercarse se agrandan hasta un 50% más */
 const cerca=1+0.5*p.esc;
 /* De los dos lados igual: pegaditos al camino los árboles
-   redondos, y más alejados los pinos */
+   redondos, y más alejados los pinos.
+   Eliminado el 30% de cada uno, repartidos */
 for(const lado of[-1,1]){
+if((n*3+(lado>0?5:0))%10>=3)
 pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
+if((n*7+(lado>0?2:0))%10>=3)
 arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol)}
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
