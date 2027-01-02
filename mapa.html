@@ -39,13 +39,13 @@ const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
 /* Perspectiva: cerca = bien distanciados, lejos = todos juntos.
-   ea = ancho: en el horizonte el camino queda a un tercio */
+   ea = ancho: abajo bien ancho, en el horizonte junto */
 function serpentina(n){
 const d=n-1-cam;
 const t=Math.exp(-d*0.36);
 const y=H*(0.30+0.60*t);
 const esc=Math.max(0.02,Math.pow(t,0.8));
-const ea=0.35+0.65*esc;
+const ea=0.307+0.693*esc;
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.10*esc;
 return{x,y,esc,ea,d,a:esc};
 }
@@ -181,26 +181,26 @@ ctx.fillText('🌽',x+s*0.10,y-s*0.18);
 function puenteEnLaSerpentina(n){
 const a=serpentina(n-1.6),b=serpentina(n+1.6),p=serpentina(n);
 ctx.fillStyle='#c98d54';ctx.beginPath();
-ctx.moveTo(a.x-W*0.358*a.ea,a.y);
-ctx.lineTo(b.x-W*0.358*b.ea,b.y);
-ctx.lineTo(b.x+W*0.358*b.ea,b.y);
-ctx.lineTo(a.x+W*0.358*a.ea,a.y);
+ctx.moveTo(a.x-W*0.408*a.ea,a.y);
+ctx.lineTo(b.x-W*0.408*b.ea,b.y);
+ctx.lineTo(b.x+W*0.408*b.ea,b.y);
+ctx.lineTo(a.x+W*0.408*a.ea,a.y);
 ctx.closePath();ctx.fill();
 ctx.strokeStyle='#8a5a2b';ctx.lineWidth=Math.max(1,W*0.008*p.esc);
 for(let i=0;i<=6;i++){
 const t=i/6,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=W*0.358*p.ea*(1-t*0.3);
+const w=W*0.408*p.ea*(1-t*0.3);
 ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x+w,y);ctx.stroke()}
 ctx.strokeStyle='#7a4a2b';ctx.lineWidth=Math.max(2,W*0.016*p.esc);
 for(const lado of[-1,1]){
 ctx.beginPath();
-ctx.moveTo(a.x+lado*W*0.358*a.ea,a.y-W*0.07*a.esc);
-ctx.quadraticCurveTo(p.x+lado*W*0.358*p.ea,p.y-W*0.11*p.esc,
-b.x+lado*W*0.358*b.ea,b.y-W*0.07*b.esc);
+ctx.moveTo(a.x+lado*W*0.408*a.ea,a.y-W*0.07*a.esc);
+ctx.quadraticCurveTo(p.x+lado*W*0.408*p.ea,p.y-W*0.11*p.esc,
+b.x+lado*W*0.408*b.ea,b.y-W*0.07*b.esc);
 ctx.stroke();
 for(let i=0;i<=4;i++){
 const t=i/4,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=W*0.358*p.ea*(1-t*0.3);
+const w=W*0.408*p.ea*(1-t*0.3);
 ctx.beginPath();
 ctx.moveTo(x+lado*w,y);
 ctx.lineTo(x+lado*w,y-W*0.075*p.esc);
@@ -245,7 +245,7 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-for(const capa of[{w:0.351,c:zona.borde},{w:0.325,c:zona.camino}]){
+for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
@@ -260,18 +260,18 @@ for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
 const p=serpentina(n);if(p.a<0.03)continue;
 ctx.fillStyle='#ffffffaa';
 for(const lado of[-1,1]){ctx.beginPath();
-ctx.arc(p.x+lado*W*0.338*p.ea,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
+ctx.arc(p.x+lado*W*0.385*p.ea,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
 ctx.fill()}}
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
-const izq=p.x-W*0.54*p.ea,der=p.x+W*0.54*p.ea;
-const izqCampo=p.x-W*0.68*p.ea,derCampo=p.x+W*0.68*p.ea;
+const izq=p.x-W*0.60*p.ea,der=p.x+W*0.60*p.ea;
+const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
 ctx.font=(W*0.045*p.esc+3)+'px serif';
-ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.42*p.ea,p.y);
-ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.42*p.ea,p.y);
+ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
+ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
 if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%60===30)continue;
