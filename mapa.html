@@ -393,6 +393,11 @@ if([28,29,30,31,32].includes(n%60))continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.60*p.ea,der=p.x+W*0.60*p.ea;
 const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
+/* De los dos lados igual: pegaditos al camino los árboles
+   redondos, y más alejados los pinos */
+for(const lado of[-1,1]){
+pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1,z.arbol);
+arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95,z.arbol)}
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
@@ -400,31 +405,25 @@ if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%18===0){
 const turno=(n/18)%4;
-if(turno===1){campoVerde(izqCampo,p.y,s*1.2,'animales');arbol(der,p.y,s*1.0,z.arbol)}
-else if(turno===2){campoVerde(derCampo,p.y,s*1.2,'tractor');pino(izq,p.y,s*1.1,z.arbol)}
-else if(turno===3){campoVerde(izqCampo,p.y,s*1.2,'tractor');arbol(der,p.y,s*1.0,z.arbol)}
-else{campoVerde(derCampo,p.y,s*1.2,'animales');pino(izq,p.y,s*1.1,z.arbol)}
+if(turno===1)campoVerde(izqCampo,p.y,s*1.2,'animales');
+else if(turno===2)campoVerde(derCampo,p.y,s*1.2,'tractor');
+else if(turno===3)campoVerde(izqCampo,p.y,s*1.2,'tractor');
+else campoVerde(derCampo,p.y,s*1.2,'animales');
 continue}
-if(n%40===20){cascada(izq,p.y,s*1.1);arbol(der,p.y,s*1.0,z.arbol);continue}
-if(n%40===0){castillo(izq,p.y,s*1.2);pino(der,p.y,s*1.1,z.arbol);continue}
-if(n%10===5){casa(izq,p.y,s*1.1,z.techo);arbol(der,p.y,s*1.05,z.arbol);continue}
+if(n%40===20){cascada(izq,p.y,s*1.1);continue}
+if(n%40===0){castillo(izq,p.y,s*1.2);continue}
+if(n%10===5){casa(izq,p.y,s*1.1,z.techo);continue}
 if(n%14===7){
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
-pino(der,p.y,s*1.15,z.arbol);continue}
+continue}
 const vaca=(x,y,grande)=>{
 ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
 ctx.fillText('🐄',x,y)};
-if((n*3)%10>2)pino(izq-W*0.04*p.ea,p.y,s*(0.95+(n%3)*0.15),z.arbol);
-else vaca(izq-W*0.04*p.ea,p.y,true);
-if((n*7+2)%10>2)arbol(izq+W*0.07*p.ea,p.y,s*(0.88+(n%2)*0.18),z.arbol);
-else vaca(izq+W*0.07*p.ea,p.y,false);
-if((n*7+5)%10>2)arbol(der-W*0.07*p.ea,p.y,s*(0.92+(n%3)*0.12),z.arbol);
-else vaca(der-W*0.07*p.ea,p.y,true);
-if((n*3+4)%10>2)pino(der+W*0.04*p.ea,p.y,s*(1.05+(n%2)*0.16),z.arbol);
-else vaca(der+W*0.04*p.ea,p.y,false);
+if((n*3)%10<=2)vaca(izq,p.y,true);
+if((n*7+5)%10<=2)vaca(der,p.y,false);
 }
 if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
