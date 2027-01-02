@@ -281,18 +281,17 @@ ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 pino(der,p.y,s*1.15,z.arbol);continue}
-// BOSQUE: se saca el 10% de los pinos y el 10% de los arboles,
-// y en esos huecos van vacas y caballos sueltos
+// BOSQUE: 20% menos de pinos y arboles, vacas y caballos en los huecos
 const vaca=(x,y,animal)=>{
 ctx.font=(W*0.14*p.esc+4)+'px serif';
 ctx.fillText(animal,x,y)};
-if((n*3)%10!==0)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
+if((n*3)%10>1)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
 else vaca(izq-W*0.07*p.esc,p.y,'🐄');
-if((n*7+2)%10!==0)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
+if((n*7+2)%10>1)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
 else vaca(izq+W*0.08*p.esc,p.y,'🐴');
-if((n*7+5)%10!==0)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
+if((n*7+5)%10>1)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
 else vaca(der-W*0.08*p.esc,p.y,'🐄');
-if((n*3+4)%10!==0)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+if((n*3+4)%10>1)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
 else vaca(der+W*0.07*p.esc,p.y,'🐴');
 }
 if(999-cam<18){const p=serpentina(1000);
@@ -347,4 +346,3 @@ camObj=Math.max(0,Math.min(997,camObj+e.deltaY*0.002))},{passive:true});
 </script>
 </body>
 </html>
-
