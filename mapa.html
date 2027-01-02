@@ -24,10 +24,10 @@ addEventListener('resize',medir);medir();
 let level=2;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-// Tu mapa dibujado
+// Tu mapa nuevo, en el estilo que pediste
 const mundo=new Image();
-mundo.src='mundo5.jpg';
-const NIVELES_POR_MAPA=60;   // cada vuelta del dibujo son 60 niveles
+mundo.src='mundo.jpg';
+const NIVELES_POR_MAPA=60;
 
 const A0=1.45,DA=0.105;
 function proyectar(n){
@@ -39,13 +39,11 @@ const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.15*esc;
 return{x,y,esc,d,a};
 }
-// Donde cae un punto del mundo dentro de tu dibujo
-// Se repite espejado: al terminar, vuelve al reves, sin corte
 function enElDibujo(s){
 let t=(s/NIVELES_POR_MAPA)%2;
 if(t<0)t+=2;
 if(t>1)t=2-t;
-return t;   // 0 = abajo del dibujo, 1 = arriba
+return t;
 }
 
 function dibujar(){
@@ -60,7 +58,7 @@ ctx.font=(W*0.09)+'px serif';
 for(let i=0;i<3;i++){
 const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
 ctx.fillText('☁️',cx,H*(0.05+i*0.04))}
-// TU MAPA CURVADO SOBRE EL RODILLO, franja por franja
+// Tu mapa curvado sobre el rodillo, franja por franja
 if(mundo.complete&&mundo.naturalWidth){
 const paso=0.22;
 for(let d=16;d>=-2.2;d-=paso){
@@ -72,7 +70,6 @@ const sy1=(1-t1)*mundo.naturalHeight;
 const sy2=(1-t2)*mundo.naturalHeight;
 const sy=Math.min(sy1,sy2);
 const sh=Math.max(1,Math.abs(sy2-sy1));
-// el ancho se achica hacia el horizonte: perspectiva
 const ancho=W*(0.52+0.48*p1.esc);
 ctx.drawImage(mundo,
 0,sy,mundo.naturalWidth,sh,
@@ -83,7 +80,7 @@ ctx.fillStyle='#174a6b';
 ctx.font='700 22px Fredoka, sans-serif';
 ctx.fillText('Cargando mundo.jpg...',W/2,H/2);
 }
-// Niveles sobre el camino de tu dibujo
+// Niveles sobre el camino en serpentina
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=proyectar(n);if(p.a<0.02)continue;
 const r=Math.max(4,W*0.063*p.esc);
