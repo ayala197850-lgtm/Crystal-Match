@@ -24,8 +24,8 @@ addEventListener('resize',medir);medir();
 let level=1;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-/* Tu lechuza, buho.png, con el fondo blanco eliminado
-   en el código: queda solamente la lechuza, sólida */
+/* Tu lechuza y tu castillo, con el fondo blanco eliminado
+   en el código: quedan solamente ellos, sólidos */
 function sinFondo(img){
 const c=document.createElement('canvas');
 c.width=img.naturalWidth;c.height=img.naturalHeight;
@@ -46,10 +46,13 @@ if(y>0)cola.push(i-c.width);
 if(y<c.height-1)cola.push(i+c.width)}
 g.putImageData(d,0,0);
 return c}
-let imgBuho=null;
+let imgBuho=null,imgCastillo=null;
 const cargaBuho=new Image();
 cargaBuho.onload=()=>{imgBuho=sinFondo(cargaBuho)};
 cargaBuho.src='buho.png';
+const cargaCastillo=new Image();
+cargaCastillo.onload=()=>{imgCastillo=sinFondo(cargaCastillo)};
+cargaCastillo.src='castillo.png';
 
 const ZONAS=[
 {nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#f7e3ac',borde:'#d9b978',cielo:['#7ec8f7','#dff4ff'],mont:'#8fb8d8',arbol:'#2e9e57',techo:'#e2603f'},
@@ -350,6 +353,18 @@ ctx.lineTo(b.x,b.y+b.r*0.45);
 ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
 ctx.stroke();
 }
+/* El megacastillo al final del camino: se empieza a ver
+   desde el nivel 975 y se va agrandando hasta tapar
+   las montañas y el sol */
+function dibujarMegacastillo(){
+if(!imgCastillo||cam<975)return;
+const prog=Math.min(1,(cam-975)/22);
+const ancho=W*(0.25+2.2*prog*prog);
+const alto=ancho*imgCastillo.height/imgCastillo.width;
+const base=H*(0.36+0.62*prog);
+ctx.globalAlpha=1;
+ctx.drawImage(imgCastillo,W/2-ancho/2,base-alto,ancho,alto);
+}
 
 function dibujar(){
 ctx.globalAlpha=1;
@@ -480,10 +495,9 @@ else if(turno===3)campoVerde(izqCampo,p.y,s*1.2,'tractor');
 else campoVerde(derCampo,p.y,s*1.2,'animales');
 continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
-if(n%40===0){castillo(izq,p.y,s*1.2);continue}
+if(n%40===0&&n<960){castillo(izq,p.y,s*1.2);continue}
 }
-if(999-cam<22){const p=serpentina(1000);
-castillo(p.x,p.y,W*0.42*p.esc+14)}
+dibujarMegacastillo();
 /* Línea punteada blanca entre círculo y círculo:
    línea cortita, espacio, línea cortita, espacio,
    siguiendo la curva del camino */
