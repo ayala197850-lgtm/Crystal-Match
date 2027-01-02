@@ -236,6 +236,9 @@ for(let i=0;i<=7;i++){
 const ang=Math.PI*(0.08+0.84*i/7);
 const px=x+Math.cos(ang)*s*1.05,py=y-s*0.02+Math.sin(ang)*s*0.36;
 ctx.fillRect(px-s*0.025,py-s*0.16,s*0.05,s*0.16)}
+/* Color bien sólido, sin transparencia, para que los
+   animales del campo se vean con sus colores reales */
+ctx.globalAlpha=1;ctx.fillStyle='#000000';
 if(tipo==='animales'){
 ctx.font=(s*0.58)+'px serif';
 ctx.fillText('🐄',x-s*0.62,y+s*0.02);
@@ -320,6 +323,7 @@ ctx.restore();
 }
 
 function dibujar(){
+ctx.globalAlpha=1;
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 const desp=-Math.sin((cam+8)/9*Math.PI)*W*0.20;
 ctx.textAlign='center';
@@ -404,6 +408,7 @@ if((n*3+(lado>0?5:0))%10>=3)
 pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
 if((n*7+(lado>0?2:0))%10>=3)
 arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol)}
+ctx.globalAlpha=1;ctx.fillStyle='#000000';
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
@@ -420,17 +425,18 @@ if(n%10===5){casa(izq,p.y,s*1.1*cerca,z.techo);continue}
 if(n%14===7){
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
-ctx.globalAlpha=1;
-ctx.font=(W*0.11*p.esc*cerca+3)+'px serif';
-ctx.fillText('🦆',izq,p.y);
 continue}
 }
 /* Los animales solamente en los lugares libres: donde no
    hay árbol va un animal en ese hueco, y donde no hay pino
    va una vaca en ese hueco. Sin eliminar ningún árbol ni
-   ningún pino, con colores reales y bien visibles */
+   ningún pino, con colores reales y bien visibles.
+   OJO: color bien sólido, porque si queda el color
+   transparente de los puntitos del camino, los animales
+   se ven lavados y el color aparece y desaparece */
 ctx.save();
 ctx.globalAlpha=1;
+ctx.fillStyle='#000000';
 ctx.filter='none';
 ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
