@@ -24,23 +24,14 @@ addEventListener('resize',medir);medir();
 let level=2;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-const ZONAS=[
-{nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#fff3c4',cielo:['#7ec8f7','#dff4ff'],mont:'#8fb8d8',arbol:'#2e9e57',techo:'#e2603f'},
-{nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',cielo:['#6db9f2','#d6efff'],mont:'#7d9cc4',arbol:'#3d8b6d',techo:'#5b7fa6'},
-{nombre:'El Valle Verde',suelo:'#66bb6a',suelo2:'#57ab5c',camino:'#ffe9b0',cielo:['#7ec8f7','#e2f7e2'],mont:'#6fa287',arbol:'#1e7d46',techo:'#c94f30'},
-{nombre:'La Costa Dorada',suelo:'#ffe082',suelo2:'#f5d16e',camino:'#fff8e1',cielo:['#5fc9f0','#e0f7ff'],mont:'#7fb6c9',arbol:'#2fa36b',techo:'#e88ca0'},
-{nombre:'El Reino de Cristal',suelo:'#ce93d8',suelo2:'#bd7fc9',camino:'#f3e5f5',cielo:['#b39ddb','#f3e5f5'],mont:'#9a7fc4',arbol:'#8e5bb5',techo:'#7b4fa6'},
-{nombre:'Las Montañas Nevadas',suelo:'#e3f2fd',suelo2:'#cfe6f7',camino:'#ffffff',cielo:['#90caf9','#eaf6ff'],mont:'#a9c6de',arbol:'#2f6f5e',techo:'#8a5a44'},
-{nombre:'La Ciudad Tecnológica',suelo:'#80deea',suelo2:'#6bcfdd',camino:'#e0f7fa',cielo:['#4fc3f7','#e1f5fe'],mont:'#6fa8c9',arbol:'#1e9e8a',techo:'#3d7ea6'},
-{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',suelo2:'#efa9c2',camino:'#fff0f6',cielo:['#ce93d8','#fce4ec'],mont:'#c48fc4',arbol:'#d15b9e',techo:'#a64fa6'},
-{nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',cielo:['#7986cb','#e8eaf6'],mont:'#7d84b8',arbol:'#3d7d6d',techo:'#5b5fa6'},
-{nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
-const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
-const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐴','🦉','🐿️'];
+// Tu mapa dibujado
+const mundo=new Image();
+mundo.src='mundo.jpg';
+const NIVELES_POR_MAPA=60;   // cada vuelta del dibujo son 60 niveles
 
 const A0=1.45,DA=0.105;
-function proyectar(n,factor=1){
-const d=(n-1-cam)*factor;
+function proyectar(n){
+const d=n-1-cam;
 const a=A0-d*DA;
 const R=H*0.86;
 const y=H*0.15+R-R*Math.cos(a);
@@ -48,274 +39,51 @@ const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.15*esc;
 return{x,y,esc,d,a};
 }
-
-function montana(x,y,ancho,alto,color){
-ctx.fillStyle=color;
-ctx.beginPath();
-ctx.moveTo(x-ancho/2,y);ctx.lineTo(x,y-alto);ctx.lineTo(x+ancho/2,y);
-ctx.closePath();ctx.fill();
-ctx.fillStyle='#ffffff';
-ctx.beginPath();
-ctx.moveTo(x-ancho*0.16,y-alto*0.68);
-ctx.lineTo(x,y-alto);
-ctx.lineTo(x+ancho*0.16,y-alto*0.68);
-ctx.lineTo(x+ancho*0.06,y-alto*0.60);
-ctx.lineTo(x,y-alto*0.68);
-ctx.lineTo(x-ancho*0.06,y-alto*0.60);
-ctx.closePath();ctx.fill();
-}
-// Arboles mas altos
-function pino(x,y,s,color){
-ctx.fillStyle='#7a4a2b';
-ctx.fillRect(x-s*0.05,y-s*0.24,s*0.10,s*0.24);
-ctx.fillStyle=color;
-for(let i=0;i<4;i++){
-const w=s*(0.66-i*0.13),yy=y-s*0.18-i*s*0.34;
-ctx.beginPath();
-ctx.moveTo(x-w/2,yy);ctx.lineTo(x,yy-s*0.50);ctx.lineTo(x+w/2,yy);
-ctx.closePath();ctx.fill()}
-}
-function arbol(x,y,s,color){
-ctx.fillStyle='#7a4a2b';
-ctx.fillRect(x-s*0.05,y-s*0.52,s*0.10,s*0.52);
-ctx.fillStyle=color;
-ctx.beginPath();ctx.arc(x,y-s*0.82,s*0.38,0,Math.PI*2);ctx.fill();
-ctx.beginPath();ctx.arc(x-s*0.30,y-s*0.58,s*0.27,0,Math.PI*2);ctx.fill();
-ctx.beginPath();ctx.arc(x+s*0.30,y-s*0.58,s*0.27,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#ffffff55';
-ctx.beginPath();ctx.arc(x-s*0.14,y-s*0.96,s*0.14,0,Math.PI*2);ctx.fill();
-}
-function casa(x,y,s,techo){
-ctx.fillStyle='#fff6e8';
-ctx.fillRect(x-s*0.32,y-s*0.42,s*0.64,s*0.42);
-ctx.fillStyle=techo;
-ctx.beginPath();
-ctx.moveTo(x-s*0.42,y-s*0.42);ctx.lineTo(x,y-s*0.78);
-ctx.lineTo(x+s*0.42,y-s*0.42);ctx.closePath();ctx.fill();
-ctx.fillStyle='#7a4a2b';
-ctx.fillRect(x-s*0.09,y-s*0.26,s*0.18,s*0.26);
-ctx.fillStyle='#ffe27a';
-ctx.fillRect(x-s*0.26,y-s*0.34,s*0.13,s*0.13);
-ctx.fillRect(x+s*0.14,y-s*0.34,s*0.13,s*0.13);
-}
-function castillo(x,y,s){
-ctx.fillStyle='#e8e4f5';
-ctx.fillRect(x-s*0.30,y-s*0.62,s*0.60,s*0.62);
-ctx.fillRect(x-s*0.46,y-s*0.86,s*0.24,s*0.86);
-ctx.fillRect(x+s*0.22,y-s*0.86,s*0.24,s*0.86);
-ctx.fillRect(x-s*0.11,y-s*1.05,s*0.22,s*1.05);
-ctx.fillStyle='#7b4fa6';
-for(const dx of[-0.34,0,0.34]){
-const alto=dx===0?1.32:1.10,base=dx===0?1.05:0.86;
-ctx.beginPath();
-ctx.moveTo(x+dx*s-s*0.17,y-s*base);
-ctx.lineTo(x+dx*s,y-s*alto);
-ctx.lineTo(x+dx*s+s*0.17,y-s*base);
-ctx.closePath();ctx.fill()}
-ctx.fillStyle='#ff5252';
-ctx.beginPath();
-ctx.moveTo(x,y-s*1.32);ctx.lineTo(x+s*0.20,y-s*1.24);
-ctx.lineTo(x,y-s*1.16);ctx.closePath();ctx.fill();
-ctx.fillStyle='#5b4a8a';
-ctx.beginPath();
-ctx.arc(x,y-s*0.22,s*0.13,Math.PI,0);
-ctx.fillRect(x-s*0.13,y-s*0.22,s*0.26,s*0.22);ctx.fill();
-ctx.fillStyle='#ffe27a';
-ctx.fillRect(x-s*0.05,y-s*0.88,s*0.10,s*0.14);
-}
-// Puente del camino sobre el rio que cruza por abajo
-function puenteSobreRio(n){
-const a=proyectar(n-1.6),b=proyectar(n+1.6),p=proyectar(n);
-const ancho=W*0.30*p.esc;
-// tablero de madera siguiendo el camino
-ctx.fillStyle='#c98d54';
-ctx.beginPath();
-ctx.moveTo(a.x-W*0.30*a.esc,a.y);
-ctx.lineTo(b.x-W*0.30*b.esc,b.y);
-ctx.lineTo(b.x+W*0.30*b.esc,b.y);
-ctx.lineTo(a.x+W*0.30*a.esc,a.y);
-ctx.closePath();ctx.fill();
-// tablones
-ctx.strokeStyle='#8a5a2b';ctx.lineWidth=Math.max(1,W*0.008*p.esc);
-for(let i=0;i<=6;i++){
-const t=i/6,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=ancho*(1-t*0.35);
-ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x+w,y);ctx.stroke()}
-// barandas
-ctx.strokeStyle='#7a4a2b';ctx.lineWidth=Math.max(2,W*0.016*p.esc);
-for(const lado of[-1,1]){
-ctx.beginPath();
-ctx.moveTo(a.x+lado*W*0.30*a.esc,a.y-W*0.07*a.esc);
-ctx.quadraticCurveTo(p.x+lado*ancho,p.y-W*0.11*p.esc,
-b.x+lado*W*0.30*b.esc,b.y-W*0.07*b.esc);
-ctx.stroke();
-for(let i=0;i<=4;i++){
-const t=i/4,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=ancho*(1-t*0.35);
-ctx.beginPath();
-ctx.moveTo(x+lado*w,y);
-ctx.lineTo(x+lado*w,y-W*0.075*p.esc);
-ctx.stroke()}}
-}
-function cascada(x,y,s){
-ctx.fillStyle='#9e9e9e';
-ctx.beginPath();
-ctx.moveTo(x-s*0.45,y);ctx.lineTo(x-s*0.30,y-s*1.15);
-ctx.lineTo(x+s*0.30,y-s*1.15);ctx.lineTo(x+s*0.45,y);
-ctx.closePath();ctx.fill();
-const g=ctx.createLinearGradient(0,y-s*1.15,0,y);
-g.addColorStop(0,'#b3e5fc');g.addColorStop(1,'#29b6f6');
-ctx.fillStyle=g;
-ctx.fillRect(x-s*0.16,y-s*1.15,s*0.32,s*1.15);
-ctx.fillStyle='#ffffffcc';
-for(let i=0;i<4;i++)
-ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
-ctx.fillStyle='#4fc3f7';
-ctx.beginPath();
-ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#ffffffaa';
-ctx.beginPath();
-ctx.ellipse(x,y-s*0.03,s*0.34,s*0.08,0,0,Math.PI*2);ctx.fill();
-}
-// Campo verde con surcos y cerca
-function campoVerde(x,y,s){
-ctx.fillStyle='#58b368';
-ctx.beginPath();
-ctx.ellipse(x,y,s*0.85,s*0.26,0,0,Math.PI*2);ctx.fill();
-ctx.strokeStyle='#3f9150';ctx.lineWidth=Math.max(1,s*0.035);
-for(let i=-2;i<=2;i++){
-ctx.beginPath();
-ctx.ellipse(x,y,s*(0.85-Math.abs(i)*0.16),s*(0.26-Math.abs(i)*0.045),0,0.15*Math.PI,0.85*Math.PI);
-ctx.stroke()}
-ctx.font=(s*0.30)+'px serif';
-ctx.fillText('🌾',x-s*0.45,y-s*0.05);
-ctx.fillText('🌻',x+s*0.40,y-s*0.02);
-ctx.fillText('🚜',x+s*0.05,y+s*0.10);
+// Donde cae un punto del mundo dentro de tu dibujo
+// Se repite espejado: al terminar, vuelve al reves, sin corte
+function enElDibujo(s){
+let t=(s/NIVELES_POR_MAPA)%2;
+if(t<0)t+=2;
+if(t>1)t=2-t;
+return t;   // 0 = abajo del dibujo, 1 = arriba
 }
 
 function dibujar(){
-const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 ctx.textAlign='center';
-const cielo=ctx.createLinearGradient(0,0,0,H*0.24);
-cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
-ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.24);
+// Cielo
+const cielo=ctx.createLinearGradient(0,0,0,H*0.20);
+cielo.addColorStop(0,'#7ec8f7');cielo.addColorStop(1,'#dff4ff');
+ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.20);
 ctx.font=(W*0.11)+'px serif';
 ctx.fillText('☀️',W*0.86,H*0.10);
 ctx.font=(W*0.09)+'px serif';
-for(let i=0;i<4;i++){
-const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
-ctx.fillText('☁️',cx,H*(0.05+i*0.035))}
-ctx.strokeStyle='#37474f';ctx.lineWidth=2;
 for(let i=0;i<3;i++){
-const bx=((i*0.43+0.15)*W+cam*4)%(W*1.2)-W*0.1,by=H*(0.08+i*0.03);
-ctx.beginPath();
-ctx.arc(bx-7,by,7,Math.PI*1.15,Math.PI*1.85);
-ctx.arc(bx+7,by,7,Math.PI*1.15,Math.PI*1.85);
-ctx.stroke()}
-for(let fila=0;fila<2;fila++){
-const vel=fila?7:3.5,base=H*(0.175+fila*0.02);
-const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.11:0.155);
-ctx.globalAlpha=fila?0.9:0.55;
-const off=(cam*vel)%ancho;
-for(let x=-ancho-off;x<W+ancho;x+=ancho)
-montana(x+ancho/2,base,ancho,alto,zona.mont);
-ctx.globalAlpha=1}
-const offB=(cam*11)%(W*0.07);
-for(let x=-W*0.07-offB;x<W+W*0.07;x+=W*0.07)
-pino(x,H*0.185,W*0.09,zona.arbol);
-for(let n=Math.floor(cam/4)*4;n<=cam+40;n+=4){
-const p=proyectar(n,0.45);if(p.a<0.05)continue;
-ctx.fillStyle=zona.suelo2;
-ctx.beginPath();
-ctx.ellipse(p.x-W*0.42*p.esc,p.y,W*0.30*p.esc,H*0.05*p.esc,0,Math.PI,0);
-ctx.ellipse(p.x+W*0.42*p.esc,p.y,W*0.30*p.esc,H*0.05*p.esc,0,Math.PI,0);
-ctx.fill()}
-// Suelo
-ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.15,W,H*0.85);
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
-const a=proyectar(n),b=proyectar(n+1);
-ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
-ctx.fillRect(0,b.y,W,Math.max(0,a.y-b.y))}
-// Rio al costado, por tramos
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
-if(Math.floor(n/30)%2===1)continue;   // tramos sin rio
-const a=proyectar(n),b=proyectar(n+1);
-ctx.fillStyle='#29b6f6';
-ctx.beginPath();
-ctx.moveTo(a.x+W*0.325*a.esc,a.y);
-ctx.lineTo(b.x+W*0.325*b.esc,b.y);
-ctx.lineTo(b.x+W*0.475*b.esc,b.y);
-ctx.lineTo(a.x+W*0.475*a.esc,a.y);
-ctx.closePath();ctx.fill()}
-// Rio que cruza por abajo del camino, cada 60 niveles
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
-if(n%60!==30)continue;
-const a=proyectar(n-1.8),b=proyectar(n+1.8);
-const g=ctx.createLinearGradient(0,b.y,0,a.y);
-g.addColorStop(0,'#81d4fa');g.addColorStop(1,'#039be5');
-ctx.fillStyle=g;
-ctx.fillRect(0,b.y,W,a.y-b.y);
-ctx.fillStyle='#ffffff88';
-for(let i=0;i<5;i++){
-const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
-ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-// Camino principal
-ctx.beginPath();
-let primero=true;
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
-const p=proyectar(n),ancho=W*0.27*p.esc;
-if(primero){ctx.moveTo(p.x-ancho,p.y);primero=false}
-else ctx.lineTo(p.x-ancho,p.y)}
-for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-2);n--){
-const p=proyectar(n),ancho=W*0.27*p.esc;
-ctx.lineTo(p.x+ancho,p.y)}
-ctx.closePath();ctx.fillStyle=zona.camino;ctx.fill();
-ctx.strokeStyle='#00000018';ctx.lineWidth=3;ctx.stroke();
-// Puentes sobre el rio que cruza
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++)
-if(n%60===30)puenteSobreRio(n);
-// Mundo a los costados
-for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
-const p=proyectar(n);if(p.a<0.02)continue;
-const z=zonaDe(n),s=W*0.24*p.esc;
-const izq=p.x-W*0.40*p.esc,der=p.x+W*0.40*p.esc;
-ctx.font=(W*0.045*p.esc+3)+'px serif';
-ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.33*p.esc,p.y);
-ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.33*p.esc,p.y);
-// animales cada tanto
-if(n%9===4){
-ctx.font=(W*0.11*p.esc+4)+'px serif';
-ctx.fillText(ANIMALES[n%8],izq,p.y)}
-if(n%11===6){
-ctx.font=(W*0.10*p.esc+4)+'px serif';
-ctx.fillText(['🦆','🐟','🦢'][n%3],der,p.y)}
-if(n%60===30)continue;
-if(n%36===18){campoVerde(izq,p.y,s*1.15);arbol(der,p.y,s*1.2,z.arbol);continue}
-if(n%36===0){campoVerde(der,p.y,s*1.15);pino(izq,p.y,s*1.3,z.arbol);continue}
-if(n%40===20){cascada(izq,p.y,s*0.95);arbol(der,p.y,s*1.2,z.arbol);continue}
-if(n%40===0){castillo(izq,p.y,s*1.05);pino(der,p.y,s*1.3,z.arbol);continue}
-if(n%10===5){casa(izq,p.y,s*0.95,z.techo);arbol(der,p.y,s*1.25,z.arbol);continue}
-if(n%14===7){
-ctx.fillStyle='#4fc3f7';
-ctx.beginPath();
-ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle='#ffffff99';
-ctx.beginPath();
-ctx.ellipse(izq-W*0.03*p.esc,p.y-H*0.006*p.esc,W*0.05*p.esc,H*0.010*p.esc,0,0,Math.PI*2);
-ctx.fill();
-ctx.font=(W*0.09*p.esc+3)+'px serif';
-ctx.fillText('🦆',izq,p.y);
-pino(der,p.y,s*1.35,z.arbol);continue}
-// bosque: arboles en los dos lados, mas altos y variados
-pino(izq-W*0.06*p.esc,p.y,s*(1.15+(n%3)*0.18),z.arbol);
-arbol(izq+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.22),z.arbol);
-arbol(der-W*0.07*p.esc,p.y,s*(1.10+(n%3)*0.15),z.arbol);
-pino(der+W*0.06*p.esc,p.y,s*(1.25+(n%2)*0.20),z.arbol);
+const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
+ctx.fillText('☁️',cx,H*(0.05+i*0.04))}
+// TU MAPA CURVADO SOBRE EL RODILLO, franja por franja
+if(mundo.complete&&mundo.naturalWidth){
+const paso=0.22;
+for(let d=16;d>=-2.2;d-=paso){
+const n1=cam+1+d,n2=cam+1+d+paso;
+const p1=proyectar(n1),p2=proyectar(n2);
+if(p1.a<0.01)continue;
+const t1=enElDibujo(cam+d),t2=enElDibujo(cam+d+paso);
+const sy1=(1-t1)*mundo.naturalHeight;
+const sy2=(1-t2)*mundo.naturalHeight;
+const sy=Math.min(sy1,sy2);
+const sh=Math.max(1,Math.abs(sy2-sy1));
+// el ancho se achica hacia el horizonte: perspectiva
+const ancho=W*(0.52+0.48*p1.esc);
+ctx.drawImage(mundo,
+0,sy,mundo.naturalWidth,sh,
+W/2-ancho/2,p2.y,ancho,(p1.y-p2.y)+1.5)}
+}else{
+ctx.fillStyle='#7ed491';ctx.fillRect(0,H*0.15,W,H*0.85);
+ctx.fillStyle='#174a6b';
+ctx.font='700 22px Fredoka, sans-serif';
+ctx.fillText('Cargando mundo.jpg...',W/2,H/2);
 }
-if(999-cam<18){const p=proyectar(1000);
-castillo(W/2,p.y,W*0.42*p.esc+14)}
-// Niveles
+// Niveles sobre el camino de tu dibujo
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=proyectar(n);if(p.a<0.02)continue;
 const r=Math.max(4,W*0.063*p.esc);
@@ -331,16 +99,9 @@ ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
-// Primer plano
-for(let n=Math.max(1,Math.floor(cam)-1);n<=cam+6;n++){
-if(n%4!==0)continue;
-const p=proyectar(n,1.7);if(p.a<0.6||p.a>1.62)continue;
-const lado=(n/4)%2===0?-1:1;
-const x=W/2+lado*W*0.47,y=p.y+H*0.05,s=W*0.40*p.esc;
-if(n%8===0)arbol(x,y,s,zona.arbol);else pino(x,y,s,zona.arbol)}
-// Cartel de la zona
+// Cartel
 ctx.font='700 '+Math.min(28,W*0.06)+'px Fredoka, sans-serif';
-const texto=zona.nombre,tw=ctx.measureText(texto).width+44;
+const texto='El Mundo de Cristal',tw=ctx.measureText(texto).width+44;
 ctx.fillStyle='#ffffffdd';
 ctx.beginPath();ctx.roundRect(W/2-tw/2,12,tw,44,22);ctx.fill();
 ctx.lineWidth=3;ctx.strokeStyle='#ffc107';ctx.stroke();
