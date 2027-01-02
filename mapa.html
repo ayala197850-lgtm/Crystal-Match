@@ -38,7 +38,6 @@ const ZONAS=[
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐴','🦉','🐿️'];
 
-// 1) LA FORMA DE LA SERPENTINA
 const A0=1.45,DA=0.105;
 function serpentina(n){
 const d=n-1-cam;
@@ -130,7 +129,6 @@ ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
 }
-// Campo: tipo 'animales' con vacas y caballos, o tipo 'tractor'
 function campoVerde(x,y,s,tipo){
 ctx.fillStyle=tipo==='tractor'?'#8bc34a':'#58b368';
 ctx.beginPath();
@@ -238,7 +236,6 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-// 2) EL CAMINO
 for(const capa of[{w:0.185,c:zona.borde},{w:0.165,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
@@ -258,7 +255,6 @@ ctx.arc(p.x+lado*W*0.175*p.esc,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
 ctx.fill()}}
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
-// 3) EL PAISAJE
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.02)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
@@ -269,9 +265,6 @@ ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.24*p.esc,p.y);
 if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%60===30)continue;
-// CAMPOS alternando como pediste:
-// vacas a la izquierda, tractor a la derecha,
-// tractor a la izquierda, vacas a la derecha, y se repite
 if(n%18===0){
 const turno=(n/18)%4;
 if(turno===1){campoVerde(izq,p.y,s*1.35,'animales');arbol(der,p.y,s*1.0,z.arbol)}
@@ -288,14 +281,22 @@ ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 pino(der,p.y,s*1.15,z.arbol);continue}
-pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
-arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
-arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
-pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+// BOSQUE: se saca el 10% de los pinos y el 10% de los arboles,
+// y en esos huecos van vacas y caballos sueltos
+const vaca=(x,y,animal)=>{
+ctx.font=(W*0.14*p.esc+4)+'px serif';
+ctx.fillText(animal,x,y)};
+if((n*3)%10!==0)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
+else vaca(izq-W*0.07*p.esc,p.y,'🐄');
+if((n*7+2)%10!==0)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
+else vaca(izq+W*0.08*p.esc,p.y,'🐴');
+if((n*7+5)%10!==0)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
+else vaca(der-W*0.08*p.esc,p.y,'🐄');
+if((n*3+4)%10!==0)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+else vaca(der+W*0.07*p.esc,p.y,'🐴');
 }
 if(999-cam<18){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
-// 4) LOS NIVELES
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.02)continue;
 const r=Math.max(4,W*0.063*p.esc);
