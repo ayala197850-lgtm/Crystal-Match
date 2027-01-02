@@ -44,7 +44,7 @@ const d=n-1-cam;
 const t=Math.exp(-d*0.30);
 const y=H*(0.30+0.60*t);
 const esc=Math.max(0.02,Math.pow(t,0.8));
-const x=W/2+Math.sin(n/9*Math.PI)*W*0.17*esc;
+const x=W/2+Math.sin(n/9*Math.PI)*W*0.10*esc;
 return{x,y,esc,d,a:esc};
 }
 
@@ -179,26 +179,26 @@ ctx.fillText('🌽',x+s*0.10,y-s*0.18);
 function puenteEnLaSerpentina(n){
 const a=serpentina(n-1.6),b=serpentina(n+1.6),p=serpentina(n);
 ctx.fillStyle='#c98d54';ctx.beginPath();
-ctx.moveTo(a.x-W*0.275*a.esc,a.y);
-ctx.lineTo(b.x-W*0.275*b.esc,b.y);
-ctx.lineTo(b.x+W*0.275*b.esc,b.y);
-ctx.lineTo(a.x+W*0.275*a.esc,a.y);
+ctx.moveTo(a.x-W*0.358*a.esc,a.y);
+ctx.lineTo(b.x-W*0.358*b.esc,b.y);
+ctx.lineTo(b.x+W*0.358*b.esc,b.y);
+ctx.lineTo(a.x+W*0.358*a.esc,a.y);
 ctx.closePath();ctx.fill();
 ctx.strokeStyle='#8a5a2b';ctx.lineWidth=Math.max(1,W*0.008*p.esc);
 for(let i=0;i<=6;i++){
 const t=i/6,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=W*0.275*p.esc*(1-t*0.3);
+const w=W*0.358*p.esc*(1-t*0.3);
 ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x+w,y);ctx.stroke()}
 ctx.strokeStyle='#7a4a2b';ctx.lineWidth=Math.max(2,W*0.016*p.esc);
 for(const lado of[-1,1]){
 ctx.beginPath();
-ctx.moveTo(a.x+lado*W*0.275*a.esc,a.y-W*0.07*a.esc);
-ctx.quadraticCurveTo(p.x+lado*W*0.275*p.esc,p.y-W*0.11*p.esc,
-b.x+lado*W*0.275*b.esc,b.y-W*0.07*b.esc);
+ctx.moveTo(a.x+lado*W*0.358*a.esc,a.y-W*0.07*a.esc);
+ctx.quadraticCurveTo(p.x+lado*W*0.358*p.esc,p.y-W*0.11*p.esc,
+b.x+lado*W*0.358*b.esc,b.y-W*0.07*b.esc);
 ctx.stroke();
 for(let i=0;i<=4;i++){
 const t=i/4,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
-const w=W*0.275*p.esc*(1-t*0.3);
+const w=W*0.358*p.esc*(1-t*0.3);
 ctx.beginPath();
 ctx.moveTo(x+lado*w,y);
 ctx.lineTo(x+lado*w,y-W*0.075*p.esc);
@@ -243,7 +243,7 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-for(const capa of[{w:0.27,c:zona.borde},{w:0.25,c:zona.camino}]){
+for(const capa of[{w:0.351,c:zona.borde},{w:0.325,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
@@ -258,18 +258,18 @@ for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
 const p=serpentina(n);if(p.a<0.03)continue;
 ctx.fillStyle='#ffffffaa';
 for(const lado of[-1,1]){ctx.beginPath();
-ctx.arc(p.x+lado*W*0.26*p.esc,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
+ctx.arc(p.x+lado*W*0.338*p.esc,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
 ctx.fill()}}
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
-const izq=p.x-W*0.45*p.esc,der=p.x+W*0.45*p.esc;
-const izqCampo=p.x-W*0.62*p.esc,derCampo=p.x+W*0.62*p.esc;
+const izq=p.x-W*0.54*p.esc,der=p.x+W*0.54*p.esc;
+const izqCampo=p.x-W*0.68*p.esc,derCampo=p.x+W*0.68*p.esc;
 ctx.font=(W*0.045*p.esc+3)+'px serif';
-ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.33*p.esc,p.y);
-ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.33*p.esc,p.y);
+ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.42*p.esc,p.y);
+ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.42*p.esc,p.y);
 if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%60===30)continue;
@@ -292,14 +292,14 @@ pino(der,p.y,s*1.15,z.arbol);continue}
 const vaca=(x,y,grande)=>{
 ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
 ctx.fillText('🐄',x,y)};
-if((n*3)%10>2)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
-else vaca(izq-W*0.07*p.esc,p.y,true);
-if((n*7+2)%10>2)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
-else vaca(izq+W*0.08*p.esc,p.y,false);
-if((n*7+5)%10>2)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
-else vaca(der-W*0.08*p.esc,p.y,true);
-if((n*3+4)%10>2)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
-else vaca(der+W*0.07*p.esc,p.y,false);
+if((n*3)%10>2)pino(izq-W*0.04*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
+else vaca(izq-W*0.04*p.esc,p.y,true);
+if((n*7+2)%10>2)arbol(izq+W*0.07*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
+else vaca(izq+W*0.07*p.esc,p.y,false);
+if((n*7+5)%10>2)arbol(der-W*0.07*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
+else vaca(der-W*0.07*p.esc,p.y,true);
+if((n*3+4)%10>2)pino(der+W*0.04*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+else vaca(der+W*0.04*p.esc,p.y,false);
 }
 if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
