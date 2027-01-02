@@ -41,7 +41,7 @@ const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 /* Perspectiva: cerca = bien distanciados, lejos = todos juntos */
 function serpentina(n){
 const d=n-1-cam;
-const t=Math.exp(-d*0.30);
+const t=Math.exp(-d*0.36);
 const y=H*(0.30+0.60*t);
 const esc=Math.max(0.02,Math.pow(t,0.8));
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.10*esc;
@@ -305,7 +305,7 @@ if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
-const r=Math.max(3,W*0.063*p.esc*1.30);
+const r=Math.max(3,W*0.063*p.esc*1.56);
 ctx.save();
 ctx.translate(p.x,p.y);
 ctx.scale(1,0.42+0.18*p.esc);
