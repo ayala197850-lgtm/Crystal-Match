@@ -362,6 +362,8 @@ for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
+/* Donde hay agua no va nada: ni árboles ni vacas ni casas */
+if([28,29,30,31,32].includes(n%60))continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.60*p.ea,der=p.x+W*0.60*p.ea;
 const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
@@ -370,7 +372,6 @@ ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
 if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
-if(n%60===30)continue;
 if(n%18===0){
 const turno=(n/18)%4;
 if(turno===1){campoVerde(izqCampo,p.y,s*1.2,'animales');arbol(der,p.y,s*1.0,z.arbol)}
