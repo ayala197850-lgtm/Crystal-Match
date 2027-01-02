@@ -305,16 +305,16 @@ if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
-const r=Math.max(3,W*0.063*p.esc);
+const r=Math.max(3,W*0.063*p.esc*1.30);
 ctx.save();
 ctx.translate(p.x,p.y);
-ctx.scale(1,Math.max(0.35,p.esc));
+ctx.scale(1,0.42+0.18*p.esc);
 ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
 ctx.fillStyle=n<level?'#cfd8dc':n===level?'#ffc107':'#42a5f5';
 ctx.fill();ctx.lineWidth=Math.max(1,r*0.14);
 ctx.strokeStyle='#fff';ctx.stroke();
 if(r>5){ctx.fillStyle=n===level?'#6b4a00':'#fff';
-ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
+ctx.font='700 '+(r*0.95)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
