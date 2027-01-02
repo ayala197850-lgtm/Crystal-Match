@@ -42,8 +42,8 @@ const A0=1.45,DA=0.105;
 function serpentina(n){
 const d=n-1-cam;
 const a=A0-d*DA;
-const R=H*0.86;
-const y=H*0.15+R-R*Math.cos(a);
+const R=H*0.68;
+const y=H*0.30+R-R*Math.cos(a);
 const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.17*esc;
 return{x,y,esc,d,a};
@@ -200,18 +200,18 @@ ctx.stroke()}}
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 ctx.textAlign='center';
-const cielo=ctx.createLinearGradient(0,0,0,H*0.24);
+const cielo=ctx.createLinearGradient(0,0,0,H*0.39);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
-ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.24);
+ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.39);
 ctx.font=(W*0.11)+'px serif';
-ctx.fillText('☀️',W*0.86,H*0.10);
+ctx.fillText('☀️',W*0.86,H*0.12);
 ctx.font=(W*0.09)+'px serif';
 for(let i=0;i<4;i++){
 const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
-ctx.fillText('☁️',cx,H*(0.05+i*0.035))}
+ctx.fillText('☁️',cx,H*(0.06+i*0.05))}
 for(let fila=0;fila<2;fila++){
-const vel=fila?7:3.5,base=H*(0.175+fila*0.02);
-const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.11:0.155);
+const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
+const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.13:0.18);
 ctx.globalAlpha=fila?0.9:0.55;
 const off=(cam*vel)%ancho;
 for(let x=-ancho-off;x<W+ancho;x+=ancho)
@@ -219,8 +219,8 @@ montana(x+ancho/2,base,ancho,alto,zona.mont);
 ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.07-offB;x<W+W*0.07;x+=W*0.07)
-pino(x,H*0.185,W*0.07,zona.arbol);
-ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.15,W,H*0.85);
+pino(x,H*0.335,W*0.07,zona.arbol);
+ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
 const a=serpentina(n),b=serpentina(n+1);
 ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
@@ -258,7 +258,6 @@ for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--)
 const p=serpentina(n);if(p.a<0.02)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.36*p.esc,der=p.x+W*0.36*p.esc;
-// el campo bien afuera, en el campo libre, sin tocar el camino
 const izqCampo=p.x-W*0.56*p.esc,derCampo=p.x+W*0.56*p.esc;
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.24*p.esc,p.y);
