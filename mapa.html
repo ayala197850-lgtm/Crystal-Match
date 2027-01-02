@@ -21,7 +21,7 @@ W=cv.clientWidth;H=cv.clientHeight;
 cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',medir);medir();
 
-let level=2;
+let level=1;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
 const ZONAS=[
@@ -39,14 +39,15 @@ const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
 /* Perspectiva: cerca = bien distanciados, lejos = todos juntos.
-   ea = ancho: abajo bien ancho, en el horizonte junto */
+   ea = ancho: abajo bien ancho, en el horizonte junto.
+   El camino gira para un costado y para el otro */
 function serpentina(n){
 const d=n-1-cam;
 const t=Math.exp(-d*0.36);
 const y=H*(0.30+0.60*t);
 const esc=Math.max(0.02,Math.pow(t,0.8));
 const ea=0.307+0.693*esc;
-const x=W/2+Math.sin(n/9*Math.PI)*W*0.10*esc;
+const x=W/2+Math.sin(n/9*Math.PI)*W*0.20*ea;
 return{x,y,esc,ea,d,a:esc};
 }
 
@@ -206,6 +207,39 @@ ctx.moveTo(x+lado*w,y);
 ctx.lineTo(x+lado*w,y-W*0.075*p.esc);
 ctx.stroke()}}
 }
+function dibujarInicio(){
+if(cam>2)return;
+const p=serpentina(0.75);
+const medio=W*0.37*p.ea;
+ctx.save();
+ctx.globalAlpha=Math.max(0,1-cam/2);
+ctx.fillStyle='#ffffffee';
+for(const dy of[-H*0.024,H*0.020]){
+const q=serpentina(0.75+dy/H*3);
+ctx.beginPath();
+ctx.moveTo(q.x-W*0.37*q.ea,p.y+dy);
+ctx.lineTo(q.x+W*0.37*q.ea,p.y+dy);
+ctx.lineTo(q.x+W*0.37*q.ea,p.y+dy+H*0.010);
+ctx.lineTo(q.x-W*0.37*q.ea,p.y+dy+H*0.010);
+ctx.closePath();ctx.fill()}
+for(const lado of[-1,1])for(let i=0;i<2;i++){
+const cx=p.x+lado*(medio*0.72+i*medio*0.22);
+ctx.beginPath();
+ctx.moveTo(cx-W*0.030,p.y-H*0.012);
+ctx.lineTo(cx+W*0.030,p.y-H*0.012);
+ctx.lineTo(cx+W*0.036,p.y+H*0.012);
+ctx.lineTo(cx-W*0.036,p.y+H*0.012);
+ctx.closePath();ctx.fill()}
+ctx.translate(p.x,p.y);
+ctx.scale(1,0.45);
+ctx.font='700 '+(W*0.115)+'px Fredoka, sans-serif';
+ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.lineWidth=3;ctx.strokeStyle='#a08250';
+ctx.strokeText('INICIO',0,0);
+ctx.fillStyle='#ffffff';
+ctx.fillText('INICIO',0,0);
+ctx.restore();
+}
 
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
@@ -248,14 +282,15 @@ ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
+for(let n=Math.max(0,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
 const p=serpentina(n);
 if(primero){ctx.moveTo(p.x-W*capa.w*p.ea,p.y);primero=false}
 else ctx.lineTo(p.x-W*capa.w*p.ea,p.y)}
-for(let n=Math.min(999,cam+20);n>=Math.max(1,Math.floor(cam)-2);n-=0.25){
+for(let n=Math.min(999,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.ea,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
+dibujarInicio();
 for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
 const p=serpentina(n);if(p.a<0.03)continue;
 ctx.fillStyle='#ffffffaa';
