@@ -84,7 +84,6 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 .moneda{position:absolute;top:58%;z-index:9;font-size:34px;pointer-events:none;animation:monedaCae 1.1s ease-in forwards}
 @keyframes monedaCae{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(46dvh) rotate(360deg) scale(1.1);opacity:0}}
 #btnMapa{align-self:center;margin-top:5px;font-size:16px;padding:7px 22px;background:linear-gradient(#81d4fa,#0277bd);border-color:#ffc107;color:#fff;text-shadow:1px 1px 0 #01579b}
-/* ===== MAPA NUEVO ===== */
 #mapaNiveles{position:fixed;inset:0;z-index:65;display:none;background:#5b4a8a}
 #lienzoMapa{display:block;width:min(100vw,56.25dvh);height:100dvh;margin:0 auto;touch-action:none;cursor:grab;background:#87ceeb}
 #cerrarMapa{position:fixed;right:14px;top:14px;z-index:66;display:none;width:52px;height:52px;border-radius:50%;font-size:24px;background:linear-gradient(#ffe27a,#f9a825);border:3px solid #fff;color:#6b4a00;box-shadow:0 4px 12px #0007}
@@ -116,7 +115,7 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 <button id="btnTraga" onclick="abrirTraga()">🎰 TRAGAPERRA</button>
 <button id="btnMapa" onclick="abrirMapa()">🗺️ MAPA</button>
 <p id="msg"></p>
-<button id="btnReiniciar" onclick="level=1;init()">↻ Empezar de nuevo</button>
+<button id="btnReiniciar" onclick="level=1;nivelMaximo=1;init()">↻ Empezar de nuevo</button>
 </div>
 <div id="win"><div id="winInner"><img src="plantilla.webp" alt=""><div id="winNum">1</div></div></div>
 <div id="lose">
@@ -155,6 +154,8 @@ const LEVELS=[null,{tipos:4,mov:12,meta:4200},{tipos:5,mov:14,meta:5200},{tipos:
 const CIUDADES=[null,{pais:'España',codigo:'es'},{pais:'Portugal',codigo:'pt'},{pais:'Francia',codigo:'fr'},{pais:'Reino Unido',codigo:'gb'},{pais:'Alemania',codigo:'de'},{pais:'Italia',codigo:'it'},{pais:'Grecia',codigo:'gr'},{pais:'Turquía',codigo:'tr'},{pais:'Egipto',codigo:'eg'},{pais:'Rusia',codigo:'ru'}];
 const COLORES_NUM=['#ffc107','#00bcd4','#ff5722','#7cb342','#e91e63','#5e35b1'];
 let board,score,moves,busy,drag=null,level=1,cfg,shape,cells=[],coincidencias=0;
+/* El nivel que te toca jugar: a ese vuelve la flecha celeste */
+let nivelMaximo=1;
 const B=document.getElementById('board'),F=document.getElementById('frame');
 let pasoCache=0;const step=()=>pasoCache||(pasoCache=((B.clientWidth-20)/COLS)+2);
 window.addEventListener('resize',()=>{pasoCache=0});
@@ -323,12 +324,12 @@ await new Promise(r=>{let listo=false;
 const fin=()=>{if(!listo){listo=true;r()}};
 W2.onclick=fin;setTimeout(fin,4500)});
 K.style.opacity='1';await wait(700);W2.style.display='none';
-level++;init();
+level++;nivelMaximo=Math.max(nivelMaximo,level);init();
 abrirMapa();
 await wait(350);K.style.opacity='0'}
 function cartelPerdiste(){document.getElementById('loseSub').textContent='Nivel '+level+' no superado';document.getElementById('losePuntos').textContent='Hiciste '+score.toLocaleString('es')+' de '+cfg.meta.toLocaleString('es');const inner=document.getElementById('loseInner');inner.style.animation='none';void inner.offsetWidth;inner.style.animation='';document.getElementById('lose').style.display='flex';buzz([120,80,120,80,250])}
 function reintentar(){document.getElementById('lose').style.display='none';init()}
-function empezarDeNuevo(){document.getElementById('lose').style.display='none';level=1;init()}
+function empezarDeNuevo(){document.getElementById('lose').style.display='none';level=1;nivelMaximo=1;init()}
 function ponerTresSietes(){const r=ROWS-2;
 board[r*COLS+2]=SIETE;board[r*COLS+3]=SIETE;board[(r-1)*COLS+4]=SIETE;
 board[r*COLS+4]=0;board[r*COLS+5]=0;board[(r-1)*COLS+6]=0;board[r*COLS+6]=1}
@@ -421,7 +422,6 @@ const ZONAS=[
 {nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',borde:'#b3bce0',cielo:['#7986cb','#e8eaf6'],mont:'#7d84b8',arbol:'#3d7d6d',techo:'#5b5fa6'},
 {nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',borde:'#e0b184',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
-/* Día o noche, sin medias tintas: nunca el sol y la luna juntos */
 const NOCHE=[0,1,0,0,1,1,0,1,1,0];
 function factorNoche(){
 const zi=Math.min(9,Math.floor(cam/100));
@@ -692,10 +692,12 @@ ctx.fillStyle='#ffffff';
 ctx.fillText('INICIO',0,0);
 ctx.restore();
 }
+/* Botón abajo con la flecha para abajo:
+   al tocarlo volvés al nivel que te toca jugar */
 function botonVolver(){
 return{x:W*0.11,y:H*0.93,r:W*0.065}}
 function dibujarBoton(){
-if(cam<1)return;
+if(Math.abs(cam-(nivelMaximo-1))<1)return;
 const b=botonVolver();
 ctx.globalAlpha=1;
 ctx.fillStyle='#29b6f6';
@@ -883,13 +885,13 @@ ctx.save();
 ctx.translate(p.x,p.y);
 ctx.scale(1,0.42+0.18*p.esc);
 ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
-ctx.fillStyle=n<level?'#cfd8dc':n===level?'#ffc107':'#42a5f5';
+ctx.fillStyle=n<nivelMaximo?'#cfd8dc':n===nivelMaximo?'#ffc107':'#42a5f5';
 ctx.fill();ctx.lineWidth=Math.max(1,r*0.14);
 ctx.strokeStyle='#fff';ctx.stroke();
-if(r>5){ctx.fillStyle=n===level?'#6b4a00':'#fff';
+if(r>5){ctx.fillStyle=n===nivelMaximo?'#6b4a00':'#fff';
 ctx.font='700 '+(r*0.95)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
-ctx.fillText(n<level?'✓':n,0,1)}
+ctx.fillText(n<nivelMaximo?'✓':n,0,1)}
 ctx.restore()}
 dibujarBoton();
 }
@@ -905,7 +907,7 @@ function abrirMapa(){despertarAudio();
 document.getElementById('mapaNiveles').style.display='block';
 document.getElementById('cerrarMapa').style.display='block';
 mapaAbierto=true;medirMapa();
-cam=camObj=Math.max(0,Math.min(997,level-1));velMapa=0;
+cam=camObj=Math.max(0,Math.min(997,nivelMaximo-1));velMapa=0;
 cancelAnimationFrame(rafMapa);bucleMapa()}
 function cerrarMapa(){mapaAbierto=false;
 cancelAnimationFrame(rafMapa);
@@ -915,8 +917,10 @@ cv.addEventListener('pointerdown',e=>{
 const rect=cv.getBoundingClientRect();
 const mx=e.clientX-rect.left,my=e.clientY-rect.top;
 const b=botonVolver();
-if(cam>=1&&Math.hypot(mx-b.x,my-b.y)<=b.r*1.3){
-cam=0;camObj=0;velMapa=0;
+/* La flecha celeste vuelve al nivel que te toca jugar,
+   preparado para tocarlo, no al inicio */
+if(Math.abs(cam-(nivelMaximo-1))>=1&&Math.hypot(mx-b.x,my-b.y)<=b.r*1.3){
+cam=camObj=Math.max(0,Math.min(997,nivelMaximo-1));velMapa=0;
 return}
 arrastrandoMapa=true;yAntMapa=e.clientY;
 xIniMapa=e.clientX;yIniMapa=e.clientY;velMapa=0;
@@ -935,7 +939,7 @@ if(dist<10){
 const rect=cv.getBoundingClientRect();
 const tx=e.clientX-rect.left,ty=e.clientY-rect.top;
 for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
-if(n>level)continue;
+if(n>nivelMaximo)continue;
 const p=serpentina(n);if(p.a<0.03)continue;
 const r=Math.max(26,W*0.09*p.esc);
 if(Math.hypot(tx-p.x,(ty-p.y)/(0.42+0.18*p.esc))<r){
