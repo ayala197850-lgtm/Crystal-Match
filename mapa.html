@@ -418,14 +418,16 @@ const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
 /* El castillo atrás del camino, creciendo parejo */
 dibujarMegacastillo();
+/* El camino termina en el 999, no se sube
+   por la escalera ni tapa la puerta del castillo */
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(0,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
+for(let n=Math.max(0,Math.floor(cam)-2);n<=Math.min(999.4,cam+20);n+=0.25){
 const p=serpentina(n);
 if(primero){ctx.moveTo(p.x-W*capa.w*p.ea,p.y);primero=false}
 else ctx.lineTo(p.x-W*capa.w*p.ea,p.y)}
-for(let n=Math.min(999,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
+for(let n=Math.min(999.4,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.ea,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
