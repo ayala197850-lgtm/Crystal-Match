@@ -38,7 +38,7 @@ const ZONAS=[
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
-const A0=1.45,DA=0.105;
+const A0=1.45,DA=0.135;
 function serpentina(n){
 const d=n-1-cam;
 const a=A0-d*DA;
@@ -343,7 +343,7 @@ cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
 if(!arrastrando)return;
 const dy=e.clientY-yAnt;yAnt=e.clientY;
-const paso=dy/(H*0.13);
+const paso=dy/(H*0.16);
 camObj=Math.max(0,Math.min(997,camObj+paso));
 vel=paso});
 const soltar=()=>{arrastrando=false};
