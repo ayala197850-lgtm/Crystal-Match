@@ -382,14 +382,17 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
+/* La calle continúa con su color, en perspectiva,
+   hasta unirse con el castillo: de la punta de la calle
+   hasta el pilote de la escalera, sin franja marrón */
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(0,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
+for(let n=Math.max(0,Math.floor(cam)-2);n<=Math.min(1000.6,cam+20);n+=0.25){
 const p=serpentina(n);
 if(primero){ctx.moveTo(p.x-W*capa.w*p.ea,p.y);primero=false}
 else ctx.lineTo(p.x-W*capa.w*p.ea,p.y)}
-for(let n=Math.min(999,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
+for(let n=Math.min(1000.6,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.ea,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
@@ -464,14 +467,13 @@ continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
 if(n%40===0){castillo(izq,p.y,s*1.2);continue}
 }
-/* Acá estaba el castillo chiquito dibujado:
-   ahora va tu imagen del castillo grande,
-   en el mismo lugar */
+/* Tu castillo grande, bajado un poquitito, apenitas,
+   para que no quede en el aire */
 if(imgCastillo&&999-cam<22){const p=serpentina(1000);
 const ancho=(W*0.42*p.esc+14)*4.5;
 const alto=ancho*imgCastillo.height/imgCastillo.width;
 ctx.globalAlpha=1;
-ctx.drawImage(imgCastillo,p.x-ancho/2,p.y-alto,ancho,alto)}
+ctx.drawImage(imgCastillo,p.x-ancho/2,p.y-alto+H*0.012,ancho,alto)}
 /* Línea punteada blanca entre círculo y círculo:
    línea cortita, espacio, línea cortita, espacio,
    siguiendo la curva del camino */
