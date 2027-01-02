@@ -462,6 +462,22 @@ if(n%40===0){castillo(izq,p.y,s*1.2);continue}
 }
 if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
+/* Línea punteada blanca entre círculo y círculo:
+   línea cortita, espacio, línea cortita, espacio,
+   siguiendo la curva del camino */
+ctx.globalAlpha=1;
+ctx.strokeStyle='#ffffff';
+ctx.lineCap='round';
+for(let n=Math.max(1,Math.floor(cam)-1);n<Math.min(999,cam+20);n++){
+const pasos=6;
+for(let k=0;k<pasos;k++){
+const a=serpentina(n+(k+0.36)/pasos);
+const b=serpentina(n+(k+0.64)/pasos);
+if(a.a<0.03)continue;
+ctx.lineWidth=Math.max(1,W*0.016*a.esc);
+ctx.beginPath();
+ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+ctx.stroke()}}
 for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.03)continue;
 const r=Math.max(3,W*0.063*p.esc*1.56);
