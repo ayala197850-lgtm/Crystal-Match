@@ -353,15 +353,18 @@ ctx.lineTo(b.x,b.y+b.r*0.45);
 ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
 ctx.stroke();
 }
-/* El megacastillo al final del camino: se empieza a ver
-   desde el nivel 975 y se va agrandando hasta tapar
-   las montañas y el sol */
-function dibujarMegacastillo(){
-if(!imgCastillo||cam<975)return;
-const prog=Math.min(1,(cam-975)/22);
-const ancho=W*(0.25+2.2*prog*prog);
+/* El megacastillo sale desde la línea del horizonte:
+   primero las puntitas de las torres, va saliendo y
+   saliendo, y en el 999 llegás a la puerta.
+   Atrás del suelo, lo de abajo del horizonte no se ve.
+   Cuando ya está bien grande pasa adelante y tapa todo */
+function dibujarMegacastillo(adelante){
+if(!imgCastillo||cam<973)return;
+const prog=Math.min(1,(cam-973)/24);
+if(adelante!==(prog>=0.55))return;
+const ancho=W*(0.18+2.3*prog*prog);
 const alto=ancho*imgCastillo.height/imgCastillo.width;
-const base=H*(0.36+0.62*prog);
+const base=H*(0.345+0.635*prog*prog);
 ctx.globalAlpha=1;
 ctx.drawImage(imgCastillo,W/2-ancho/2,base-alto,ancho,alto);
 }
@@ -400,11 +403,13 @@ const deriva=(cam*6)%(W*1.9);
 for(const nb of nubesFoto){
 for(const vuelta of[0,-W*1.9]){
 nube(W*nb.x+deriva+vuelta+desp*0.4,H*nb.y,W*0.00105*nb.tam,nb.tipo)}}
-ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
+/* El castillo atrás del suelo, saliendo del horizonte */
+dibujarMegacastillo(false);
+ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.335,W,H*0.665);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 const a=serpentina(n),b=serpentina(n+1);
 ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
-ctx.fillRect(0,b.y,W,Math.max(0,a.y-b.y))}
+ctx.fillRect(0,Math.max(H*0.335,b.y),W,Math.max(0,a.y-Math.max(H*0.335,b.y)))}
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 if(n%60!==30)continue;
 const a=serpentina(n-1.8),b=serpentina(n+1.8);
@@ -497,7 +502,8 @@ continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
 if(n%40===0&&n<960){castillo(izq,p.y,s*1.2);continue}
 }
-dibujarMegacastillo();
+/* Cuando ya está bien grande, el castillo adelante */
+dibujarMegacastillo(true);
 /* Línea punteada blanca entre círculo y círculo:
    línea cortita, espacio, línea cortita, espacio,
    siguiendo la curva del camino */
