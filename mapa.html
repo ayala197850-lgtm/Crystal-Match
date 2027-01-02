@@ -38,19 +38,15 @@ const ZONAS=[
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐴','🦉','🐿️'];
 
-// ============================================================
-// 1) PRIMERO: LA FORMA DE LA SERPENTINA
-//    Esta es la linea madre. Todo lo demas cuelga de aca:
-//    el camino, los niveles y el paisaje de los costados.
-// ============================================================
+// 1) LA FORMA DE LA SERPENTINA: la linea madre de todo
 const A0=1.45,DA=0.105;
 function serpentina(n){
 const d=n-1-cam;
-const a=A0-d*DA;                       // angulo sobre el rodillo
+const a=A0-d*DA;
 const R=H*0.86;
-const y=H*0.15+R-R*Math.cos(a);        // altura en pantalla
+const y=H*0.15+R-R*Math.cos(a);
 const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
-const x=W/2+Math.sin(n/9*Math.PI)*W*0.17*esc;  // <-- LA CURVA
+const x=W/2+Math.sin(n/9*Math.PI)*W*0.17*esc;
 return{x,y,esc,d,a};
 }
 
@@ -134,19 +130,35 @@ ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
 }
+// Campo verde con vacas, caballos, ovejas y cerca
 function campoVerde(x,y,s){
 ctx.fillStyle='#58b368';ctx.beginPath();
-ctx.ellipse(x,y,s*0.85,s*0.26,0,0,Math.PI*2);ctx.fill();
+ctx.ellipse(x,y,s*0.92,s*0.30,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle='#3f9150';ctx.lineWidth=Math.max(1,s*0.035);
 for(let i=-2;i<=2;i++){ctx.beginPath();
-ctx.ellipse(x,y,s*(0.85-Math.abs(i)*0.16),s*(0.26-Math.abs(i)*0.045),0,0.15*Math.PI,0.85*Math.PI);
+ctx.ellipse(x,y,s*(0.92-Math.abs(i)*0.17),s*(0.30-Math.abs(i)*0.05),0,0.15*Math.PI,0.85*Math.PI);
 ctx.stroke()}
+// cerca de madera alrededor del campo
+ctx.strokeStyle='#a9743f';ctx.lineWidth=Math.max(1,s*0.045);
+ctx.beginPath();
+ctx.ellipse(x,y-s*0.02,s*0.92,s*0.30,0,0.08*Math.PI,0.92*Math.PI);
+ctx.stroke();
+ctx.fillStyle='#8a5a2b';
+for(let i=0;i<=6;i++){
+const ang=Math.PI*(0.08+0.84*i/6);
+const px=x+Math.cos(ang)*s*0.92,py=y-s*0.02+Math.sin(ang)*s*0.30;
+ctx.fillRect(px-s*0.025,py-s*0.16,s*0.05,s*0.16)}
+// animales pastando en el campo
+ctx.font=(s*0.42)+'px serif';
+ctx.fillText('🐄',x-s*0.42,y+s*0.02);
+ctx.fillText('🐴',x+s*0.38,y-s*0.04);
 ctx.font=(s*0.30)+'px serif';
-ctx.fillText('🌾',x-s*0.45,y-s*0.05);
-ctx.fillText('🌻',x+s*0.40,y-s*0.02);
-ctx.fillText('🚜',x+s*0.05,y+s*0.10);
+ctx.fillText('🐑',x-s*0.05,y+s*0.16);
+ctx.fillText('🐄',x+s*0.62,y+s*0.14);
+ctx.font=(s*0.26)+'px serif';
+ctx.fillText('🌾',x-s*0.70,y-s*0.06);
+ctx.fillText('🌻',x+s*0.05,y-s*0.14);
 }
-// El puente va EXACTAMENTE donde la serpentina cruza el rio
 function puenteEnLaSerpentina(n){
 const a=serpentina(n-1.6),b=serpentina(n+1.6),p=serpentina(n);
 ctx.fillStyle='#c98d54';ctx.beginPath();
@@ -179,7 +191,6 @@ ctx.stroke()}}
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 ctx.textAlign='center';
-// Cielo y fondo lejano
 const cielo=ctx.createLinearGradient(0,0,0,H*0.24);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.24);
@@ -200,13 +211,12 @@ ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.07-offB;x<W+W*0.07;x+=W*0.07)
 pino(x,H*0.185,W*0.09,zona.arbol);
-// Suelo
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.15,W,H*0.85);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
 const a=serpentina(n),b=serpentina(n+1);
 ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
 ctx.fillRect(0,b.y,W,Math.max(0,a.y-b.y))}
-// Rio que cruza la serpentina, cada 60 niveles
+// Rio que cruza la serpentina
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
 if(n%60!==30)continue;
 const a=serpentina(n-1.8),b=serpentina(n+1.8);
@@ -217,10 +227,7 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-// ============================================================
-// 2) EL CAMINO: una cinta trazada sobre la serpentina,
-//    desde abajo hasta el horizonte
-// ============================================================
+// 2) EL CAMINO sobre la serpentina
 for(const capa of[{w:0.185,c:zona.borde},{w:0.165,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
@@ -232,23 +239,18 @@ for(let n=Math.min(999,cam+16);n>=Math.max(1,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.esc,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
-// Piedritas en los bordes del camino
 for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+16);n++){
 const p=serpentina(n);if(p.a<0.02)continue;
 ctx.fillStyle='#ffffffaa';
 for(const lado of[-1,1]){ctx.beginPath();
 ctx.arc(p.x+lado*W*0.175*p.esc,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
 ctx.fill()}}
-// Puente donde el camino cruza el rio
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
-// ============================================================
-// 3) EL PAISAJE: todo puesto AL COSTADO de la serpentina
-// ============================================================
+// 3) EL PAISAJE al costado del camino
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.02)continue;
 const z=zonaDe(n),s=W*0.24*p.esc;
-// posiciones medidas desde el camino, no desde la pantalla
 const izq=p.x-W*0.36*p.esc,der=p.x+W*0.36*p.esc;
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.24*p.esc,p.y);
@@ -274,9 +276,7 @@ pino(der+W*0.07*p.esc,p.y,s*(1.25+(n%2)*0.20),z.arbol);
 }
 if(999-cam<18){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
-// ============================================================
-// 4) LOS NIVELES: sobre la linea de la serpentina, exactos
-// ============================================================
+// 4) LOS NIVELES sobre la serpentina
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=serpentina(n);if(p.a<0.02)continue;
 const r=Math.max(4,W*0.063*p.esc);
@@ -292,7 +292,6 @@ ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
-// Cartel de la zona
 ctx.font='700 '+Math.min(28,W*0.06)+'px Fredoka, sans-serif';
 const texto=zona.nombre,tw=ctx.measureText(texto).width+44;
 ctx.fillStyle='#ffffffdd';
