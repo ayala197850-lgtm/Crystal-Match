@@ -247,10 +247,10 @@ if(n%4===0){pino(izq,p.y,s*1.2,z.arbol);arbol(der,p.y,s,z.arbol)}
 else{arbol(izq,p.y,s*1.1,z.arbol);pino(der,p.y,s*1.25,z.arbol)}}}
 if(999-cam<18){const p=proyectar(1000);
 castillo(W/2,p.y,W*0.42*p.esc+14)}
-// Niveles agrandados un 50%
+// Niveles agrandados otro 50% mas
 for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 const p=proyectar(n);if(p.a<0.02)continue;
-const r=Math.max(3,W*0.042*p.esc);
+const r=Math.max(4,W*0.063*p.esc);
 ctx.save();
 ctx.translate(p.x,p.y);
 ctx.scale(1,Math.max(0.35,p.esc));
