@@ -79,8 +79,6 @@ ctx.ellipse(px,py,r*0.145,r*0.20,0,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#ffffff';ctx.beginPath();
 ctx.ellipse(px-r*0.03,py-r*0.09,r*0.045,r*0.055,0,0,Math.PI*2);ctx.fill()}
 }
-/* Tres formas de nube bien distintas:
-   0 gordita alta, 1 alargada baja, 2 algodón doble */
 function nube(x,y,s,tipo){
 const forma=tipo===0?[[-55,10,38],[0,-22,52],[55,8,42],[0,18,48]]
 :tipo===1?[[-95,14,28],[-45,-8,38],[10,-16,44],[65,-4,36],[110,14,26]]
@@ -333,11 +331,10 @@ ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
 pino(x+desp*1.1,H*0.335,W*0.07,zona.arbol);
-/* LAS NUBES ÚLTIMO EN EL CIELO: tapan al sol y a las montañas.
-   Bajan hasta las cumbres para que se cruce bien */
-const alturas=[0.055,0.13,0.20,0.09,0.17,0.24,0.06,0.15];
-for(let i=0;i<8;i++){
-const cx=((i*0.31+0.05)*W+cam*6)%(W*1.5)-W*0.25;
+/* 6 nubes bien desparramadas, adelante del sol y las montañas */
+const alturas=[0.05,0.18,0.10,0.24,0.07,0.15];
+for(let i=0;i<6;i++){
+const cx=((i*0.42+0.05)*W+cam*6)%(W*1.9)-W*0.45;
 nube(cx+desp*0.4,H*alturas[i],W*0.00105*(1+(i%3)*0.25),i%3)}
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
