@@ -167,6 +167,56 @@ ctx.beginPath();ctx.arc(x+s*0.30,y-s*0.58,s*0.27,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#ffffff55';
 ctx.beginPath();ctx.arc(x-s*0.14,y-s*0.96,s*0.14,0,Math.PI*2);ctx.fill();
 }
+/* La lechuza dibujada en el código, como tu foto:
+   marrón, cara crema, ojos grandes. Colores sólidos,
+   en ningún momento transparente */
+function lechuza(x,y,s){
+ctx.globalAlpha=1;
+/* orejitas */
+ctx.fillStyle='#6d4c2f';
+for(const lado of[-1,1]){ctx.beginPath();
+ctx.moveTo(x+lado*s*0.18,y-s*0.38);
+ctx.lineTo(x+lado*s*0.34,y-s*0.58);
+ctx.lineTo(x+lado*s*0.38,y-s*0.30);
+ctx.closePath();ctx.fill()}
+/* cuerpo */
+ctx.fillStyle='#8a623d';
+ctx.strokeStyle='#5d3f24';ctx.lineWidth=Math.max(1,s*0.045);
+ctx.beginPath();
+ctx.ellipse(x,y,s*0.34,s*0.46,0,0,Math.PI*2);
+ctx.fill();ctx.stroke();
+/* alas */
+ctx.fillStyle='#6d4c2f';
+for(const lado of[-1,1]){ctx.beginPath();
+ctx.ellipse(x+lado*s*0.28,y+s*0.08,s*0.13,s*0.30,lado*0.25,0,Math.PI*2);
+ctx.fill()}
+/* panza crema */
+ctx.fillStyle='#f3e2c2';ctx.beginPath();
+ctx.ellipse(x,y+s*0.18,s*0.20,s*0.26,0,0,Math.PI*2);ctx.fill();
+/* cara crema */
+ctx.fillStyle='#f7ead0';ctx.beginPath();
+ctx.ellipse(x,y-s*0.24,s*0.27,s*0.23,0,0,Math.PI*2);ctx.fill();
+/* ojos grandes */
+for(const lado of[-1,1]){
+const ex=x+lado*s*0.13,ey=y-s*0.27;
+ctx.fillStyle='#ffffff';ctx.beginPath();
+ctx.arc(ex,ey,s*0.115,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#2b1a0c';ctx.beginPath();
+ctx.arc(ex,ey,s*0.075,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#ffffff';ctx.beginPath();
+ctx.arc(ex-s*0.025,ey-s*0.03,s*0.028,0,Math.PI*2);ctx.fill()}
+/* pico */
+ctx.fillStyle='#f59e0b';ctx.beginPath();
+ctx.moveTo(x-s*0.06,y-s*0.16);
+ctx.lineTo(x+s*0.06,y-s*0.16);
+ctx.lineTo(x,y-s*0.06);
+ctx.closePath();ctx.fill();
+/* patitas */
+ctx.strokeStyle='#f59e0b';ctx.lineWidth=Math.max(1,s*0.05);
+for(const lado of[-1,1]){ctx.beginPath();
+ctx.moveTo(x+lado*s*0.13,y+s*0.44);
+ctx.lineTo(x+lado*s*0.13,y+s*0.54);ctx.stroke()}
+}
 function castillo(x,y,s){
 ctx.fillStyle='#e8e4f5';
 ctx.fillRect(x-s*0.30,y-s*0.62,s*0.60,s*0.62);
@@ -389,14 +439,9 @@ pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
 if((n*7+(lado>0?2:0))%10>=3){
 arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol);
 /* La lechuza arriba de algunos árboles, repartidas
-   de un lado y del otro. Siempre con colores sólidos,
-   en ningún momento transparente, ni lejos ni cerca */
-if((n+(lado>0?3:0))%6===0){
-ctx.globalAlpha=1;
-ctx.font=(s*0.52*cerca)+'px serif';
-ctx.textBaseline='middle';
-ctx.fillText('🦉',p.x+lado*W*0.52*p.ea,
-p.y-s*1.18*cerca)}
+   de un lado y del otro, siempre sólida */
+if((n+(lado>0?3:0))%6===0)
+lechuza(p.x+lado*W*0.52*p.ea,p.y-s*1.18*cerca,s*0.52*cerca);
 }}
 ctx.globalAlpha=1;ctx.fillStyle='#000000';
 ctx.font=(W*0.045*p.esc+3)+'px serif';
