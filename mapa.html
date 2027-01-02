@@ -354,9 +354,9 @@ ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
 ctx.stroke();
 }
 /* El megacastillo sale desde la línea del horizonte y
-   crece parejo, sin saltos, siempre atrás del camino.
-   Al final el 999 queda justo antes de la puerta,
-   no pisando arriba de la escalera */
+   crece parejo, sin saltos, siempre adelante del camino
+   para que el camino no lo tape en el medio.
+   Al final el 999 queda justo antes de la puerta */
 function dibujarMegacastillo(){
 if(!imgCastillo||cam<973)return;
 const prog=Math.min(1,(cam-973)/24);
@@ -416,8 +416,6 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-/* El castillo atrás del camino, creciendo parejo */
-dibujarMegacastillo();
 /* El camino termina en el 999, no se sube
    por la escalera ni tapa la puerta del castillo */
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
@@ -431,6 +429,9 @@ for(let n=Math.min(999.4,cam+20);n>=Math.max(0,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.ea,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
+/* El castillo adelante del camino, siempre,
+   así el camino no lo tapa y no pega ningún salto */
+dibujarMegacastillo();
 dibujarInicio();
 for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
 const p=serpentina(n);if(p.a<0.03)continue;
