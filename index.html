@@ -84,16 +84,9 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 .moneda{position:absolute;top:58%;z-index:9;font-size:34px;pointer-events:none;animation:monedaCae 1.1s ease-in forwards}
 @keyframes monedaCae{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(46dvh) rotate(360deg) scale(1.1);opacity:0}}
 #btnMapa{align-self:center;margin-top:5px;font-size:16px;padding:7px 22px;background:linear-gradient(#81d4fa,#0277bd);border-color:#ffc107;color:#fff;text-shadow:1px 1px 0 #01579b}
-#mapaNiveles{position:fixed;inset:0;z-index:65;display:none;overflow-y:auto;overflow-x:hidden;background:#29b6f6;-webkit-overflow-scrolling:touch}
-#mapaTira{position:relative;width:min(100vw,56.25dvh);margin:0 auto;height:86000px;background:linear-gradient(to top,#a5d6a7 0 10%,#90caf9 10% 20%,#81c784 20% 30%,#ffe082 30% 40%,#ce93d8 40% 50%,#b0bec5 50% 60%,#80deea 60% 70%,#f8bbd0 70% 80%,#9fa8da 80% 90%,#ffcc80 90% 100%)}
-.nodo{position:absolute;width:56px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;z-index:2;cursor:pointer;border:3px solid #fff;box-shadow:0 4px 9px #0006;font-family:'Fredoka',sans-serif}
-.nodo.superado{background:linear-gradient(180deg,#f5f5f5,#cfd8dc);color:#90a4ae}
-.nodo.actual{width:68px;background:radial-gradient(circle at 35% 30%,#fff9c4,#ffc107 60%,#ff8f00);color:#6b4a00;font-size:23px;animation:nodoPulsa .8s ease-in-out infinite alternate;z-index:4}
-@keyframes nodoPulsa{from{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 5px #ffd70066,0 4px 9px #0006}to{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 15px #ffd70033,0 4px 12px #0008}}
-.nodo.bloqueado{background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;cursor:default}
-.punto{position:absolute;width:11px;height:11px;border-radius:50%;background:#ffffffcc;transform:translate(-50%,-50%);z-index:1}
-.deco{position:absolute;transform:translate(-50%,-50%);font-size:52px;z-index:1;filter:drop-shadow(0 4px 5px #0005)}
-.cartelZona{position:absolute;left:50%;transform:translate(-50%,-50%);background:#ffffffdd;border:3px solid #ffc107;border-radius:999px;padding:7px 24px;font-size:24px;font-weight:700;color:#4a148c;white-space:nowrap;z-index:3}
+/* ===== MAPA NUEVO ===== */
+#mapaNiveles{position:fixed;inset:0;z-index:65;display:none;background:#5b4a8a}
+#lienzoMapa{display:block;width:min(100vw,56.25dvh);height:100dvh;margin:0 auto;touch-action:none;cursor:grab;background:#87ceeb}
 #cerrarMapa{position:fixed;right:14px;top:14px;z-index:66;display:none;width:52px;height:52px;border-radius:50%;font-size:24px;background:linear-gradient(#ffe27a,#f9a825);border:3px solid #fff;color:#6b4a00;box-shadow:0 4px 12px #0007}
 #confetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:none}
 .papelito{position:absolute;top:-20px;border-radius:2px;animation:cae linear forwards}
@@ -151,7 +144,7 @@ button{background:linear-gradient(#ffe27a,#f9a825);border:2px solid #d9a441;bord
 <div id="palancaZona"><div id="basePalanca"></div>
 <div id="palanca"><div class="barra"></div><div class="bola"></div></div></div>
 </div></div>
-<div id="mapaNiveles"><div id="mapaTira"></div></div>
+<div id="mapaNiveles"><canvas id="lienzoMapa"></canvas></div>
 <button id="cerrarMapa" onclick="cerrarMapa()">✕</button>
 <div id="confetti"></div><div id="black"></div>
 <script>
@@ -377,48 +370,354 @@ void B.offsetHeight;Object.keys(fall).forEach(i=>{let d=cells[i];d.style.transit
 await wait(360);
 if(haySietes)break;
 m=matches()}}
-/* ===== Mapa como el video: un solo camino de 999 niveles hasta el castillo ===== */
-const REGIONES=['La Ciudad Inicial','La Gran Ciudad','El Valle Verde','La Costa Dorada','El Reino de Cristal','La Región de las Montañas','La Ciudad Tecnológica','El Mundo de las Maravillas','La Gran Metrópolis','El Reino Final'];
-const DECOS=[['🏠','🌳','🎡','⛲'],['🏙️','🚆','🏟️','🗼'],['🌲','💧','🌻','🏡'],['🏖️','⛵','🐚','🌴'],['💎','🔮','✨','🏰'],['🏔️','🌲','🚠','❄️'],['🤖','🛸','🔋','🏢'],['🍄','🍭','🌈','🫖'],['🌆','🚇','🏙️','🎢'],['🏰','👑','🌹','⛲']];
-function armarMapa(){
-const tira=document.getElementById('mapaTira');tira.innerHTML='';
-const pos=n=>{const t=(n-1)/998;
-return{x:50+26*Math.sin(t*Math.PI*40),y:99.6-t*99.2}};
-for(let n=1;n<999;n++){const a=pos(n),b=pos(n+1);
-for(let k=1;k<=3;k++){const p=document.createElement('div');
-p.className='punto';
-p.style.left=(a.x+(b.x-a.x)*k/4)+'%';
-p.style.top=(a.y+(b.y-a.y)*k/4)+'%';
-tira.appendChild(p)}}
-for(let s=0;s<10;s++){const c=document.createElement('div');
-c.className='cartelZona';c.textContent=REGIONES[s];
-c.style.top=(99.6-((s*100+50)/998)*99.2)+'%';
-tira.appendChild(c)}
-for(let n=4;n<999;n+=7){const p=pos(n);
-const d=document.createElement('div');d.className='deco';
-d.textContent=DECOS[Math.floor((n-1)/100)][n%4];
-d.style.left=(p.x<50?88:12)+'%';d.style.top=p.y+'%';
-tira.appendChild(d)}
-const castillo=document.createElement('div');castillo.className='deco';
-castillo.textContent='🏰';castillo.style.fontSize='130px';
-castillo.style.left='50%';castillo.style.top='0.25%';
-tira.appendChild(castillo);
-for(let n=1;n<=999;n++){const p=pos(n);
-const nodo=document.createElement('div');
-nodo.className='nodo '+(n<level?'superado':n===level?'actual':'bloqueado');
-nodo.textContent=n<level?'✓':n;
-nodo.style.left=p.x+'%';nodo.style.top=p.y+'%';
-nodo.id='nodo'+n;
-if(n<=level)nodo.onclick=()=>{level=n;cerrarMapa();init()};
-tira.appendChild(nodo)}}
-function abrirMapa(){despertarAudio();armarMapa();
-const m=document.getElementById('mapaNiveles');
-m.style.display='block';
+
+/* ===== MAPA NUEVO en canvas, conectado con el juego ===== */
+const cv=document.getElementById('lienzoMapa'),ctx=cv.getContext('2d');
+let MW=0,MH=0,mapaAbierto=false,rafMapa=null;
+let cam=0,camObj=0,velMapa=0,arrastrandoMapa=false,yAntMapa=0,xIniMapa=0,yIniMapa=0,movioMapa=0;
+function medirMapa(){const DPR=Math.min(devicePixelRatio||1,2);
+MW=cv.clientWidth;MH=cv.clientHeight;
+cv.width=MW*DPR;cv.height=MH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',()=>{if(mapaAbierto)medirMapa()});
+const ZONAS=[
+{nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#f7e3ac',borde:'#d9b978',cielo:['#7ec8f7','#dff4ff'],mont:'#8fb8d8',arbol:'#2e9e57',techo:'#e2603f'},
+{nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',borde:'#b0bec5',cielo:['#6db9f2','#d6efff'],mont:'#7d9cc4',arbol:'#3d8b6d',techo:'#5b7fa6'},
+{nombre:'El Valle Verde',suelo:'#66bb6a',suelo2:'#57ab5c',camino:'#ffe9b0',borde:'#d9b978',cielo:['#7ec8f7','#e2f7e2'],mont:'#6fa287',arbol:'#1e7d46',techo:'#c94f30'},
+{nombre:'La Costa Dorada',suelo:'#ffe082',suelo2:'#f5d16e',camino:'#fff3d6',borde:'#e0c184',cielo:['#5fc9f0','#e0f7ff'],mont:'#7fb6c9',arbol:'#2fa36b',techo:'#e88ca0'},
+{nombre:'El Reino de Cristal',suelo:'#ce93d8',suelo2:'#bd7fc9',camino:'#f3e5f5',borde:'#c9a6d9',cielo:['#b39ddb','#f3e5f5'],mont:'#9a7fc4',arbol:'#8e5bb5',techo:'#7b4fa6'},
+{nombre:'Las Montañas Nevadas',suelo:'#e3f2fd',suelo2:'#cfe6f7',camino:'#ffffff',borde:'#bcd6ea',cielo:['#90caf9','#eaf6ff'],mont:'#a9c6de',arbol:'#2f6f5e',techo:'#8a5a44'},
+{nombre:'La Ciudad Tecnológica',suelo:'#80deea',suelo2:'#6bcfdd',camino:'#e0f7fa',borde:'#9fd4de',cielo:['#4fc3f7','#e1f5fe'],mont:'#6fa8c9',arbol:'#1e9e8a',techo:'#3d7ea6'},
+{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',suelo2:'#efa9c2',camino:'#fff0f6',borde:'#e6b3c9',cielo:['#ce93d8','#fce4ec'],mont:'#c48fc4',arbol:'#d15b9e',techo:'#a64fa6'},
+{nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',borde:'#b3bce0',cielo:['#7986cb','#e8eaf6'],mont:'#7d84b8',arbol:'#3d7d6d',techo:'#5b5fa6'},
+{nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',borde:'#e0b184',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
+const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
+const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
+const A0=1.45,DA=0.105;
+function serpentina(n){
+const d=n-1-cam;
+const a=A0-d*DA;
+const R=MH*0.86;
+const y=MH*0.15+R-R*Math.cos(a);
+const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
+const x=MW/2+Math.sin(n/9*Math.PI)*MW*0.17*esc;
+return{x,y,esc,d,a};
+}
+function montana(x,y,ancho,alto,color){
+ctx.fillStyle=color;ctx.beginPath();
+ctx.moveTo(x-ancho/2,y);ctx.lineTo(x,y-alto);ctx.lineTo(x+ancho/2,y);
+ctx.closePath();ctx.fill();
+ctx.fillStyle='#ffffff';ctx.beginPath();
+ctx.moveTo(x-ancho*0.16,y-alto*0.68);ctx.lineTo(x,y-alto);
+ctx.lineTo(x+ancho*0.16,y-alto*0.68);ctx.lineTo(x+ancho*0.06,y-alto*0.60);
+ctx.lineTo(x,y-alto*0.68);ctx.lineTo(x-ancho*0.06,y-alto*0.60);
+ctx.closePath();ctx.fill();
+}
+function pino(x,y,s,color){
+ctx.fillStyle='#7a4a2b';
+ctx.fillRect(x-s*0.05,y-s*0.24,s*0.10,s*0.24);
+ctx.fillStyle=color;
+for(let i=0;i<4;i++){
+const w=s*(0.66-i*0.13),yy=y-s*0.18-i*s*0.34;
+ctx.beginPath();
+ctx.moveTo(x-w/2,yy);ctx.lineTo(x,yy-s*0.50);ctx.lineTo(x+w/2,yy);
+ctx.closePath();ctx.fill()}
+}
+function arbol(x,y,s,color){
+ctx.fillStyle='#7a4a2b';
+ctx.fillRect(x-s*0.05,y-s*0.52,s*0.10,s*0.52);
+ctx.fillStyle=color;
+ctx.beginPath();ctx.arc(x,y-s*0.82,s*0.38,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.arc(x-s*0.30,y-s*0.58,s*0.27,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.arc(x+s*0.30,y-s*0.58,s*0.27,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#ffffff55';
+ctx.beginPath();ctx.arc(x-s*0.14,y-s*0.96,s*0.14,0,Math.PI*2);ctx.fill();
+}
+function casa(x,y,s,techo){
+ctx.fillStyle='#fff6e8';
+ctx.fillRect(x-s*0.32,y-s*0.42,s*0.64,s*0.42);
+ctx.fillStyle=techo;ctx.beginPath();
+ctx.moveTo(x-s*0.42,y-s*0.42);ctx.lineTo(x,y-s*0.78);
+ctx.lineTo(x+s*0.42,y-s*0.42);ctx.closePath();ctx.fill();
+ctx.fillStyle='#7a4a2b';
+ctx.fillRect(x-s*0.09,y-s*0.26,s*0.18,s*0.26);
+ctx.fillStyle='#ffe27a';
+ctx.fillRect(x-s*0.26,y-s*0.34,s*0.13,s*0.13);
+ctx.fillRect(x+s*0.14,y-s*0.34,s*0.13,s*0.13);
+}
+function castillo(x,y,s){
+ctx.fillStyle='#e8e4f5';
+ctx.fillRect(x-s*0.30,y-s*0.62,s*0.60,s*0.62);
+ctx.fillRect(x-s*0.46,y-s*0.86,s*0.24,s*0.86);
+ctx.fillRect(x+s*0.22,y-s*0.86,s*0.24,s*0.86);
+ctx.fillRect(x-s*0.11,y-s*1.05,s*0.22,s*1.05);
+ctx.fillStyle='#7b4fa6';
+for(const dx of[-0.34,0,0.34]){
+const alto=dx===0?1.32:1.10,base=dx===0?1.05:0.86;
+ctx.beginPath();
+ctx.moveTo(x+dx*s-s*0.17,y-s*base);
+ctx.lineTo(x+dx*s,y-s*alto);
+ctx.lineTo(x+dx*s+s*0.17,y-s*base);
+ctx.closePath();ctx.fill()}
+ctx.fillStyle='#ff5252';ctx.beginPath();
+ctx.moveTo(x,y-s*1.32);ctx.lineTo(x+s*0.20,y-s*1.24);
+ctx.lineTo(x,y-s*1.16);ctx.closePath();ctx.fill();
+ctx.fillStyle='#5b4a8a';ctx.beginPath();
+ctx.arc(x,y-s*0.22,s*0.13,Math.PI,0);
+ctx.fillRect(x-s*0.13,y-s*0.22,s*0.26,s*0.22);ctx.fill();
+ctx.fillStyle='#ffe27a';
+ctx.fillRect(x-s*0.05,y-s*0.88,s*0.10,s*0.14);
+}
+function cascada(x,y,s){
+ctx.fillStyle='#9e9e9e';ctx.beginPath();
+ctx.moveTo(x-s*0.45,y);ctx.lineTo(x-s*0.30,y-s*1.15);
+ctx.lineTo(x+s*0.30,y-s*1.15);ctx.lineTo(x+s*0.45,y);
+ctx.closePath();ctx.fill();
+const g=ctx.createLinearGradient(0,y-s*1.15,0,y);
+g.addColorStop(0,'#b3e5fc');g.addColorStop(1,'#29b6f6');
+ctx.fillStyle=g;
+ctx.fillRect(x-s*0.16,y-s*1.15,s*0.32,s*1.15);
+ctx.fillStyle='#ffffffcc';
+for(let i=0;i<4;i++)
+ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
+ctx.fillStyle='#4fc3f7';ctx.beginPath();
+ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
+}
+function campoVerde(x,y,s,tipo){
+ctx.fillStyle=tipo==='tractor'?'#8bc34a':'#58b368';
+ctx.beginPath();
+ctx.ellipse(x,y,s*1.05,s*0.36,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle=tipo==='tractor'?'#689f38':'#3f9150';
+ctx.lineWidth=Math.max(1,s*0.04);
+for(let i=-3;i<=3;i++){ctx.beginPath();
+ctx.ellipse(x,y,s*(1.05-Math.abs(i)*0.14),s*(0.36-Math.abs(i)*0.045),0,0.12*Math.PI,0.88*Math.PI);
+ctx.stroke()}
+ctx.strokeStyle='#a9743f';ctx.lineWidth=Math.max(1,s*0.045);
+ctx.beginPath();
+ctx.ellipse(x,y-s*0.02,s*1.05,s*0.36,0,0.08*Math.PI,0.92*Math.PI);
+ctx.stroke();
+ctx.fillStyle='#8a5a2b';
+for(let i=0;i<=7;i++){
+const ang=Math.PI*(0.08+0.84*i/7);
+const px=x+Math.cos(ang)*s*1.05,py=y-s*0.02+Math.sin(ang)*s*0.36;
+ctx.fillRect(px-s*0.025,py-s*0.16,s*0.05,s*0.16)}
+if(tipo==='animales'){
+ctx.font=(s*0.58)+'px serif';
+ctx.fillText('🐄',x-s*0.62,y+s*0.02);
+ctx.fillText('🐄',x+s*0.05,y-s*0.12);
+ctx.font=(s*0.38)+'px serif';
+ctx.fillText('🐄',x+s*0.68,y+s*0.16);
+ctx.font=(s*0.24)+'px serif';
+ctx.fillText('🌿',x-s*0.30,y+s*0.20);
+ctx.fillText('🌿',x+s*0.38,y+s*0.04);
+}else{
+ctx.font=(s*0.78)+'px serif';
+ctx.fillText('🚜',x-s*0.10,y+s*0.10);
+ctx.font=(s*0.40)+'px serif';
+ctx.fillText('🌾',x-s*0.62,y+s*0.06);
+ctx.fillText('🌾',x+s*0.58,y+s*0.12);
+ctx.fillText('🧑‍🌾',x+s*0.52,y-s*0.10);
+ctx.font=(s*0.30)+'px serif';
+ctx.fillText('🌻',x-s*0.70,y-s*0.10);
+ctx.fillText('🌽',x+s*0.10,y-s*0.18);
+}
+}
+function puenteEnLaSerpentina(n){
+const a=serpentina(n-1.6),b=serpentina(n+1.6),p=serpentina(n);
+ctx.fillStyle='#c98d54';ctx.beginPath();
+ctx.moveTo(a.x-MW*0.19*a.esc,a.y);
+ctx.lineTo(b.x-MW*0.19*b.esc,b.y);
+ctx.lineTo(b.x+MW*0.19*b.esc,b.y);
+ctx.lineTo(a.x+MW*0.19*a.esc,a.y);
+ctx.closePath();ctx.fill();
+ctx.strokeStyle='#8a5a2b';ctx.lineWidth=Math.max(1,MW*0.008*p.esc);
+for(let i=0;i<=6;i++){
+const t=i/6,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
+const w=MW*0.19*p.esc*(1-t*0.3);
+ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x+w,y);ctx.stroke()}
+ctx.strokeStyle='#7a4a2b';ctx.lineWidth=Math.max(2,MW*0.016*p.esc);
+for(const lado of[-1,1]){
+ctx.beginPath();
+ctx.moveTo(a.x+lado*MW*0.19*a.esc,a.y-MW*0.07*a.esc);
+ctx.quadraticCurveTo(p.x+lado*MW*0.19*p.esc,p.y-MW*0.11*p.esc,
+b.x+lado*MW*0.19*b.esc,b.y-MW*0.07*b.esc);
+ctx.stroke();
+for(let i=0;i<=4;i++){
+const t=i/4,y=a.y+(b.y-a.y)*t,x=a.x+(b.x-a.x)*t;
+const w=MW*0.19*p.esc*(1-t*0.3);
+ctx.beginPath();
+ctx.moveTo(x+lado*w,y);
+ctx.lineTo(x+lado*w,y-MW*0.075*p.esc);
+ctx.stroke()}}
+}
+function dibujarMapa(){
+const zona=zonaDe(Math.max(1,Math.round(cam)+1));
+ctx.textAlign='center';
+const cielo=ctx.createLinearGradient(0,0,0,MH*0.24);
+cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
+ctx.fillStyle=cielo;ctx.fillRect(0,0,MW,MH*0.24);
+ctx.font=(MW*0.11)+'px serif';
+ctx.fillText('☀️',MW*0.86,MH*0.10);
+ctx.font=(MW*0.09)+'px serif';
+for(let i=0;i<4;i++){
+const cx=((i*0.37+0.10)*MW+cam*2)%(MW*1.2)-MW*0.1;
+ctx.fillText('☁️',cx,MH*(0.05+i*0.035))}
+for(let fila=0;fila<2;fila++){
+const vel=fila?7:3.5,base=MH*(0.175+fila*0.02);
+const ancho=MW*(fila?0.52:0.72),alto=MH*(fila?0.11:0.155);
+ctx.globalAlpha=fila?0.9:0.55;
+const off=(cam*vel)%ancho;
+for(let x=-ancho-off;x<MW+ancho;x+=ancho)
+montana(x+ancho/2,base,ancho,alto,zona.mont);
+ctx.globalAlpha=1}
+const offB=(cam*11)%(MW*0.07);
+for(let x=-MW*0.07-offB;x<MW+MW*0.07;x+=MW*0.07)
+pino(x,MH*0.185,MW*0.07,zona.arbol);
+ctx.fillStyle=zona.suelo;ctx.fillRect(0,MH*0.15,MW,MH*0.85);
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
+const a=serpentina(n),b=serpentina(n+1);
+ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
+ctx.fillRect(0,b.y,MW,Math.max(0,a.y-b.y))}
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
+if(n%60!==30)continue;
+const a=serpentina(n-1.8),b=serpentina(n+1.8);
+const g=ctx.createLinearGradient(0,b.y,0,a.y);
+g.addColorStop(0,'#81d4fa');g.addColorStop(1,'#039be5');
+ctx.fillStyle=g;ctx.fillRect(0,b.y,MW,a.y-b.y);
+ctx.fillStyle='#ffffff88';
+for(let i=0;i<5;i++){
+const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
+ctx.fillRect(MW*(0.06+i*0.19),yy,MW*0.09,Math.max(1,(a.y-b.y)*0.05))}}
+for(const capa of[{w:0.185,c:zona.borde},{w:0.165,c:zona.camino}]){
+ctx.beginPath();
+let primero=true;
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n+=0.25){
+const p=serpentina(n);
+if(primero){ctx.moveTo(p.x-MW*capa.w*p.esc,p.y);primero=false}
+else ctx.lineTo(p.x-MW*capa.w*p.esc,p.y)}
+for(let n=Math.min(999,cam+16);n>=Math.max(1,Math.floor(cam)-2);n-=0.25){
+const p=serpentina(n);
+ctx.lineTo(p.x+MW*capa.w*p.esc,p.y)}
+ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
+for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+16);n++){
+const p=serpentina(n);if(p.a<0.02)continue;
+ctx.fillStyle='#ffffffaa';
+for(const lado of[-1,1]){ctx.beginPath();
+ctx.arc(p.x+lado*MW*0.175*p.esc,p.y,Math.max(1,MW*0.012*p.esc),0,Math.PI*2);
+ctx.fill()}}
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++)
+if(n%60===30)puenteEnLaSerpentina(n);
+for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
+const p=serpentina(n);if(p.a<0.02)continue;
+const z=zonaDe(n),s=MW*0.19*p.esc;
+const izq=p.x-MW*0.36*p.esc,der=p.x+MW*0.36*p.esc;
+const izqCampo=p.x-MW*0.56*p.esc,derCampo=p.x+MW*0.56*p.esc;
+ctx.font=(MW*0.045*p.esc+3)+'px serif';
+ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-MW*0.24*p.esc,p.y);
+ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+MW*0.24*p.esc,p.y);
+if(n%9===4){ctx.font=(MW*0.13*p.esc+4)+'px serif';
+ctx.fillText(ANIMALES[n%8],izq,p.y)}
+if(n%60===30)continue;
+if(n%18===0){
+const turno=(n/18)%4;
+if(turno===1){campoVerde(izqCampo,p.y,s*1.2,'animales');arbol(der,p.y,s*1.0,z.arbol)}
+else if(turno===2){campoVerde(derCampo,p.y,s*1.2,'tractor');pino(izq,p.y,s*1.1,z.arbol)}
+else if(turno===3){campoVerde(izqCampo,p.y,s*1.2,'tractor');arbol(der,p.y,s*1.0,z.arbol)}
+else{campoVerde(derCampo,p.y,s*1.2,'animales');pino(izq,p.y,s*1.1,z.arbol)}
+continue}
+if(n%40===20){cascada(izq,p.y,s*1.1);arbol(der,p.y,s*1.0,z.arbol);continue}
+if(n%40===0){castillo(izq,p.y,s*1.2);pino(der,p.y,s*1.1,z.arbol);continue}
+if(n%10===5){casa(izq,p.y,s*1.1,z.techo);arbol(der,p.y,s*1.05,z.arbol);continue}
+if(n%14===7){
+ctx.fillStyle='#4fc3f7';ctx.beginPath();
+ctx.ellipse(izq,p.y,MW*0.13*p.esc,MH*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
+ctx.font=(MW*0.11*p.esc+3)+'px serif';
+ctx.fillText('🦆',izq,p.y);
+pino(der,p.y,s*1.15,z.arbol);continue}
+const vaca=(x,y,grande)=>{
+ctx.font=((grande?MW*0.14:MW*0.10)*p.esc+4)+'px serif';
+ctx.fillText('🐄',x,y)};
+if((n*3)%10>2)pino(izq-MW*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
+else vaca(izq-MW*0.07*p.esc,p.y,true);
+if((n*7+2)%10>2)arbol(izq+MW*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
+else vaca(izq+MW*0.08*p.esc,p.y,false);
+if((n*7+5)%10>2)arbol(der-MW*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
+else vaca(der-MW*0.08*p.esc,p.y,true);
+if((n*3+4)%10>2)pino(der+MW*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
+else vaca(der+MW*0.07*p.esc,p.y,false);
+}
+if(999-cam<18){const p=serpentina(1000);
+castillo(p.x,p.y,MW*0.42*p.esc+14)}
+const pulso=1+Math.sin(performance.now()/220)*0.10;
+for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
+const p=serpentina(n);if(p.a<0.02)continue;
+let r=Math.max(4,MW*0.063*p.esc);
+if(n===level)r*=pulso;
+ctx.save();
+ctx.translate(p.x,p.y);
+ctx.scale(1,Math.max(0.35,p.esc));
+ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+ctx.fillStyle=n<level?'#cfd8dc':n===level?'#ffc107':'#42a5f5';
+ctx.fill();ctx.lineWidth=Math.max(1,r*0.14);
+ctx.strokeStyle='#fff';ctx.stroke();
+if(r>5){ctx.fillStyle=n===level?'#6b4a00':'#fff';
+ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
+ctx.textBaseline='middle';
+ctx.fillText(n<level?'✓':n,0,1)}
+ctx.restore()}
+ctx.font='700 '+Math.min(28,MW*0.06)+'px Fredoka, sans-serif';
+const texto=zona.nombre,tw=ctx.measureText(texto).width+44;
+ctx.fillStyle='#ffffffdd';
+ctx.beginPath();ctx.roundRect(MW/2-tw/2,12,tw,44,22);ctx.fill();
+ctx.lineWidth=3;ctx.strokeStyle='#ffc107';ctx.stroke();
+ctx.fillStyle='#4a148c';ctx.textBaseline='middle';
+ctx.fillText(texto,MW/2,35);ctx.textBaseline='alphabetic';
+}
+function bucleMapa(){
+if(!mapaAbierto)return;
+if(!arrastrandoMapa&&Math.abs(velMapa)>0.001){
+camObj+=velMapa;velMapa*=0.94}
+camObj=Math.max(0,Math.min(997,camObj));
+cam+=(camObj-cam)*0.12;
+dibujarMapa();
+rafMapa=requestAnimationFrame(bucleMapa)}
+function abrirMapa(){despertarAudio();
+document.getElementById('mapaNiveles').style.display='block';
 document.getElementById('cerrarMapa').style.display='block';
-const actual=document.getElementById('nodo'+level);
-if(actual)setTimeout(()=>actual.scrollIntoView({block:'center',behavior:'smooth'}),60)}
-function cerrarMapa(){document.getElementById('mapaNiveles').style.display='none';
+mapaAbierto=true;medirMapa();
+cam=camObj=Math.max(0,Math.min(997,level-1));velMapa=0;
+cancelAnimationFrame(rafMapa);bucleMapa()}
+function cerrarMapa(){mapaAbierto=false;
+cancelAnimationFrame(rafMapa);
+document.getElementById('mapaNiveles').style.display='none';
 document.getElementById('cerrarMapa').style.display='none'}
+cv.addEventListener('pointerdown',e=>{
+arrastrandoMapa=true;yAntMapa=e.clientY;
+xIniMapa=e.clientX;yIniMapa=e.clientY;movioMapa=0;velMapa=0;
+try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+if(!arrastrandoMapa)return;
+const dy=e.clientY-yAntMapa;yAntMapa=e.clientY;
+movioMapa+=Math.abs(dy)+Math.abs(e.clientX-xIniMapa)*0;
+const paso=dy/(MH*0.13);
+camObj=Math.max(0,Math.min(997,camObj+paso));
+velMapa=paso});
+function soltarMapa(e){
+if(!arrastrandoMapa)return;
+arrastrandoMapa=false;
+const dist=Math.hypot(e.clientX-xIniMapa,e.clientY-yIniMapa);
+if(dist<10){ // fue un toque: buscar nivel tocado
+const rect=cv.getBoundingClientRect();
+const tx=e.clientX-rect.left,ty=e.clientY-rect.top;
+for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+16);n++){
+if(n>level)continue;
+const p=serpentina(n);if(p.a<0.02)continue;
+const r=Math.max(26,MW*0.075*p.esc);
+if(Math.hypot(tx-p.x,(ty-p.y)/Math.max(0.35,p.esc))<r){
+level=n;cerrarMapa();init();buzz(40);return}}}}
+cv.addEventListener('pointerup',soltarMapa);
+cv.addEventListener('pointercancel',()=>{arrastrandoMapa=false});
+cv.addEventListener('wheel',e=>{
+camObj=Math.max(0,Math.min(997,camObj+e.deltaY*0.002))},{passive:true});
 init();
 </script>
 </body>
