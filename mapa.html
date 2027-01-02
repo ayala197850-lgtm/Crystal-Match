@@ -328,6 +328,28 @@ ctx.fillStyle='#ffffff';
 ctx.fillText('INICIO',0,0);
 ctx.restore();
 }
+/* Botón celeste abajo a la izquierda, círculo con flecha
+   para abajo: al tocarlo vuelve directamente a tu nivel */
+function botonVolver(){
+return{x:W*0.11,y:H*0.93,r:W*0.065}}
+function dibujarBoton(){
+if(Math.abs(cam-(level-1))<1)return;
+const b=botonVolver();
+ctx.globalAlpha=1;
+ctx.fillStyle='#29b6f6';
+ctx.strokeStyle='#ffffff';ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+ctx.fill();ctx.stroke();
+ctx.strokeStyle='#ffffff';
+ctx.lineWidth=b.r*0.22;ctx.lineCap='round';ctx.lineJoin='round';
+ctx.beginPath();
+ctx.moveTo(b.x,b.y-b.r*0.45);
+ctx.lineTo(b.x,b.y+b.r*0.40);
+ctx.moveTo(b.x-b.r*0.38,b.y+b.r*0.05);
+ctx.lineTo(b.x,b.y+b.r*0.45);
+ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
+ctx.stroke();
+}
 
 function dibujar(){
 ctx.globalAlpha=1;
@@ -493,6 +515,7 @@ ctx.font='700 '+(r*0.95)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,0,1)}
 ctx.restore()}
+dibujarBoton();
 }
 
 function bucle(){
@@ -505,6 +528,15 @@ requestAnimationFrame(bucle)}
 bucle();
 
 cv.addEventListener('pointerdown',e=>{
+const rect=cv.getBoundingClientRect();
+const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+const b=botonVolver();
+if(Math.abs(cam-(level-1))>=1&&
+Math.hypot(mx-b.x,my-b.y)<=b.r*1.3){
+/* Directamente a tu nivel, en un track,
+   sin pantalla negra ni nada */
+cam=level-1;camObj=level-1;vel=0;
+return}
 arrastrando=true;yAnt=e.clientY;vel=0;
 cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
