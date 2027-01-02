@@ -258,6 +258,8 @@ for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--)
 const p=serpentina(n);if(p.a<0.02)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.36*p.esc,der=p.x+W*0.36*p.esc;
+// el campo bien afuera, en el campo libre, sin tocar el camino
+const izqCampo=p.x-W*0.56*p.esc,derCampo=p.x+W*0.56*p.esc;
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.24*p.esc,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.24*p.esc,p.y);
@@ -266,10 +268,10 @@ ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%60===30)continue;
 if(n%18===0){
 const turno=(n/18)%4;
-if(turno===1){campoVerde(izq,p.y,s*1.35,'animales');arbol(der,p.y,s*1.0,z.arbol)}
-else if(turno===2){campoVerde(der,p.y,s*1.35,'tractor');pino(izq,p.y,s*1.1,z.arbol)}
-else if(turno===3){campoVerde(izq,p.y,s*1.35,'tractor');arbol(der,p.y,s*1.0,z.arbol)}
-else{campoVerde(der,p.y,s*1.35,'animales');pino(izq,p.y,s*1.1,z.arbol)}
+if(turno===1){campoVerde(izqCampo,p.y,s*1.2,'animales');arbol(der,p.y,s*1.0,z.arbol)}
+else if(turno===2){campoVerde(derCampo,p.y,s*1.2,'tractor');pino(izq,p.y,s*1.1,z.arbol)}
+else if(turno===3){campoVerde(izqCampo,p.y,s*1.2,'tractor');arbol(der,p.y,s*1.0,z.arbol)}
+else{campoVerde(derCampo,p.y,s*1.2,'animales');pino(izq,p.y,s*1.1,z.arbol)}
 continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);arbol(der,p.y,s*1.0,z.arbol);continue}
 if(n%40===0){castillo(izq,p.y,s*1.2);pino(der,p.y,s*1.1,z.arbol);continue}
@@ -280,7 +282,6 @@ ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 pino(der,p.y,s*1.15,z.arbol);continue}
-// BOSQUE: 30% menos de pinos y arboles
 const vaca=(x,y,grande)=>{
 ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
 ctx.fillText('🐄',x,y)};
