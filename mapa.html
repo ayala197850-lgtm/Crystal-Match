@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb}
-#lienzo{display:block;width:100%;height:100dvh;touch-action:none;cursor:grab}
+html,body{margin:0;height:100%;overflow:hidden;background:#5b4a8a}
+#lienzo{display:block;width:min(100vw,56.25dvh);height:100dvh;margin:0 auto;touch-action:none;cursor:grab;background:#87ceeb}
 </style>
 </head>
 <body>
@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb}
 const cv=document.getElementById('lienzo'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function medir(){DPR=Math.min(devicePixelRatio||1,2);
-W=innerWidth;H=innerHeight;
+W=cv.clientWidth;H=cv.clientHeight;
 cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',medir);medir();
 
@@ -25,102 +25,101 @@ let level=2;
 let cam=level-1,vel=0,arrastrando=false,yAnt=0;
 
 const ZONAS=[
-{nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#fff3c4',cielo:['#7ec8f7','#dff4ff'],lejos:'🏠🌳🏡🌳🏠',deco:['🏠','🌳','🎡','⛲','🌷','🏡']},
-{nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',cielo:['#6db9f2','#d6efff'],lejos:'🏢🏙️🏢🏗️🏙️',deco:['🏢','🏙️','🚆','🏟️','🗼','🚦']},
-{nombre:'El Valle Verde',suelo:'#66bb6a',suelo2:'#57ab5c',camino:'#ffe9b0',cielo:['#7ec8f7','#e2f7e2'],lejos:'⛰️🌲⛰️🌲⛰️',deco:['🌲','🌻','🏡','🦋','🍄','🌼']},
-{nombre:'La Costa Dorada',suelo:'#ffe082',suelo2:'#f5d16e',camino:'#fff8e1',cielo:['#5fc9f0','#e0f7ff'],lejos:'🌴⛵🌴🏖️🌴',deco:['🌴','⛵','🐚','🏖️','🦀','⭐']},
-{nombre:'El Reino de Cristal',suelo:'#ce93d8',suelo2:'#bd7fc9',camino:'#f3e5f5',cielo:['#b39ddb','#f3e5f5'],lejos:'💎🔮💎🏰💎',deco:['💎','🔮','✨','🌸','🦄','💜']},
-{nombre:'Las Montañas Nevadas',suelo:'#e3f2fd',suelo2:'#cfe6f7',camino:'#ffffff',cielo:['#90caf9','#eaf6ff'],lejos:'🏔️🏔️🗻🏔️🏔️',deco:['🏔️','🌲','🚠','⛄','🐐','❄️']},
-{nombre:'La Ciudad Tecnológica',suelo:'#80deea',suelo2:'#6bcfdd',camino:'#e0f7fa',cielo:['#4fc3f7','#e1f5fe'],leco:['🤖','🛸','🔋','🏢','📡','💡']},
-{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',suelo2:'#efa9c2',camino:'#fff0f6',cielo:['#ce93d8','#fce4ec'],lejos:'🍄🌈🍭🍄🌈',deco:['🍄','🍭','🌈','🫖','🎩','🧁']},
-{nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',cielo:['#7986cb','#e8eaf6'],lejos:'🌆🏙️🌉🏙️🌆',deco:['🌆','🚇','🎢','🏙️','🌉','🎡']},
-{nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',cielo:['#ffb74d','#fff3e0'],lejos:'🏰👑🏰🌹🏰',deco:['🌹','👑','⛲','🦁','🏰','⚜️']}];
+{nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#fff3c4',cielo:['#7ec8f7','#dff4ff'],deco:['🏠','🌳','🎡','⛲','🌷','🏡']},
+{nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',cielo:['#6db9f2','#d6efff'],deco:['🏢','🏙️','🚆','🏟️','🗼','🚦']},
+{nombre:'El Valle Verde',suelo:'#66bb6a',suelo2:'#57ab5c',camino:'#ffe9b0',cielo:['#7ec8f7','#e2f7e2'],deco:['🌲','🌻','🏡','🦋','🍄','🌼']},
+{nombre:'La Costa Dorada',suelo:'#ffe082',suelo2:'#f5d16e',camino:'#fff8e1',cielo:['#5fc9f0','#e0f7ff'],deco:['🌴','⛵','🐚','🏖️','🦀','⭐']},
+{nombre:'El Reino de Cristal',suelo:'#ce93d8',suelo2:'#bd7fc9',camino:'#f3e5f5',cielo:['#b39ddb','#f3e5f5'],deco:['💎','🔮','✨','🌸','🦄','💜']},
+{nombre:'Las Montañas Nevadas',suelo:'#e3f2fd',suelo2:'#cfe6f7',camino:'#ffffff',cielo:['#90caf9','#eaf6ff'],deco:['🏔️','🌲','🚠','⛄','🐐','❄️']},
+{nombre:'La Ciudad Tecnológica',suelo:'#80deea',suelo2:'#6bcfdd',camino:'#e0f7fa',cielo:['#4fc3f7','#e1f5fe'],deco:['🤖','🛸','🔋','🏢','📡','💡']},
+{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',suelo2:'#efa9c2',camino:'#fff0f6',cielo:['#ce93d8','#fce4ec'],deco:['🍄','🍭','🌈','🫖','🎩','🧁']},
+{nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',cielo:['#7986cb','#e8eaf6'],deco:['🌆','🚇','🎢','🏙️','🌉','🎡']},
+{nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',cielo:['#ffb74d','#fff3e0'],deco:['🌹','👑','⛲','🦁','🏰','⚜️']}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 
-// Perspectiva con niveles bien separados y camino serpenteante
+// ===== MUNDO RODILLO =====
+// Cada nivel va sobre la superficie de un cilindro gigante.
+// La camara esta quieta: lo que gira es el planeta.
+const A0=1.45;      // angulo del nivel que esta frente a vos, abajo
+const DA=0.105;     // cuanto gira el planeta por cada nivel
 function proyectar(n){
-const d=n-1-cam;
-const esc=1/(1+Math.max(d,-0.9)*0.58);
-const y=H*0.30+(H*0.66)*Math.pow(esc,1.25);
-const x=W/2+Math.sin(n/9*Math.PI)*W*0.30*esc;
-return{x,y,esc,d};
+const d=n-1-cam;                    // niveles por delante
+const a=A0-d*DA;                    // angulo sobre el rodillo
+const R=H*0.86;                     // radio del planeta
+const y=H*0.15+R-R*Math.cos(a);     // arriba se curva y se aplasta
+const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
+const x=W/2+Math.sin(n/9*Math.PI)*W*0.15*esc;
+return{x,y,esc,d,a};
 }
 
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
-// Cielo de la zona
-const cielo=ctx.createLinearGradient(0,0,0,H*0.34);
+// Cielo: solo una franja arriba, como en el telefono
+const cielo=ctx.createLinearGradient(0,0,0,H*0.20);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
-ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.34);
+ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.20);
 ctx.textAlign='center';
-ctx.font=(W*0.13)+'px serif';
-ctx.fillText('☀️',W*0.86,H*0.12);
-ctx.font=(W*0.10)+'px serif';
-for(let i=0;i<4;i++){
-const cx=((i*0.31+0.08)*W+cam*6)%(W*1.2)-W*0.1;
-ctx.fillText('☁️',cx,H*(0.07+i*0.055))}
-// Silueta lejana de la zona en el horizonte
-ctx.font=(W*0.085)+'px serif';
-ctx.fillText(zona.lejos,W/2,H*0.315);
-// Suelo con franjas que se mueven: el efecto rodillo
-ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
-for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
-if(n%2)continue;
+ctx.font=(W*0.11)+'px serif';
+ctx.fillText('☀️',W*0.86,H*0.10);
+ctx.font=(W*0.09)+'px serif';
+for(let i=0;i<3;i++){
+const cx=((i*0.37+0.10)*W+cam*5)%(W*1.2)-W*0.1;
+ctx.fillText('☁️',cx,H*(0.06+i*0.04))}
+// Suelo del planeta, desde el horizonte curvo hasta abajo
+ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.15,W,H*0.85);
+// Franjas del rodillo: se ven girar
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
 const a=proyectar(n),b=proyectar(n+1);
-ctx.fillStyle=zonaDe(n).suelo2;
-ctx.fillRect(0,b.y,W,a.y-b.y)}
-// Zonas que vienen, a lo lejos
-for(let z=1;z<=9;z++){
-const borde=z*100+1;
-if(borde-1-cam>0&&borde-1-cam<40){
-const p=proyectar(borde);
-ctx.fillStyle=ZONAS[z].suelo;
-ctx.fillRect(0,H*0.30,W,Math.max(0,p.y-H*0.30))}}
-// Camino serpenteante
+ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
+ctx.fillRect(0,b.y,W,Math.max(0,a.y-b.y))}
+// Camino ancho, montado sobre el rodillo
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
-const p=proyectar(n),ancho=W*0.13*p.esc;
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
+const p=proyectar(n),ancho=W*0.27*p.esc;
 if(primero){ctx.moveTo(p.x-ancho,p.y);primero=false}
 else ctx.lineTo(p.x-ancho,p.y)}
-for(let n=Math.min(999,Math.floor(cam+26));n>=Math.max(1,Math.floor(cam));n--){
-const p=proyectar(n),ancho=W*0.13*p.esc;
+for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-2);n--){
+const p=proyectar(n),ancho=W*0.27*p.esc;
 ctx.lineTo(p.x+ancho,p.y)}
 ctx.closePath();ctx.fillStyle=zona.camino;ctx.fill();
-// Decoraciones de los dos lados
-for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
+// Decoraciones a los costados, girando con el planeta
+for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
 if(n%2!==0)continue;
-const p=proyectar(n);if(p.d<-0.5)continue;
+const p=proyectar(n);if(p.a<0.02)continue;
 const deco=zonaDe(n).deco;
-ctx.font=(W*0.17*p.esc+5)+'px serif';
-ctx.fillText(deco[n%6],p.x-W*0.34*p.esc,p.y);
-ctx.font=(W*0.15*p.esc+5)+'px serif';
-ctx.fillText(deco[(n+3)%6],p.x+W*0.34*p.esc,p.y)}
-// Castillo al final
-if(999-cam<30){const p=proyectar(1000);
-ctx.font=(W*0.55*p.esc+10)+'px serif';
+ctx.font=(W*0.19*p.esc+4)+'px serif';
+ctx.fillText(deco[n%6],p.x-W*0.40*p.esc,p.y);
+ctx.font=(W*0.17*p.esc+4)+'px serif';
+ctx.fillText(deco[(n+3)%6],p.x+W*0.40*p.esc,p.y)}
+// Castillo al final del rodillo
+if(999-cam<18){const p=proyectar(1000);
+ctx.font=(W*0.55*p.esc+8)+'px serif';
 ctx.fillText('🏰',W/2,p.y)}
-// Niveles separados, de lejos a cerca, circulo al 50%
-for(let n=Math.min(999,Math.floor(cam+26));n>=Math.max(1,Math.floor(cam));n--){
-const p=proyectar(n);if(p.d<-0.85)continue;
+// Niveles sobre el camino, aplastados por la curva arriba
+for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
+const p=proyectar(n);if(p.a<0.02)continue;
 const r=Math.max(2,W*0.028*p.esc);
-ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+ctx.save();
+ctx.translate(p.x,p.y);
+ctx.scale(1,Math.max(0.35,p.esc));   // se aplasta al girar arriba
+ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
 ctx.fillStyle=n<level?'#cfd8dc':n===level?'#ffc107':'#42a5f5';
 ctx.fill();ctx.lineWidth=Math.max(1,r*0.14);
 ctx.strokeStyle='#fff';ctx.stroke();
 if(r>5){ctx.fillStyle=n===level?'#6b4a00':'#fff';
 ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
-ctx.fillText(n<level?'✓':n,p.x,p.y+1);
-ctx.textBaseline='alphabetic'}}
+ctx.fillText(n<level?'✓':n,0,1)}
+ctx.restore()}
 // Cartel de la zona
-ctx.font='700 '+Math.min(30,W*0.062)+'px Fredoka, sans-serif';
+ctx.font='700 '+Math.min(28,W*0.06)+'px Fredoka, sans-serif';
 const texto=zona.nombre,tw=ctx.measureText(texto).width+44;
 ctx.fillStyle='#ffffffdd';
-ctx.beginPath();ctx.roundRect(W/2-tw/2,14,tw,46,23);ctx.fill();
+ctx.beginPath();ctx.roundRect(W/2-tw/2,12,tw,44,22);ctx.fill();
 ctx.lineWidth=3;ctx.strokeStyle='#ffc107';ctx.stroke();
 ctx.fillStyle='#4a148c';ctx.textBaseline='middle';
-ctx.fillText(texto,W/2,38);ctx.textBaseline='alphabetic';
+ctx.fillText(texto,W/2,35);ctx.textBaseline='alphabetic';
 }
 
 function bucle(){
@@ -137,7 +136,7 @@ cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
 if(!arrastrando)return;
 const dy=e.clientY-yAnt;yAnt=e.clientY;
-const paso=dy/(H*0.11);
+const paso=dy/(H*0.085);
 cam=Math.max(0,Math.min(997,cam+paso));
 vel=paso});
 const soltar=()=>{arrastrando=false};
