@@ -38,15 +38,14 @@ const ZONAS=[
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
-const A0=1.45,DA=0.135;
+/* Perspectiva: cerca = bien distanciados, lejos = todos juntos */
 function serpentina(n){
 const d=n-1-cam;
-const a=A0-d*DA;
-const R=H*0.68;
-const y=H*0.30+R-R*Math.cos(a);
-const esc=Math.max(0.02,Math.sin(a)/Math.sin(A0));
+const t=Math.exp(-d*0.30);
+const y=H*(0.30+0.60*t);
+const esc=Math.max(0.02,Math.pow(t,0.8));
 const x=W/2+Math.sin(n/9*Math.PI)*W*0.17*esc;
-return{x,y,esc,d,a};
+return{x,y,esc,d,a:esc};
 }
 
 function montana(x,y,ancho,alto,color){
@@ -230,11 +229,11 @@ const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.07-offB;x<W+W*0.07;x+=W*0.07)
 pino(x,H*0.335,W*0.07,zona.arbol);
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 const a=serpentina(n),b=serpentina(n+1);
 ctx.fillStyle=n%2?zonaDe(n).suelo:zonaDe(n).suelo2;
 ctx.fillRect(0,b.y,W,Math.max(0,a.y-b.y))}
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++){
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 if(n%60!==30)continue;
 const a=serpentina(n-1.8),b=serpentina(n+1.8);
 const g=ctx.createLinearGradient(0,b.y,0,a.y);
@@ -247,24 +246,24 @@ ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
 for(const capa of[{w:0.27,c:zona.borde},{w:0.25,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n+=0.25){
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n+=0.25){
 const p=serpentina(n);
 if(primero){ctx.moveTo(p.x-W*capa.w*p.esc,p.y);primero=false}
 else ctx.lineTo(p.x-W*capa.w*p.esc,p.y)}
-for(let n=Math.min(999,cam+16);n>=Math.max(1,Math.floor(cam)-2);n-=0.25){
+for(let n=Math.min(999,cam+20);n>=Math.max(1,Math.floor(cam)-2);n-=0.25){
 const p=serpentina(n);
 ctx.lineTo(p.x+W*capa.w*p.esc,p.y)}
 ctx.closePath();ctx.fillStyle=capa.c;ctx.fill()}
-for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+16);n++){
-const p=serpentina(n);if(p.a<0.02)continue;
+for(let n=Math.max(1,Math.floor(cam)-1);n<=Math.min(999,cam+20);n++){
+const p=serpentina(n);if(p.a<0.03)continue;
 ctx.fillStyle='#ffffffaa';
 for(const lado of[-1,1]){ctx.beginPath();
 ctx.arc(p.x+lado*W*0.26*p.esc,p.y,Math.max(1,W*0.012*p.esc),0,Math.PI*2);
 ctx.fill()}}
-for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+16);n++)
+for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++)
 if(n%60===30)puenteEnLaSerpentina(n);
-for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
-const p=serpentina(n);if(p.a<0.02)continue;
+for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
+const p=serpentina(n);if(p.a<0.03)continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.45*p.esc,der=p.x+W*0.45*p.esc;
 const izqCampo=p.x-W*0.62*p.esc,derCampo=p.x+W*0.62*p.esc;
@@ -302,11 +301,11 @@ else vaca(der-W*0.08*p.esc,p.y,true);
 if((n*3+4)%10>2)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
 else vaca(der+W*0.07*p.esc,p.y,false);
 }
-if(999-cam<18){const p=serpentina(1000);
+if(999-cam<22){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
-for(let n=Math.min(999,Math.floor(cam+16));n>=Math.max(1,Math.floor(cam)-1);n--){
-const p=serpentina(n);if(p.a<0.02)continue;
-const r=Math.max(4,W*0.063*p.esc);
+for(let n=Math.min(999,Math.floor(cam+20));n>=Math.max(1,Math.floor(cam)-1);n--){
+const p=serpentina(n);if(p.a<0.03)continue;
+const r=Math.max(3,W*0.063*p.esc);
 ctx.save();
 ctx.translate(p.x,p.y);
 ctx.scale(1,Math.max(0.35,p.esc));
@@ -343,7 +342,7 @@ cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
 if(!arrastrando)return;
 const dy=e.clientY-yAnt;yAnt=e.clientY;
-const paso=dy/(H*0.16);
+const paso=dy/(H*0.15);
 camObj=Math.max(0,Math.min(997,camObj+paso));
 vel=paso});
 const soltar=()=>{arrastrando=false};
