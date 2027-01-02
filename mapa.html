@@ -98,9 +98,9 @@ ctx.ellipse(x,y+27*s,105*s,25*s,0,0,Math.PI*2);ctx.fill()}
 function montana(x,y,ancho,alto,color,variante,adelante){
 const g=ctx.createLinearGradient(x-ancho/2,y,x+ancho/2,y);
 if(adelante){
-g.addColorStop(0,'#b98a63');g.addColorStop(0.5,'#a87a56');g.addColorStop(1,'#96704e');
+g.addColorStop(0,'#a06c42');g.addColorStop(0.5,'#966440');g.addColorStop(1,'#855434');
 }else{
-g.addColorStop(0,'#9c7250');g.addColorStop(0.5,'#8a6248');g.addColorStop(1,'#75513a');
+g.addColorStop(0,'#e6c9a3');g.addColorStop(0.5,'#debe98');g.addColorStop(1,'#d2ae82');
 }
 ctx.fillStyle=g;ctx.beginPath();
 ctx.moveTo(x-ancho/2,y);
@@ -109,7 +109,16 @@ ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.10,y-alto*0.96);
 ctx.quadraticCurveTo(x+ancho*0.28,y-alto*0.82,x+ancho/2,y);
 ctx.closePath();ctx.fill();
 ctx.fillStyle='#ffffff';ctx.beginPath();
-if(variante===0){
+if(!adelante){
+ctx.moveTo(x-ancho*0.15,y-alto*0.82);
+ctx.quadraticCurveTo(x-ancho*0.12,y-alto*0.93,x-ancho*0.10,y-alto*0.96);
+ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.10,y-alto*0.96);
+ctx.quadraticCurveTo(x+ancho*0.12,y-alto*0.93,x+ancho*0.15,y-alto*0.82);
+ctx.quadraticCurveTo(x+ancho*0.11,y-alto*0.72,x+ancho*0.07,y-alto*0.82);
+ctx.quadraticCurveTo(x+ancho*0.03,y-alto*0.70,x-ancho*0.01,y-alto*0.82);
+ctx.quadraticCurveTo(x-ancho*0.05,y-alto*0.72,x-ancho*0.09,y-alto*0.82);
+ctx.quadraticCurveTo(x-ancho*0.12,y-alto*0.74,x-ancho*0.15,y-alto*0.82);
+}else if(variante===0){
 ctx.moveTo(x-ancho*0.18,y-alto*0.76);
 ctx.quadraticCurveTo(x-ancho*0.12,y-alto*0.93,x-ancho*0.10,y-alto*0.96);
 ctx.quadraticCurveTo(x,y-alto*1.04,x+ancho*0.10,y-alto*0.96);
@@ -321,7 +330,7 @@ sol(W*0.86+desp*0.3,H*0.055,W*0.082);
 for(let fila=0;fila<2;fila++){
 const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
 const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.13:0.18);
-ctx.globalAlpha=fila?0.9:0.55;
+ctx.globalAlpha=1;
 const off=(cam*vel)%ancho;
 let cual=0;
 for(let x=-ancho*2-off;x<W+ancho*2;x+=ancho){
