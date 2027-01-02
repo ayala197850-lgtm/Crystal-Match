@@ -353,27 +353,18 @@ ctx.lineTo(b.x,b.y+b.r*0.45);
 ctx.lineTo(b.x+b.r*0.38,b.y+b.r*0.05);
 ctx.stroke();
 }
-/* El megacastillo sale desde la línea del horizonte:
-   primero las puntitas de las torres, va saliendo y
-   saliendo, y en el 999 llegás a la puerta.
-   Recortado en el horizonte: lo de abajo no se ve.
-   Cuando ya está bien grande pasa adelante y tapa todo */
-function dibujarMegacastillo(adelante){
+/* El megacastillo sale desde la línea del horizonte y
+   crece parejo, sin saltos, siempre atrás del camino.
+   Al final el 999 queda justo antes de la puerta,
+   no pisando arriba de la escalera */
+function dibujarMegacastillo(){
 if(!imgCastillo||cam<973)return;
 const prog=Math.min(1,(cam-973)/24);
-if(adelante!==(prog>=0.55))return;
-const ancho=W*(0.18+2.3*prog*prog);
+const ancho=W*(0.15+1.75*prog*prog);
 const alto=ancho*imgCastillo.height/imgCastillo.width;
-const base=H*(0.345+0.635*prog*prog);
+const base=H*(0.345+0.605*prog*prog);
 ctx.globalAlpha=1;
-if(!adelante){
-ctx.save();
-ctx.beginPath();ctx.rect(0,0,W,H*0.345);ctx.clip();
 ctx.drawImage(imgCastillo,W/2-ancho/2,base-alto,ancho,alto);
-ctx.restore();
-}else{
-ctx.drawImage(imgCastillo,W/2-ancho/2,base-alto,ancho,alto);
-}
 }
 
 function dibujar(){
@@ -410,8 +401,6 @@ const deriva=(cam*6)%(W*1.9);
 for(const nb of nubesFoto){
 for(const vuelta of[0,-W*1.9]){
 nube(W*nb.x+deriva+vuelta+desp*0.4,H*nb.y,W*0.00105*nb.tam,nb.tipo)}}
-/* El castillo saliendo del horizonte */
-dibujarMegacastillo(false);
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 const a=serpentina(n),b=serpentina(n+1);
@@ -427,6 +416,8 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
+/* El castillo atrás del camino, creciendo parejo */
+dibujarMegacastillo();
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
@@ -509,8 +500,6 @@ continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
 if(n%40===0&&n<960){castillo(izq,p.y,s*1.2);continue}
 }
-/* Cuando ya está bien grande, el castillo adelante */
-dibujarMegacastillo(true);
 /* Línea punteada blanca entre círculo y círculo:
    línea cortita, espacio, línea cortita, espacio,
    siguiendo la curva del camino */
