@@ -24,10 +24,6 @@ addEventListener('resize',medir);medir();
 let level=1;
 let cam=level-1,camObj=level-1,vel=0,arrastrando=false,yAnt=0;
 
-/* Tu lechuza, tu castillo grande y tu luna,
-   con el fondo eliminado en el código:
-   quedan solamente ellos, sólidos, y atrás
-   se ve el fondo del cielo */
 function sinFondo(img){
 const c=document.createElement('canvas');
 c.width=img.naturalWidth;c.height=img.naturalHeight;
@@ -72,9 +68,9 @@ const ZONAS=[
 {nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',borde:'#e0b184',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 
-/* Cuánto de noche hay en cada zona: en las zonas de cielo
-   oscuro, azul o lila es de noche, y el cambio es de a poco */
-const NOCHE=[0,0.35,0,0,1,0.35,0,0.65,1,0];
+/* Día o noche, sin medias tintas: 0 es día con sol,
+   1 es noche con luna. Nunca quedan los dos juntos */
+const NOCHE=[0,1,0,0,1,1,0,1,1,0];
 function factorNoche(){
 const zi=Math.min(9,Math.floor(cam/100));
 const sig=Math.min(9,zi+1);
@@ -347,8 +343,6 @@ ctx.fillStyle='#ffffff';
 ctx.fillText('INICIO',0,0);
 ctx.restore();
 }
-/* Botón abajo con la flecha para abajo:
-   al tocarlo volvés al inicio */
 function botonVolver(){
 return{x:W*0.11,y:H*0.93,r:W*0.065}}
 function dibujarBoton(){
@@ -375,15 +369,17 @@ ctx.globalAlpha=1;
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
 const desp=-Math.sin((cam+8)/9*Math.PI)*W*0.20;
 const noche=factorNoche();
+/* Primero desaparece uno al 100% y recién
+   después aparece el otro: nunca los dos juntos */
+const alfaSol=Math.max(0,Math.min(1,1-noche*2));
+const alfaLuna=Math.max(0,Math.min(1,noche*2-1));
 ctx.textAlign='center';
 const cielo=ctx.createLinearGradient(0,0,0,H*0.39);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.39);
-/* El cielo se oscurece cuando es de noche */
 if(noche>0){
 ctx.fillStyle='rgba(18,18,72,'+(0.48*noche)+')';
 ctx.fillRect(0,0,W,H*0.39);
-/* Las estrellas en el cielo, como que es de noche */
 for(let i=0;i<80;i++){
 const ex=((i*137.5)%100)/100*W+desp*0.15;
 const ey=((i*89.3)%32)/100*H+H*0.012;
@@ -398,20 +394,20 @@ ctx.lineTo(ex,ey+r*2);ctx.lineTo(ex-r*0.5,ey+r*0.5);
 ctx.lineTo(ex-r*2,ey);ctx.lineTo(ex-r*0.5,ey-r*0.5);
 ctx.closePath();ctx.fill()}
 ctx.globalAlpha=1}
-/* El sol va bajando y desapareciendo */
-if(noche<1){
-ctx.globalAlpha=1-noche;
-sol(W*0.86+desp*0.3,H*0.055+H*0.10*noche,W*0.082);
+/* El sol: desaparece del todo antes de que salga la luna */
+if(alfaSol>0){
+ctx.globalAlpha=alfaSol;
+sol(W*0.86+desp*0.3,H*0.055+H*0.10*(1-alfaSol),W*0.082);
 ctx.globalAlpha=1}
-/* Y va apareciendo la luna, con el fondo transparente,
-   así se ve el cielo oscuro, azul o lila de atrás */
-if(imgLuna&&noche>0){
+/* La luna: aparece recién cuando el sol ya no está,
+   y desaparece del todo antes de que vuelva el sol */
+if(imgLuna&&alfaLuna>0){
 const ancho=W*0.20;
 const alto=ancho*imgLuna.height/imgLuna.width;
-ctx.globalAlpha=noche;
+ctx.globalAlpha=alfaLuna;
 ctx.drawImage(imgLuna,
 W*0.86+desp*0.3-ancho/2,
-H*0.085+(1-noche)*H*0.06-alto/2,ancho,alto);
+H*0.085+(1-alfaLuna)*H*0.06-alto/2,ancho,alto);
 ctx.globalAlpha=1}
 for(let fila=0;fila<2;fila++){
 const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
@@ -426,7 +422,6 @@ ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
 for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
 pino(x+desp*1.1,H*0.335,W*0.07,zona.arbol);
-/* Solamente las 4 nubes de la foto */
 const nubesFoto=[
 {x:0.167,y:0.05,tam:0.7,tipo:0},
 {x:0.815,y:0.14,tam:0.525,tipo:2},
@@ -451,8 +446,6 @@ ctx.fillStyle='#ffffff88';
 for(let i=0;i<5;i++){
 const yy=b.y+(a.y-b.y)*(0.2+i*0.16);
 ctx.fillRect(W*(0.06+i*0.19),yy,W*0.09,Math.max(1,(a.y-b.y)*0.05))}}
-/* La calle continúa con su color, en perspectiva,
-   hasta unirse con el castillo */
 for(const capa of[{w:0.40,c:zona.borde},{w:0.37,c:zona.camino}]){
 ctx.beginPath();
 let primero=true;
@@ -572,7 +565,6 @@ const rect=cv.getBoundingClientRect();
 const mx=e.clientX-rect.left,my=e.clientY-rect.top;
 const b=botonVolver();
 if(cam>=1&&Math.hypot(mx-b.x,my-b.y)<=b.r*1.3){
-/* Directamente al inicio */
 cam=0;camObj=0;vel=0;
 return}
 arrastrando=true;yAnt=e.clientY;vel=0;
