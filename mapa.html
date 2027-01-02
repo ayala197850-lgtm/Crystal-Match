@@ -393,15 +393,18 @@ if([28,29,30,31,32].includes(n%60))continue;
 const z=zonaDe(n),s=W*0.19*p.esc;
 const izq=p.x-W*0.60*p.ea,der=p.x+W*0.60*p.ea;
 const izqCampo=p.x-W*0.74*p.ea,derCampo=p.x+W*0.74*p.ea;
+/* Efecto de acercamiento: lejos quedan pequeños y al
+   acercarse se agrandan hasta un 50% más */
+const cerca=1+0.5*p.esc;
 /* De los dos lados igual: pegaditos al camino los árboles
    redondos, y más alejados los pinos */
 for(const lado of[-1,1]){
-pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1,z.arbol);
-arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95,z.arbol)}
+pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
+arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol)}
 ctx.font=(W*0.045*p.esc+3)+'px serif';
 ctx.fillText(['🌼','🌷','🌸','🪨'][n%4],p.x-W*0.48*p.ea,p.y);
 ctx.fillText(['🌻','🍄','🌼','🌿'][(n+2)%4],p.x+W*0.48*p.ea,p.y);
-if(n%9===4){ctx.font=(W*0.13*p.esc+4)+'px serif';
+if(n%9===4){ctx.font=(W*0.13*p.esc*cerca+4)+'px serif';
 ctx.fillText(ANIMALES[n%8],izq,p.y)}
 if(n%18===0){
 const turno=(n/18)%4;
@@ -412,15 +415,15 @@ else campoVerde(derCampo,p.y,s*1.2,'animales');
 continue}
 if(n%40===20){cascada(izq,p.y,s*1.1);continue}
 if(n%40===0){castillo(izq,p.y,s*1.2);continue}
-if(n%10===5){casa(izq,p.y,s*1.1,z.techo);continue}
+if(n%10===5){casa(izq,p.y,s*1.1*cerca,z.techo);continue}
 if(n%14===7){
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
-ctx.font=(W*0.11*p.esc+3)+'px serif';
+ctx.font=(W*0.11*p.esc*cerca+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 continue}
 const vaca=(x,y,grande)=>{
-ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
+ctx.font=((grande?W*0.14:W*0.10)*p.esc*cerca+4)+'px serif';
 ctx.fillText('🐄',x,y)};
 if((n*3)%10<=2)vaca(izq,p.y,true);
 if((n*7+5)%10<=2)vaca(der,p.y,false);
