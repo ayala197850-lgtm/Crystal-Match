@@ -389,8 +389,10 @@ pino(p.x+lado*W*0.68*p.ea,p.y,s*1.1*cerca,z.arbol);
 if((n*7+(lado>0?2:0))%10>=3){
 arbol(p.x+lado*W*0.52*p.ea,p.y,s*0.95*cerca,z.arbol);
 /* La lechuza arriba de algunos árboles, repartidas
-   de un lado y del otro */
+   de un lado y del otro. Siempre con colores sólidos,
+   en ningún momento transparente, ni lejos ni cerca */
 if((n+(lado>0?3:0))%6===0){
+ctx.globalAlpha=1;
 ctx.font=(s*0.52*cerca)+'px serif';
 ctx.textBaseline='middle';
 ctx.fillText('🦉',p.x+lado*W*0.52*p.ea,
