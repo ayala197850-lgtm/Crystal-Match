@@ -243,27 +243,30 @@ ctx.restore();
 
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
+/* Giro de cámara: si el camino va para la izquierda,
+   las montañas se mueven para la derecha, y al revés */
+const desp=-Math.sin((cam+8)/9*Math.PI)*W*0.20;
 ctx.textAlign='center';
 const cielo=ctx.createLinearGradient(0,0,0,H*0.39);
 cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.39);
 ctx.font=(W*0.11)+'px serif';
-ctx.fillText('☀️',W*0.86,H*0.12);
+ctx.fillText('☀️',W*0.86+desp*0.3,H*0.12);
 ctx.font=(W*0.09)+'px serif';
 for(let i=0;i<4;i++){
 const cx=((i*0.37+0.10)*W+cam*2)%(W*1.2)-W*0.1;
-ctx.fillText('☁️',cx,H*(0.06+i*0.05))}
+ctx.fillText('☁️',cx+desp*0.4,H*(0.06+i*0.05))}
 for(let fila=0;fila<2;fila++){
 const vel=fila?7:3.5,base=H*(0.325+fila*0.02);
 const ancho=W*(fila?0.52:0.72),alto=H*(fila?0.13:0.18);
 ctx.globalAlpha=fila?0.9:0.55;
 const off=(cam*vel)%ancho;
-for(let x=-ancho-off;x<W+ancho;x+=ancho)
-montana(x+ancho/2,base,ancho,alto,zona.mont);
+for(let x=-ancho*2-off;x<W+ancho*2;x+=ancho)
+montana(x+ancho/2+desp*(fila?1:0.6),base,ancho,alto,zona.mont);
 ctx.globalAlpha=1}
 const offB=(cam*11)%(W*0.07);
-for(let x=-W*0.07-offB;x<W+W*0.07;x+=W*0.07)
-pino(x,H*0.335,W*0.07,zona.arbol);
+for(let x=-W*0.28-offB;x<W+W*0.28;x+=W*0.07)
+pino(x+desp*1.1,H*0.335,W*0.07,zona.arbol);
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
 for(let n=Math.max(1,Math.floor(cam)-2);n<=Math.min(999,cam+20);n++){
 const a=serpentina(n),b=serpentina(n+1);
