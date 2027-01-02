@@ -36,7 +36,7 @@ const ZONAS=[
 {nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',borde:'#b3bce0',cielo:['#7986cb','#e8eaf6'],mont:'#7d84b8',arbol:'#3d7d6d',techo:'#5b5fa6'},
 {nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',borde:'#e0b184',cielo:['#ffb74d','#fff3e0'],mont:'#c49a6f',arbol:'#b57d2e',techo:'#c94f30'}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
-const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐴','🦉','🐿️'];
+const ANIMALES=['🐰','🦊','🐢','🦌','🐑','🐄','🦉','🐿️'];
 
 const A0=1.45,DA=0.105;
 function serpentina(n){
@@ -129,34 +129,35 @@ ctx.fillRect(x-s*0.13+i*s*0.08,y-s*1.10,s*0.03,s*1.02);
 ctx.fillStyle='#4fc3f7';ctx.beginPath();
 ctx.ellipse(x,y,s*0.55,s*0.14,0,0,Math.PI*2);ctx.fill();
 }
+// Campo: TRES separados comiendo pasto, sin caballo ni oveja
 function campoVerde(x,y,s,tipo){
 ctx.fillStyle=tipo==='tractor'?'#8bc34a':'#58b368';
 ctx.beginPath();
-ctx.ellipse(x,y,s*0.95,s*0.32,0,0,Math.PI*2);ctx.fill();
+ctx.ellipse(x,y,s*1.05,s*0.36,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle=tipo==='tractor'?'#689f38':'#3f9150';
 ctx.lineWidth=Math.max(1,s*0.04);
 for(let i=-3;i<=3;i++){ctx.beginPath();
-ctx.ellipse(x,y,s*(0.95-Math.abs(i)*0.13),s*(0.32-Math.abs(i)*0.04),0,0.12*Math.PI,0.88*Math.PI);
+ctx.ellipse(x,y,s*(1.05-Math.abs(i)*0.14),s*(0.36-Math.abs(i)*0.045),0,0.12*Math.PI,0.88*Math.PI);
 ctx.stroke()}
 ctx.strokeStyle='#a9743f';ctx.lineWidth=Math.max(1,s*0.045);
 ctx.beginPath();
-ctx.ellipse(x,y-s*0.02,s*0.95,s*0.32,0,0.08*Math.PI,0.92*Math.PI);
+ctx.ellipse(x,y-s*0.02,s*1.05,s*0.36,0,0.08*Math.PI,0.92*Math.PI);
 ctx.stroke();
 ctx.fillStyle='#8a5a2b';
-for(let i=0;i<=6;i++){
-const ang=Math.PI*(0.08+0.84*i/6);
-const px=x+Math.cos(ang)*s*0.95,py=y-s*0.02+Math.sin(ang)*s*0.32;
+for(let i=0;i<=7;i++){
+const ang=Math.PI*(0.08+0.84*i/7);
+const px=x+Math.cos(ang)*s*1.05,py=y-s*0.02+Math.sin(ang)*s*0.36;
 ctx.fillRect(px-s*0.025,py-s*0.16,s*0.05,s*0.16)}
 if(tipo==='animales'){
-ctx.font=(s*0.62)+'px serif';
-ctx.fillText('🐄',x-s*0.44,y+s*0.04);
-ctx.fillText('🐴',x+s*0.40,y-s*0.02);
-ctx.font=(s*0.46)+'px serif';
-ctx.fillText('🐑',x-s*0.04,y+s*0.20);
-ctx.fillText('🐄',x+s*0.66,y+s*0.18);
-ctx.font=(s*0.28)+'px serif';
-ctx.fillText('🌾',x-s*0.74,y-s*0.06);
-ctx.fillText('🌻',x+s*0.04,y-s*0.16);
+// una vaca aca, otra vaca alla, y un ternerito: tres, separados
+ctx.font=(s*0.58)+'px serif';
+ctx.fillText('🐄',x-s*0.62,y+s*0.02);
+ctx.fillText('🐄',x+s*0.05,y-s*0.12);
+ctx.font=(s*0.38)+'px serif';
+ctx.fillText('🐄',x+s*0.68,y+s*0.16);
+ctx.font=(s*0.24)+'px serif';
+ctx.fillText('🌿',x-s*0.30,y+s*0.20);
+ctx.fillText('🌿',x+s*0.38,y+s*0.04);
 }else{
 ctx.font=(s*0.78)+'px serif';
 ctx.fillText('🚜',x-s*0.10,y+s*0.10);
@@ -281,18 +282,18 @@ ctx.ellipse(izq,p.y,W*0.13*p.esc,H*0.028*p.esc,0,0,Math.PI*2);ctx.fill();
 ctx.font=(W*0.11*p.esc+3)+'px serif';
 ctx.fillText('🦆',izq,p.y);
 pino(der,p.y,s*1.15,z.arbol);continue}
-// BOSQUE: 20% menos de pinos y arboles, vacas y caballos en los huecos
-const vaca=(x,y,animal)=>{
-ctx.font=(W*0.14*p.esc+4)+'px serif';
-ctx.fillText(animal,x,y)};
+// huecos del bosque: vacas y terneros, sin caballos
+const vaca=(x,y,grande)=>{
+ctx.font=((grande?W*0.14:W*0.10)*p.esc+4)+'px serif';
+ctx.fillText('🐄',x,y)};
 if((n*3)%10>1)pino(izq-W*0.07*p.esc,p.y,s*(0.95+(n%3)*0.15),z.arbol);
-else vaca(izq-W*0.07*p.esc,p.y,'🐄');
+else vaca(izq-W*0.07*p.esc,p.y,true);
 if((n*7+2)%10>1)arbol(izq+W*0.08*p.esc,p.y,s*(0.88+(n%2)*0.18),z.arbol);
-else vaca(izq+W*0.08*p.esc,p.y,'🐴');
+else vaca(izq+W*0.08*p.esc,p.y,false);
 if((n*7+5)%10>1)arbol(der-W*0.08*p.esc,p.y,s*(0.92+(n%3)*0.12),z.arbol);
-else vaca(der-W*0.08*p.esc,p.y,'🐄');
+else vaca(der-W*0.08*p.esc,p.y,true);
 if((n*3+4)%10>1)pino(der+W*0.07*p.esc,p.y,s*(1.05+(n%2)*0.16),z.arbol);
-else vaca(der+W*0.07*p.esc,p.y,'🐴');
+else vaca(der+W*0.07*p.esc,p.y,false);
 }
 if(999-cam<18){const p=serpentina(1000);
 castillo(p.x,p.y,W*0.42*p.esc+14)}
