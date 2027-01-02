@@ -22,86 +22,93 @@ cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',medir);medir();
 
 let level=2;
-let cam=level-1;              // posicion de la camara sobre el camino
-let vel=0,arrastrando=false,yAnt=0;
+let cam=level-1,vel=0,arrastrando=false,yAnt=0;
 
 const ZONAS=[
-{nombre:'La Ciudad Inicial',suelo:'#7ed491',camino:'#fff3c4',deco:['🏠','🌳','🎡','⛲','🌷']},
-{nombre:'La Gran Ciudad',suelo:'#90caf9',camino:'#eceff1',deco:['🏙️','🚆','🏟️','🗼','🌳']},
-{nombre:'El Valle Verde',suelo:'#66bb6a',camino:'#ffe9b0',deco:['🌲','🌻','🏡','🦋','🍄']},
-{nombre:'La Costa Dorada',suelo:'#ffe082',camino:'#fff8e1',deco:['🌴','⛵','🐚','🏖️','🦀']},
-{nombre:'El Reino de Cristal',suelo:'#ce93d8',camino:'#f3e5f5',deco:['💎','🔮','✨','🌸','🦄']},
-{nombre:'Las Montañas',suelo:'#b0bec5',camino:'#eceff1',deco:['🏔️','🌲','🚠','❄️','🐐']},
-{nombre:'La Ciudad Tecnológica',suelo:'#80deea',camino:'#e0f7fa',deco:['🤖','🛸','🔋','🏢','📡']},
-{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',camino:'#fff0f6',deco:['🍄','🍭','🌈','🫖','🎩']},
-{nombre:'La Gran Metrópolis',suelo:'#9fa8da',camino:'#e8eaf6',deco:['🌆','🚇','🎢','🏙️','🌉']},
-{nombre:'El Reino Final',suelo:'#ffcc80',camino:'#fff3e0',deco:['🌹','👑','⛲','🦁','🏰']}];
+{nombre:'La Ciudad Inicial',suelo:'#7ed491',suelo2:'#6fc982',camino:'#fff3c4',cielo:['#7ec8f7','#dff4ff'],lejos:'🏠🌳🏡🌳🏠',deco:['🏠','🌳','🎡','⛲','🌷','🏡']},
+{nombre:'La Gran Ciudad',suelo:'#a8c6e8',suelo2:'#97b8dd',camino:'#eceff1',cielo:['#6db9f2','#d6efff'],lejos:'🏢🏙️🏢🏗️🏙️',deco:['🏢','🏙️','🚆','🏟️','🗼','🚦']},
+{nombre:'El Valle Verde',suelo:'#66bb6a',suelo2:'#57ab5c',camino:'#ffe9b0',cielo:['#7ec8f7','#e2f7e2'],lejos:'⛰️🌲⛰️🌲⛰️',deco:['🌲','🌻','🏡','🦋','🍄','🌼']},
+{nombre:'La Costa Dorada',suelo:'#ffe082',suelo2:'#f5d16e',camino:'#fff8e1',cielo:['#5fc9f0','#e0f7ff'],lejos:'🌴⛵🌴🏖️🌴',deco:['🌴','⛵','🐚','🏖️','🦀','⭐']},
+{nombre:'El Reino de Cristal',suelo:'#ce93d8',suelo2:'#bd7fc9',camino:'#f3e5f5',cielo:['#b39ddb','#f3e5f5'],lejos:'💎🔮💎🏰💎',deco:['💎','🔮','✨','🌸','🦄','💜']},
+{nombre:'Las Montañas Nevadas',suelo:'#e3f2fd',suelo2:'#cfe6f7',camino:'#ffffff',cielo:['#90caf9','#eaf6ff'],lejos:'🏔️🏔️🗻🏔️🏔️',deco:['🏔️','🌲','🚠','⛄','🐐','❄️']},
+{nombre:'La Ciudad Tecnológica',suelo:'#80deea',suelo2:'#6bcfdd',camino:'#e0f7fa',cielo:['#4fc3f7','#e1f5fe'],lejos:'🏢📡🏢🛸🏢',deco:['🤖','🛸','🔋','🏢','📡','💡']},
+{nombre:'El Mundo de las Maravillas',suelo:'#f8bbd0',suelo2:'#efa9c2',camino:'#fff0f6',cielo:['#ce93d8','#fce4ec'],lejos:'🍄🌈🍭🍄🌈',deco:['🍄','🍭','🌈','🫖','🎩','🧁']},
+{nombre:'La Gran Metrópolis',suelo:'#9fa8da',suelo2:'#8d99cf',camino:'#e8eaf6',cielo:['#7986cb','#e8eaf6'],lejos:'🌆🏙️🌉🏙️🌆',deco:['🌆','🚇','🎢','🏙️','🌉','🎡']},
+{nombre:'El Reino Final',suelo:'#ffcc80',suelo2:'#f5ba67',camino:'#fff3e0',cielo:['#ffb74d','#fff3e0'],lejos:'🏰👑🏰🌹🏰',deco:['🌹','👑','⛲','🦁','🏰','⚜️']}];
 const zonaDe=n=>ZONAS[Math.min(9,Math.floor((n-1)/100))];
 
-// Proyeccion en perspectiva: d = distancia por delante de la camara
+// Perspectiva con niveles bien separados y camino serpenteante
 function proyectar(n){
 const d=n-1-cam;
-const esc=1/(1+Math.max(d,-0.9)*0.34);
-const y=H*0.30+(H*0.62)*Math.pow(esc,1.35);
-const x=W/2+Math.sin(n/14*Math.PI)*W*0.20*esc;
+const esc=1/(1+Math.max(d,-0.9)*0.58);
+const y=H*0.30+(H*0.66)*Math.pow(esc,1.25);
+const x=W/2+Math.sin(n/9*Math.PI)*W*0.30*esc;
 return{x,y,esc,d};
 }
 
 function dibujar(){
 const zona=zonaDe(Math.max(1,Math.round(cam)+1));
-// Cielo
+// Cielo de la zona
 const cielo=ctx.createLinearGradient(0,0,0,H*0.34);
-cielo.addColorStop(0,'#7ec8f7');cielo.addColorStop(1,'#dff4ff');
+cielo.addColorStop(0,zona.cielo[0]);cielo.addColorStop(1,zona.cielo[1]);
 ctx.fillStyle=cielo;ctx.fillRect(0,0,W,H*0.34);
-// Sol y nubes
-ctx.font=(W*0.14)+'px serif';ctx.textAlign='center';
-ctx.fillText('☀️',W*0.85,H*0.13);
-ctx.font=(W*0.11)+'px serif';
+ctx.textAlign='center';
+ctx.font=(W*0.13)+'px serif';
+ctx.fillText('☀️',W*0.86,H*0.12);
+ctx.font=(W*0.10)+'px serif';
 for(let i=0;i<4;i++){
 const cx=((i*0.31+0.08)*W+cam*6)%(W*1.2)-W*0.1;
 ctx.fillText('☁️',cx,H*(0.07+i*0.055))}
-// Suelo hasta el horizonte
+// Silueta lejana de la zona en el horizonte
+ctx.font=(W*0.085)+'px serif';
+ctx.fillText(zona.lejos,W/2,H*0.315);
+// Suelo con franjas que se mueven: el efecto rodillo
 ctx.fillStyle=zona.suelo;ctx.fillRect(0,H*0.30,W,H*0.70);
-// Franjas de las zonas que vienen, a lo lejos
+for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
+if(n%2)continue;
+const a=proyectar(n),b=proyectar(n+1);
+ctx.fillStyle=zonaDe(n).suelo2;
+ctx.fillRect(0,b.y,W,a.y-b.y)}
+// Zonas que vienen, a lo lejos
 for(let z=1;z<=9;z++){
 const borde=z*100+1;
-if(borde-1-cam>0&&borde-1-cam<60){
+if(borde-1-cam>0&&borde-1-cam<40){
 const p=proyectar(borde);
 ctx.fillStyle=ZONAS[z].suelo;
 ctx.fillRect(0,H*0.30,W,Math.max(0,p.y-H*0.30))}}
-// Camino: ancho abajo, finito en el horizonte
+// Camino serpenteante
 ctx.beginPath();
 let primero=true;
-for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+34);n++){
-const p=proyectar(n),ancho=W*0.17*p.esc;
+for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
+const p=proyectar(n),ancho=W*0.13*p.esc;
 if(primero){ctx.moveTo(p.x-ancho,p.y);primero=false}
 else ctx.lineTo(p.x-ancho,p.y)}
-for(let n=Math.min(999,Math.floor(cam+34));n>=Math.max(1,Math.floor(cam));n--){
-const p=proyectar(n),ancho=W*0.17*p.esc;
+for(let n=Math.min(999,Math.floor(cam+26));n>=Math.max(1,Math.floor(cam));n--){
+const p=proyectar(n),ancho=W*0.13*p.esc;
 ctx.lineTo(p.x+ancho,p.y)}
 ctx.closePath();ctx.fillStyle=zona.camino;ctx.fill();
-// Decoraciones a los costados, grandes cerca y chicas lejos
-ctx.textBaseline='alphabetic';
-for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+34);n++){
-if(n%3!==0)continue;
+// Decoraciones de los dos lados
+for(let n=Math.max(1,Math.floor(cam));n<=Math.min(999,cam+26);n++){
+if(n%2!==0)continue;
 const p=proyectar(n);if(p.d<-0.5)continue;
-const lado=(n/3)%2===0?-1:1;
-const dx=p.x+lado*W*0.36*p.esc;
-ctx.font=(W*0.20*p.esc+6)+'px serif';
-ctx.fillText(zonaDe(n).deco[n%5],dx,p.y)}
+const deco=zonaDe(n).deco;
+ctx.font=(W*0.17*p.esc+5)+'px serif';
+ctx.fillText(deco[n%6],p.x-W*0.34*p.esc,p.y);
+ctx.font=(W*0.15*p.esc+5)+'px serif';
+ctx.fillText(deco[(n+3)%6],p.x+W*0.34*p.esc,p.y)}
 // Castillo al final
-if(999-cam<40){const p=proyectar(1000);
+if(999-cam<30){const p=proyectar(1000);
 ctx.font=(W*0.55*p.esc+10)+'px serif';
 ctx.fillText('🏰',W/2,p.y)}
-// Niveles, de lejos a cerca
-for(let n=Math.min(999,Math.floor(cam+34));n>=Math.max(1,Math.floor(cam));n--){
+// Niveles separados, de lejos a cerca
+for(let n=Math.min(999,Math.floor(cam+26));n>=Math.max(1,Math.floor(cam));n--){
 const p=proyectar(n);if(p.d<-0.85)continue;
-const r=Math.max(4,W*0.075*p.esc);
+const r=Math.max(4,W*0.056*p.esc);
 ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
 ctx.fillStyle=n<level?'#cfd8dc':n===level?'#ffc107':'#42a5f5';
 ctx.fill();ctx.lineWidth=Math.max(1,r*0.14);
 ctx.strokeStyle='#fff';ctx.stroke();
-if(r>11){ctx.fillStyle=n===level?'#6b4a00':'#fff';
+if(r>10){ctx.fillStyle=n===level?'#6b4a00':'#fff';
 ctx.font='700 '+(r*0.85)+'px Fredoka, sans-serif';
 ctx.textBaseline='middle';
 ctx.fillText(n<level?'✓':n,p.x,p.y+1);
@@ -130,14 +137,14 @@ cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
 if(!arrastrando)return;
 const dy=e.clientY-yAnt;yAnt=e.clientY;
-const paso=dy/(H*0.085);
+const paso=dy/(H*0.11);
 cam=Math.max(0,Math.min(997,cam+paso));
 vel=paso});
 const soltar=()=>{arrastrando=false};
 cv.addEventListener('pointerup',soltar);
 cv.addEventListener('pointercancel',soltar);
 addEventListener('wheel',e=>{
-cam=Math.max(0,Math.min(997,cam+e.deltaY*0.004))},{passive:true});
+cam=Math.max(0,Math.min(997,cam+e.deltaY*0.003))},{passive:true});
 </script>
 </body>
 </html>
